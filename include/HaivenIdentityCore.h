@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Contracts/AccountIdentityLinkFailedV0.h"
-#include "Contracts/AccountIdentityLinkedV0.h"
-#include "Contracts/MotdV0.h"
+#include "Contracts/v0/AccountIdentityLinkFailed.h"
+#include "Contracts/v0/AccountIdentityLinked.h"
+#include "Contracts/v0/Motd.h"
 #include "HaivenJson.h"
 #include "HaivenWsApi.h"
 
@@ -66,9 +66,9 @@ namespace Haiven
 		bool bValid = false;
 		bool bChanged = false;
 		std::string Error;
-		std::optional<MotdV0> Motd;
-		std::optional<AccountIdentityLinkedV0> Linked;
-		std::optional<AccountIdentityLinkFailedV0> LinkFailed;
+		std::optional<Haiven::Contracts::V0::Motd> Motd;
+		std::optional<Haiven::Contracts::V0::AccountIdentityLinked> Linked;
+		std::optional<Haiven::Contracts::V0::AccountIdentityLinkFailed> LinkFailed;
 	};
 
 	/**
@@ -227,7 +227,7 @@ namespace Haiven
 				return HttpFailure(StatusCode, OutError);
 			}
 
-			MotdV0 Parsed;
+			Haiven::Contracts::V0::Motd Parsed;
 			if (!ParseMotd(Body, Parsed, OutError))
 			{
 				bMotdReadFailed = true;
@@ -281,7 +281,7 @@ namespace Haiven
 
 			if (Result.Kind == EIdentityEventKind::Motd)
 			{
-				MotdV0 Parsed;
+				Haiven::Contracts::V0::Motd Parsed;
 				if (!ParseMotd(Payload, Parsed, Result.Error)) return Result;
 				const bool bDismissed = DismissedMotdId && *DismissedMotdId == Parsed.Id;
 				const bool bDuplicate = Motd && Motd->Id == Parsed.Id;
@@ -295,7 +295,7 @@ namespace Haiven
 			}
 			else if (Result.Kind == EIdentityEventKind::Linked)
 			{
-				AccountIdentityLinkedV0 Parsed;
+				Haiven::Contracts::V0::AccountIdentityLinked Parsed;
 				if (!ReadLinked(Payload, Parsed, Result.Error)) return Result;
 				Result.Linked = Parsed;
 				FinishMatchingLink(Parsed.Provider);
@@ -303,7 +303,7 @@ namespace Haiven
 			}
 			else
 			{
-				AccountIdentityLinkFailedV0 Parsed;
+				Haiven::Contracts::V0::AccountIdentityLinkFailed Parsed;
 				if (!ReadLinkFailed(Payload, Parsed, Result.Error)) return Result;
 				Result.LinkFailed = Parsed;
 				FinishMatchingLink(Parsed.Provider);
@@ -323,15 +323,15 @@ namespace Haiven
 			return Result;
 		}
 
-		const std::optional<MotdV0>& GetMotd() const { return Motd; }
-		const MotdV0* GetVisibleMotd() const
+		const std::optional<Haiven::Contracts::V0::Motd>& GetMotd() const { return Motd; }
+		const Haiven::Contracts::V0::Motd* GetVisibleMotd() const
 		{
 			if (!Motd || (DismissedMotdId && *DismissedMotdId == Motd->Id)) return nullptr;
 			return &*Motd;
 		}
 		bool DismissMotd()
 		{
-			const MotdV0* Visible = GetVisibleMotd();
+			const Haiven::Contracts::V0::Motd* Visible = GetVisibleMotd();
 			if (Visible == nullptr) return false;
 			DismissedMotdId = Visible->Id;
 			++MotdRevision;
@@ -650,7 +650,7 @@ namespace Haiven
 			return IsValidAuthority(Authority);
 		}
 
-		static bool ParseMotd(const std::string& Body, MotdV0& Out, std::string& Error)
+		static bool ParseMotd(const std::string& Body, Haiven::Contracts::V0::Motd& Out, std::string& Error)
 		{
 			FJson Json;
 			if (!FJson::Parse(Body, Json, Error))
@@ -661,7 +661,7 @@ namespace Haiven
 			return ParseMotd(Json, Out, Error);
 		}
 
-		static bool ParseMotd(const FJson& Json, MotdV0& Out, std::string& Error)
+		static bool ParseMotd(const FJson& Json, Haiven::Contracts::V0::Motd& Out, std::string& Error)
 		{
 			if (!Json.IsObject()) return Fail(Error, "haiven: MOTD payload must be an object");
 			if (!HasOnlyProperties(Json, {"id", "title", "body", "url", "startsAt", "endsAt"}, Error)) return false;
@@ -726,7 +726,7 @@ namespace Haiven
 			return true;
 		}
 
-		static bool ReadLinked(const FJson& Json, AccountIdentityLinkedV0& Out, std::string& Error)
+		static bool ReadLinked(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinked& Out, std::string& Error)
 		{
 			if (!HasOnlyProperties(Json, {"provider", "email"}, Error)) return false;
 			if (!RequiredString(Json, "provider", Out.Provider, Error)
@@ -736,7 +736,7 @@ namespace Haiven
 			return IsProvider(Out.Provider) || Fail(Error, "haiven: linked identity provider is not supported");
 		}
 
-		static bool ReadLinkFailed(const FJson& Json, AccountIdentityLinkFailedV0& Out, std::string& Error)
+		static bool ReadLinkFailed(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinkFailed& Out, std::string& Error)
 		{
 			if (!HasOnlyProperties(Json, {"provider", "code"}, Error)) return false;
 			if (!RequiredString(Json, "provider", Out.Provider, Error)
@@ -757,7 +757,7 @@ namespace Haiven
 			return true;
 		}
 
-		static bool Same(const MotdV0& Left, const MotdV0& Right)
+		static bool Same(const Haiven::Contracts::V0::Motd& Left, const Haiven::Contracts::V0::Motd& Right)
 		{
 			return Left.Id == Right.Id
 				&& Left.Title == Right.Title
@@ -777,7 +777,7 @@ namespace Haiven
 		FCloseBrowser CloseBrowser;
 		std::optional<std::string> ActiveBrowserContext;
 		std::optional<std::string> ActiveProvider;
-		std::optional<MotdV0> Motd;
+		std::optional<Haiven::Contracts::V0::Motd> Motd;
 		std::optional<std::string> DismissedMotdId;
 		bool bMotdReadFailed = false;
 		std::optional<FSignInMethods> SignInMethods;

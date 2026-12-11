@@ -5,11 +5,19 @@
 // over a scripted socket, so each frame crosses the same text boundary a real one
 // does: the client serializes what `FSessionCore` writes, and parses what the
 // "server" delivers, with the SDK's own `HaivenFrames.h`. The runner then reads
-// the sent text back and asserts what was written and what was handed up. No
+// the sent text back and asserts what was written, what was handed up, and what
+// the session asked of the credential owner (SDK-CREDENTIAL). No
 // engine and no network: the same scenarios the TypeScript, C# and GDScript
 // runners execute.
+//
+// A `configure` step resolves a game's configuration with `Haiven::ResolveConfig`,
+// and an `expect_guidance` step reads the guidance on the latest error the SDK
+// handed over for a surface and code: one the session raised on `OnError`, or
+// the one configuration refused.
 
 #include "HaivenClient.h"
+#include "HaivenConfig.h"
+#include "HaivenErrorGuidance.h"
 #include "HaivenProtocol.h"
 #include "HaivenSessionCore.h"
 #include "conformance/Json.h"
@@ -77,6 +85,80 @@ namespace
 		return Copy;
 	}
 
+	/// The corpus name of a credential action.
+	const char* ActionName(Haiven::ECredentialAction Action)
+	{
+		switch (Action)
+		{
+			case Haiven::ECredentialAction::Clear:
+				return "clear";
+			case Haiven::ECredentialAction::RetryFreshSocket:
+				return "retryFreshSocket";
+			case Haiven::ECredentialAction::Retain:
+				return "retain";
+		}
+		return "unknown";
+	}
+
+	/// The token the runner gives the session for a credential a scenario names:
+	/// `original`, the one its first socket starts with, or `handedOff`, the one a
+	/// new handoff returns. Null for any other name.
+	const char* CredentialToken(const std::string& Name)
+	{
+		if (Name == "original") return "scripted-token";
+		if (Name == "handedOff") return "handed-off-token";
+		return nullptr;
+	}
+
+	/// The suite's spelling of a guidance surface, or false for one it does not name.
+	bool ParseSurface(const std::string& Name, haiven::wire::Surface& Out)
+	{
+		using haiven::wire::Surface;
+		for (Surface Candidate : {Surface::Rest, Surface::HttpStatus, Surface::Ws, Surface::WsClose, Surface::Sdk})
+		{
+			if (haiven::wire::SurfaceName(Candidate) == Name)
+			{
+				Out = Candidate;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/// What an `expect_guidance` step asserts of the error it found, never its wording.
+	std::string CheckGuidance(const Haiven::FError& Error, const FJson& Step, const std::string& Environment)
+	{
+		const std::string Code = Step.StringOr("code");
+		if (Error.Code != Code) return "the error's code changed to " + Error.Code;
+		const haiven::wire::ErrorGuidance& Guidance = Error.Guidance;
+		if (Guidance.id != Step.StringOr("id")) return "guidance " + std::string(Guidance.id);
+		if (const FJson* Action = Step.Find("action"); Action != nullptr && haiven::wire::ActionName(Guidance.action) != Action->String)
+		{
+			return "guidance action " + std::string(haiven::wire::ActionName(Guidance.action));
+		}
+		if (const FJson* Recognised = Step.Find("recognised");
+			Recognised != nullptr && Recognised->Kind == FJson::EKind::Bool && Error.bRecognised != Recognised->Bool)
+		{
+			return Error.bRecognised ? "the code reports itself recognised" : "the code reports itself unrecognised";
+		}
+		if (Guidance.next_step.find_first_not_of(" \t\r\n") == std::string_view::npos) return "an empty next step";
+		const std::string Url = haiven::wire::DocsUrl(Guidance, Environment);
+		if (Url.rfind("https://", 0) != 0) return "docs URL " + Url + " is not absolute https";
+		const haiven::wire::guidance_data::Record* Record = haiven::wire::guidance_data::FindRecord(Guidance.id);
+		if (Record == nullptr) return "guidance " + std::string(Guidance.id) + " is not in the registry";
+		if (Url.size() < Record->docs.size() || Url.compare(Url.size() - Record->docs.size(), Record->docs.size(), Record->docs) != 0)
+		{
+			return "docs URL " + Url + " does not end in " + std::string(Record->docs);
+		}
+		for (const char* Name : {"original", "handedOff"})
+		{
+			const std::string Token = CredentialToken(Name);
+			if (Guidance.next_step.find(Token) != std::string_view::npos) return "the next step carries a credential";
+			if (Url.find(Token) != std::string::npos) return "the docs URL carries a credential";
+		}
+		return "";
+	}
+
 	/// A socket whose far end is the scenario: it records what the client sends
 	/// and delivers what the scenario serves.
 	class FScriptedSocket final : public Haiven::IWebSocketTransport
@@ -95,17 +177,36 @@ namespace
 	{
 		FScriptedSocket Socket;
 		int Counter = 0;
+		std::string Token = CredentialToken("original");
 		Haiven::FClientOptions Options;
 		Options.RealtimeUrl = "wss://scripted.invalid/v0";
 		Haiven::FRealtimeClient Client(
-			Socket, Options, [] { return std::string("scripted-token"); }, [&] { return "rq-" + std::to_string(++Counter); });
-		std::string ConnectError;
-		if (!Client.Connect(ConnectError)) return "connect: " + ConnectError;
-		Haiven::FSessionCore& Session = Client.Session();
+			Socket, Options, [&] { return Token; }, [&] { return "rq-" + std::to_string(++Counter); });
 		std::string Unparsed;
 		Client.OnMalformedFrame = [&](const std::string& Text) { Unparsed = Text; };
 		std::vector<Haiven::FServerFrame> Delivered;
-		Session.OnFrame = [&](const Haiven::FServerFrame& Frame, const std::string&) { Delivered.push_back(Frame); };
+		// What the sessions asked of the credential owner, in order.
+		std::vector<Haiven::ECredentialAction> Asked;
+		std::size_t Answered = 0;
+		// Every error the sessions handed over, in order, and the one the latest
+		// `configure` refused, for `expect_guidance`.
+		std::vector<Haiven::FError> Errors;
+		std::optional<Haiven::FError> Refused;
+		// The environment a `configure` step resolved; its docs origin prefixes docs URLs.
+		std::string Environment;
+		// Each connection is a new session over the same scripted socket, which
+		// keeps one record of everything written.
+		const auto Connect = [&](std::string& OutError)
+		{
+			if (!Client.Connect(OutError)) return false;
+			Haiven::FSessionCore& Session = Client.Session();
+			Session.OnFrame = [&](const Haiven::FServerFrame& Frame, const std::string&) { Delivered.push_back(Frame); };
+			Session.OnCredentialActionRequired = [&](Haiven::ECredentialAction Action) { Asked.push_back(Action); };
+			Session.OnError = [&](const Haiven::FError& Error) { Errors.push_back(Error); };
+			return true;
+		};
+		std::string ConnectError;
+		if (!Connect(ConnectError)) return "connect: " + ConnectError;
 		const std::vector<std::string>& Written = Socket.Sent;
 
 		std::map<std::string, std::string> Bound;
@@ -128,7 +229,7 @@ namespace
 			{
 				std::optional<std::string> Payload;
 				if (const FJson* Body = Step.Find("payload"); Body != nullptr) Payload = Body->Dump();
-				Session.Send(Step.StringOr("type"), Payload);
+				Client.Session().Send(Step.StringOr("type"), Payload);
 			}
 			else if (Verb == "serve")
 			{
@@ -157,6 +258,16 @@ namespace
 						return At + ": wrote " + RequestId + ", not " + Same->String;
 					}
 				}
+				if (const FJson* Credential = Step.Find("credential"); Credential != nullptr)
+				{
+					const char* Expected = CredentialToken(Credential->String);
+					if (Expected == nullptr) return At + ": unknown credential " + Credential->String;
+					const FJson* Payload = Frame.Find("payload");
+					const std::string Offered = Payload == nullptr ? "(none)"
+						: Payload->Kind == FJson::EKind::String ? Payload->String
+						: Payload->Dump();
+					if (Offered != Expected) return At + ": offered " + Offered + ", not the " + Credential->String + " credential";
+				}
 			}
 			else if (Verb == "expectQuiet")
 			{
@@ -164,7 +275,7 @@ namespace
 			}
 			else if (Verb == "expectState")
 			{
-				const std::string State = StateName(Session.GetState());
+				const std::string State = StateName(Client.Session().GetState());
 				if (State != Step.StringOr("state")) return At + ": is " + State;
 			}
 			else if (Verb == "expectDelivered")
@@ -178,6 +289,107 @@ namespace
 				if (const FJson* Error = Step.Find("error"); Error != nullptr && Frame.Error != Error->String)
 				{
 					return At + ": error " + Frame.Error.value_or("(none)");
+				}
+			}
+			else if (Verb == "close")
+			{
+				const FJson* Code = Step.Find("code");
+				if (Code == nullptr) return At + ": no code";
+				Socket.Events.OnClosed(static_cast<int>(Code->Number), Step.StringOr("reason"));
+			}
+			else if (Verb == "reconnect")
+			{
+				const std::string Credential = Step.StringOr("credential");
+				if (Credential == "handedOff") Token = CredentialToken("handedOff");
+				else if (Credential != "kept") return At + ": unknown credential " + Credential;
+				Client.Close();
+				std::string Error;
+				if (!Connect(Error)) return At + ": " + Error;
+			}
+			else if (Verb == "rest")
+			{
+				// The C++ SDK only builds REST requests: the host's transport receives
+				// every response, so evaluating ForHttpStatus or ErrorFromHttpResponse
+				// here would prove only a helper. The suite waives rest scenarios for
+				// C++; Unreal's runner drives its subsystem's REST response path instead.
+				return At + ": the C++ SDK has no REST response handling to drive";
+			}
+			else if (Verb == "configure")
+			{
+				const FJson* Values = Step.Find("config");
+				if (Values == nullptr || !Values->IsObject()) return At + ": no config";
+				Haiven::FConfig Config;
+				Config.Environment = Values->StringOr("environment");
+				Config.IntegrationId = Values->StringOr("integration_id");
+				Config.RedirectUri = Values->StringOr("redirect_uri");
+				Config.ApiBaseUrl = Values->StringOr("api_base_url");
+				// Resolving is the whole of construction here: a pure function of the
+				// configuration, with no transport to send on, so no request can leave.
+				const std::size_t WrittenBefore = Written.size();
+				Haiven::FResolvedConfig Resolved;
+				Haiven::FError Error;
+				const bool bResolved = Haiven::ResolveConfig(Config, Resolved, Error);
+				if (Written.size() != WrittenBefore) return At + ": configuring wrote to the socket";
+				if (const FJson* Expected = Step.Find("error"); Expected != nullptr)
+				{
+					if (bResolved) return At + ": configuration was not refused";
+					if (Error.Code != Expected->String) return At + ": refused with " + Error.Code;
+					if (Error.Surface != haiven::wire::Surface::Sdk) return At + ": refused on another surface";
+					Refused = Error;
+				}
+				else
+				{
+					if (!bResolved) return At + ": refused with " + Error.Code;
+					Environment = Resolved.Environment;
+					if (const FJson* Urls = Step.Find("urls"); Urls != nullptr)
+					{
+						const std::pair<const char*, const std::string*> Derived[] = {
+							{"rest", &Resolved.RestUrl},
+							{"realtime", &Resolved.RealtimeUrl},
+							{"sign_in", &Resolved.SignInUrl},
+							{"exchange", &Resolved.ExchangeUrl},
+						};
+						for (const auto& Url : Derived)
+						{
+							if (*Url.second != Urls->StringOr(Url.first))
+								return At + ": derived " + Url.first + " " + *Url.second;
+						}
+					}
+				}
+			}
+			else if (Verb == "expect_guidance")
+			{
+				haiven::wire::Surface Surface = haiven::wire::Surface::Sdk;
+				if (!ParseSurface(Step.StringOr("surface"), Surface)) return At + ": unknown surface " + Step.StringOr("surface");
+				const std::string Code = Step.StringOr("code");
+				const Haiven::FError* Found = nullptr;
+				if (Surface == haiven::wire::Surface::Sdk)
+				{
+					if (Refused.has_value() && Refused->Code == Code) Found = &*Refused;
+				}
+				else
+				{
+					for (auto Error = Errors.rbegin(); Error != Errors.rend() && Found == nullptr; ++Error)
+					{
+						if (Error->Surface == Surface && Error->Code == Code) Found = &*Error;
+					}
+				}
+				if (Found == nullptr) return At + ": no " + Step.StringOr("surface") + " error " + Code + " was handed to the caller";
+				const std::string Failure = CheckGuidance(*Found, Step, Environment);
+				if (!Failure.empty()) return At + ": " + Failure;
+			}
+			else if (Verb == "expectCredential")
+			{
+				const std::string Expected = Step.StringOr("action");
+				if (Expected == "retain")
+				{
+					if (Answered < Asked.size()) return At + ": asked to " + ActionName(Asked[Answered]);
+				}
+				else
+				{
+					if (Answered >= Asked.size()) return At + ": asked nothing";
+					const std::string Action = ActionName(Asked[Answered++]);
+					if (Action != Expected) return At + ": asked to " + Action;
 				}
 			}
 			else

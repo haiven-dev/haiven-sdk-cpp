@@ -9,6 +9,7 @@
 #include "Contracts/HaivenContractsJson.h"
 #include <iostream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 namespace
@@ -38,11 +39,61 @@ int main()
 	using Haiven::ContractsJson::ToJson;
 	std::string Error;
 
+	// The game is configured by environment ID, but both v0 codecs must still
+	// preserve the required wire ID, including numbers beyond double precision.
+	{
+		const std::string EntitlementsJson =
+			R"({"iss":"haiven","aud":"game","sub":"u1","gameId":9007199254740993,"integrationId":"9007199254740993-k3f9x2m7q4wd","credentialId":"c1","iat":1,"refreshAfterSeconds":60,"domain":"entitlements","schemaVersion":0,"revision":"a","offlineUse":"read_only","asOf":"2026-12-06T00:00:00Z","entitlements":[]})";
+		const std::string InventoryJson =
+			R"({"iss":"haiven","aud":"game","sub":"u1","gameId":100427,"integrationId":"100427-k3f9x2m7q4wd","credentialId":"c1","iat":1,"refreshAfterSeconds":60,"domain":"inventory","schemaVersion":0,"revision":"a","offlineUse":"read_only","consumableUseUntil":120,"items":[]})";
+		Haiven::Contracts::V0::OfflineEntitlementsSnapshot Entitlements;
+		Haiven::Contracts::V0::OfflineInventorySnapshot Inventory;
+		Check("an entitlement snapshot reads its required wire ID", FromJson(EntitlementsJson, Entitlements, Error));
+		const std::string EntitlementsEcho = ToJson(Entitlements);
+		Check("an entitlement snapshot round-trips", SameJson(EntitlementsEcho, EntitlementsJson));
+		Check("the full entitlement wire ID is retained",
+			EntitlementsEcho.find(R"("gameId":9007199254740993)") != std::string::npos);
+		Check("an inventory snapshot reads its required wire ID", FromJson(InventoryJson, Inventory, Error));
+		Check("an inventory snapshot round-trips", SameJson(ToJson(Inventory), InventoryJson));
+		Inventory.IntegrationId = "legacy-environment";
+		Check("a decoded snapshot uses the wire ID even with a legacy environment ID",
+			ToJson(Inventory).find(R"("gameId":100427)") != std::string::npos);
+		const std::string NullGameId =
+			R"({"iss":"haiven","aud":"game","sub":"u1","gameId":null,"integrationId":"100427-k3f9x2m7q4wd","credentialId":"c1","iat":1,"refreshAfterSeconds":60,"domain":"inventory","schemaVersion":0,"revision":"a","offlineUse":"read_only","consumableUseUntil":120,"items":[]})";
+		Check("an inventory snapshot still rejects a null wire ID",
+			!FromJson(NullGameId, Inventory, Error) && Error.find("gameId") != std::string::npos);
+	}
+
+	{
+		const auto CheckNewSnapshot = [](auto Snapshot)
+		{
+			Snapshot.IntegrationId = "100427-k3f9x2m7q4wd";
+			Check("a new snapshot writes the App ID from its environment ID",
+				ToJson(Snapshot).find(R"("gameId":100427)") != std::string::npos);
+			for (const char* InvalidId : {"", "100427-k3f9x2m7q4wd\n"})
+			{
+				Snapshot.IntegrationId = InvalidId;
+				bool bRejected = false;
+				try
+				{
+					ToJson(Snapshot);
+				}
+				catch (const std::invalid_argument& Problem)
+				{
+					bRejected = std::string(Problem.what()).find("gameId") != std::string::npos;
+				}
+				Check("a new snapshot needs a valid environment ID", bRejected);
+			}
+		};
+		CheckNewSnapshot(Haiven::Contracts::V0::OfflineEntitlementsSnapshot{});
+		CheckNewSnapshot(Haiven::Contracts::V0::OfflineInventorySnapshot{});
+	}
+
 	// A reply: success present, payload kept as raw JSON, an unknown member ignored.
 	{
 		const std::string Text =
 			R"({"type":"chat.send","requestId":"r-1","success":true,"payload":{"messageId":"m-9","n":[1,2]},"later":1})";
-		Haiven::WsServerReplyV0 Reply;
+		Haiven::Contracts::V0::WsServerReply Reply;
 		Check("a reply parses", FromJson(Text, Reply, Error));
 		Check("type", Reply.Type == "chat.send");
 		Check("request id", Reply.RequestId == "r-1");
@@ -56,7 +107,7 @@ int main()
 
 	// An event: success absent, not false; and absent members are not written.
 	{
-		Haiven::WsServerReplyV0 Event;
+		Haiven::Contracts::V0::WsServerReply Event;
 		Check("an event parses", FromJson(R"({"type":"chat.message","requestId":""})", Event, Error));
 		Check("an event's success is absent", !Event.Success.has_value());
 		Check("an absent optional is not written", SameJson(ToJson(Event), R"({"type":"chat.message","requestId":""})"));
@@ -64,7 +115,7 @@ int main()
 
 	// Failures name the field.
 	{
-		Haiven::WsServerReplyV0 Reply;
+		Haiven::Contracts::V0::WsServerReply Reply;
 		Reply.Type = "untouched";
 		Check("a missing required field fails", !FromJson(R"({"type":"chat.send"})", Reply, Error));
 		Check("and names it", Error == "requestId: missing");
@@ -81,7 +132,7 @@ int main()
 	{
 		const std::string Text =
 			R"({"count":3,"types":[{"type":"chat.send","count":2},{"type":"chat.typing","count":1}],"requestIds":["a","b"],"truncated":false})";
-		Haiven::WsDroppedFramesV0 Dropped;
+		Haiven::Contracts::V0::WsDroppedFrames Dropped;
 		Check("dropped frames parse", FromJson(Text, Dropped, Error));
 		Check("count", Dropped.Count == 3);
 		Check("list of records", Dropped.Types.size() == 2 && Dropped.Types[1].Type == "chat.typing" && Dropped.Types[1].Count == 1);
@@ -98,16 +149,144 @@ int main()
 	{
 		const std::string Text =
 			R"([{"id":"n-1","userId":"u-1","kind":"system","variety":"info","title":"Hi","body":"B","data":"{\"k\":\"v\"}","isRead":false,"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}])";
-		Haiven::NotificationListV0 List;
+		Haiven::Contracts::V0::NotificationList List;
 		Check("a list contract parses", FromJson(Text, List, Error));
 		Check("one notification", List.size() == 1 && List[0].Id == "n-1");
 		Check("data is the encoded string", !List.empty() && List[0].Data == R"({"k":"v"})");
 		Check("a list contract round-trips", SameJson(ToJson(List), Text));
 	}
 
+	// A standard status emoji: id and imageUrl are required and null, not omitted.
+	{
+		const std::string Text = R"({"id":null,"name":"unicorn","imageUrl":null})";
+		Haiven::Contracts::V0::PresenceStatusEmoji Emoji;
+		Check("a standard presence emoji parses", FromJson(Text, Emoji, Error));
+		Check("null id and imageUrl stay null", !Emoji.Id.has_value() && Emoji.Name == "unicorn" && !Emoji.ImageUrl.has_value());
+		Check("required nulls are written", SameJson(ToJson(Emoji), Text));
+
+		Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji Friend;
+		Check("a standard friend emoji parses", FromJson(Text, Friend, Error));
+		Check("friend required nulls are written", SameJson(ToJson(Friend), Text));
+
+		Check("an omitted id fails", !FromJson(R"({"name":"unicorn","imageUrl":null})", Emoji, Error));
+		Check("and names id", Error == "id: missing");
+		Check("an omitted imageUrl fails", !FromJson(R"({"id":null,"name":"unicorn"})", Emoji, Error));
+		Check("and names imageUrl", Error == "imageUrl: missing");
+		Check("explicit null still parses", FromJson(Text, Emoji, Error) && !Emoji.Id.has_value() && !Emoji.ImageUrl.has_value());
+	}
+
+	// The three chat emoji. A reaction's emoji is the shared Emoji: a standard
+	// emoji sends id and imageUrl as null, and a custom emoji sets both. A
+	// customEmoji entry names a <:name:id> token, so it is always a custom emoji
+	// with both set (and the contract requires it), and only set values
+	// are tested for it.
+	{
+		const std::string Standard = R"({"id":null,"name":"unicorn","imageUrl":null})";
+		const std::string Custom =
+			R"({"id":"00000000-0000-4000-8000-000000000001","name":"legend","imageUrl":"https://cdn.example/e.png"})";
+		// A custom-emoji entry has a non-optional id, so the standard checks
+		// are compiled only for the type that allows them.
+		const auto CheckEmoji = [&](auto Emoji, const char* Name, auto AllowsStandard)
+		{
+			const std::string Prefix = std::string(Name) + ": ";
+			const auto Report = [&](const char* What, bool Condition)
+			{
+				if (!Condition)
+				{
+					Failures.push_back(Prefix + What);
+				}
+			};
+			if constexpr (decltype(AllowsStandard)::value)
+			{
+				Report("a standard emoji parses", FromJson(Standard, Emoji, Error));
+				Report("null id and imageUrl stay null", !Emoji.Id.has_value() && Emoji.Name == "unicorn" && !Emoji.ImageUrl.has_value());
+				Report("required nulls are written", SameJson(ToJson(Emoji), Standard));
+			}
+			Report("a custom emoji parses", FromJson(Custom, Emoji, Error));
+			Report("id and imageUrl are set",
+				Emoji.Id == "00000000-0000-4000-8000-000000000001" && Emoji.Name == "legend" && Emoji.ImageUrl == "https://cdn.example/e.png");
+			Report("a custom emoji round-trips", SameJson(ToJson(Emoji), Custom));
+			Report("an omitted id fails",
+				!FromJson(R"({"name":"legend","imageUrl":"https://cdn.example/e.png"})", Emoji, Error) && Error == "id: missing");
+		};
+		CheckEmoji(Haiven::Contracts::V0::ChatMessageCustomEmojiItem{}, "ChatMessageCustomEmojiItem", std::false_type{});
+		CheckEmoji(
+			Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem{}, "ChatMessageSubmissionMessageCustomEmojiItem", std::false_type{});
+		CheckEmoji(Haiven::Contracts::V0::ChatMessageReactionEmoji{}, "ChatMessageReactionEmoji", std::true_type{});
+
+		const std::string List =
+			"[" + Custom + R"(,{"id":"00000000-0000-4000-8000-000000000002","name":"gg","imageUrl":"https://cdn.example/gg.png"}])";
+		Haiven::Contracts::V0::ChatMessage Message;
+		Check("a chat message with custom emoji parses",
+			FromJson(R"({"id":"m3","channelId":"c1","customEmoji":)" + List + "}", Message, Error));
+		Check("its list keeps every custom emoji",
+			Message.CustomEmoji.has_value() && Message.CustomEmoji->size() == 2
+			&& (*Message.CustomEmoji)[0].Id == "00000000-0000-4000-8000-000000000001"
+			&& (*Message.CustomEmoji)[1].ImageUrl == "https://cdn.example/gg.png");
+
+		Haiven::Contracts::V0::ChatMessageSubmission Submission;
+		Check("a chat submission with custom emoji parses",
+			FromJson(R"({"message":{"id":"m4","channelId":"c1","customEmoji":)" + List + R"(},"moderationState":"allowed"})",
+				Submission, Error));
+		Check("its list keeps every custom emoji",
+			Submission.Message.CustomEmoji.has_value() && Submission.Message.CustomEmoji->size() == 2
+			&& (*Submission.Message.CustomEmoji)[0].ImageUrl == "https://cdn.example/e.png"
+			&& (*Submission.Message.CustomEmoji)[1].Id == "00000000-0000-4000-8000-000000000002");
+
+		const std::string Reaction =
+			R"({"channelId":"c1","messageId":"m3","emoji":)" + Standard + R"(,"user":{"id":"u1","displayName":"U"},"added":true})";
+		Haiven::Contracts::V0::ChatMessageReaction Reacted;
+		Check("a reaction with a standard emoji parses", FromJson(Reaction, Reacted, Error));
+		Check("its emoji keeps null id and imageUrl", !Reacted.Emoji.Id.has_value() && !Reacted.Emoji.ImageUrl.has_value());
+		Check("a reaction with a standard emoji round-trips", SameJson(ToJson(Reacted), Reaction));
+	}
+
+	// Preview 1 stored join codes and refresh times as raw JSON on the same members.
+	{
+		const std::string Session =
+			R"({"sessionId":"s","state":"open","visibility":"private","maxMembers":4,"joinCode":"ABC123","metadata":{}})";
+		Haiven::Contracts::V0::SessionUpdated Updated;
+		Check("a session update parses", FromJson(Session, Updated, Error));
+		Check("join code is stored as raw JSON", Updated.JoinCode.has_value() && *Updated.JoinCode == "\"ABC123\"");
+		Check("join code text is decoded", Updated.JoinCodeString().has_value() && *Updated.JoinCodeString() == "ABC123");
+		Check("a stored raw join code round-trips", SameJson(ToJson(Updated), Session));
+		Updated.JoinCode = std::string("\"ABC123\"");
+		Check("writing a saved quoted join code does not keep the quotes",
+			SameJson(ToJson(Updated), Session));
+		Updated.SetJoinCodeString(std::string("ABC123"));
+		Check("setting decoded join text stores raw JSON", Updated.JoinCode.has_value() && *Updated.JoinCode == "\"ABC123\"");
+
+		const std::string Ice =
+			R"({"relayPolicy":"auto","expiresAt":null,"refreshAfter":null,"iceServers":[]})";
+		Haiven::Contracts::V0::P2pIceServersReply Reply;
+		Check("an ice reply parses", FromJson(Ice, Reply, Error));
+		Check("a null refresh time is stored as the token null", Reply.RefreshAfter.has_value() && *Reply.RefreshAfter == "null");
+		Check("a null refresh time decodes empty", !Reply.RefreshAfterString().has_value());
+		Check("writing the token null stays JSON null", SameJson(ToJson(Reply), Ice));
+		Reply.RefreshAfter = std::string("null");
+		Check("a saved null token is not written as a string", SameJson(ToJson(Reply), Ice));
+
+		Check(
+			"a boolean join code fails",
+			!FromJson(
+				R"({"sessionId":"s","state":"open","visibility":"private","maxMembers":4,"joinCode":true,"metadata":{}})",
+				Updated,
+				Error));
+		Check("and names the join code", Error == "joinCode: expected a string");
+		Check(
+			"an object refresh time fails",
+			!FromJson(
+				R"({"relayPolicy":"auto","expiresAt":null,"refreshAfter":{"at":1},"iceServers":[]})",
+				Reply,
+				Error));
+		Check("and names the refresh time", Error == "refreshAfter: expected a string");
+		Check("a string join code still parses", FromJson(Session, Updated, Error));
+		Check("a null refresh time still parses", FromJson(Ice, Reply, Error));
+	}
+
 	// Raw text a caller stored that is not JSON is written as a string, not dropped.
 	{
-		Haiven::WsServerReplyV0 Reply;
+		Haiven::Contracts::V0::WsServerReply Reply;
 		Reply.Type = "chat.send";
 		Reply.RequestId = "r";
 		Reply.Payload = std::string("not json");

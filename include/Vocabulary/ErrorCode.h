@@ -29,6 +29,7 @@ class ErrorCode {
 	static const ErrorCode kResourceNotFound;
 	static const ErrorCode kResourceAlreadyExists;
 	static const ErrorCode kMediaRejected;
+	static const ErrorCode kMediaTooLarge;
 	static const ErrorCode kInvalidFormRequest;
 	static const ErrorCode kMessageNotFound;
 	static const ErrorCode kRateLimited;
@@ -111,6 +112,9 @@ class ErrorCode {
 	static const ErrorCode kUnknownAvailability;
 	static const ErrorCode kInvalidStatusEmoji;
 	static const ErrorCode kStatusTextTooLong;
+	static const ErrorCode kInvalidEmoji;
+	static const ErrorCode kEmojiNotOwned;
+	static const ErrorCode kReactionLimitReached;
 	static const ErrorCode kBioTooLong;
 	static const ErrorCode kHeadlineTooLong;
 	static const ErrorCode kInvalidVisibility;
@@ -162,7 +166,6 @@ class ErrorCode {
 	static const ErrorCode kRewardNotEligible;
 	static const ErrorCode kRewardAlreadyClaimed;
 	static const ErrorCode kRewardClaimConflict;
-	static const ErrorCode kRefundInProgress;
 	static const ErrorCode kAppInReview;
 	static const ErrorCode kEmailRegisteredWithSso;
 	static const ErrorCode kEmailRegisteredWithPassword;
@@ -172,6 +175,7 @@ class ErrorCode {
 	static const ErrorCode kLastSignInMethod;
 	static const ErrorCode kJurisdictionRequired;
 	static const ErrorCode kJurisdictionInvalid;
+	static const ErrorCode kJurisdictionMismatch;
 	static const ErrorCode kAgeAssuranceUnavailable;
 	static const ErrorCode kAgeVerificationRequired;
 	static const ErrorCode kParentalConsentRequired;
@@ -192,6 +196,7 @@ class ErrorCode {
 	static const ErrorCode kEmailSendFailed;
 	static const ErrorCode kSteamAppNotFound;
 	static const ErrorCode kInvalidAppName;
+	static const ErrorCode kReleaseDayRequired;
 	static const ErrorCode kClientClosedRequest;
 	static const ErrorCode kSessionNotFound;
 	static const ErrorCode kSessionFull;
@@ -202,6 +207,26 @@ class ErrorCode {
 	static const ErrorCode kSessionUpdateRefused;
 	static const ErrorCode kGameAccessRequired;
 	static const ErrorCode kRelayUnavailable;
+	static const ErrorCode kInvalidJoinPolicy;
+	static const ErrorCode kCommunityInviteOnly;
+	static const ErrorCode kOfficialCommunityMustStayPublic;
+	static const ErrorCode kCommunityOpen;
+	static const ErrorCode kAlreadyCommunityMember;
+	static const ErrorCode kJoinRequestPending;
+	static const ErrorCode kAppNotPublished;
+	static const ErrorCode kAppNotApproved;
+	static const ErrorCode kOfficialNameReserved;
+	static const ErrorCode kInvalidChannelAudience;
+	static const ErrorCode kStudioOwnerChanged;
+	static const ErrorCode kOwnerNotEligible;
+	static const ErrorCode kInvalidReason;
+	static const ErrorCode kLastSuperAdmin;
+	static const ErrorCode kAdminStudioInvitesDisabled;
+	static const ErrorCode kUploadMissing;
+	static const ErrorCode kUploadContentTypeMismatch;
+	static const ErrorCode kInsufficientGameItems;
+	static const ErrorCode kIdempotencyConflict;
+	static const ErrorCode kItemNotConsumable;
 
 	const std::string& value() const noexcept { return value_; }
 
@@ -232,6 +257,7 @@ inline const ErrorCode ErrorCode::kRequestBodyTooLarge{"request_body_too_large"}
 inline const ErrorCode ErrorCode::kResourceNotFound{"resource_not_found"};
 inline const ErrorCode ErrorCode::kResourceAlreadyExists{"resource_already_exists"};
 inline const ErrorCode ErrorCode::kMediaRejected{"media_rejected"};
+inline const ErrorCode ErrorCode::kMediaTooLarge{"media_too_large"};
 inline const ErrorCode ErrorCode::kInvalidFormRequest{"invalid_form_request"};
 inline const ErrorCode ErrorCode::kMessageNotFound{"message_not_found"};
 inline const ErrorCode ErrorCode::kRateLimited{"rate_limited"};
@@ -314,6 +340,9 @@ inline const ErrorCode ErrorCode::kRoleNotFound{"role_not_found"};
 inline const ErrorCode ErrorCode::kUnknownAvailability{"unknown_availability"};
 inline const ErrorCode ErrorCode::kInvalidStatusEmoji{"invalid_status_emoji"};
 inline const ErrorCode ErrorCode::kStatusTextTooLong{"status_text_too_long"};
+inline const ErrorCode ErrorCode::kInvalidEmoji{"invalid_emoji"};
+inline const ErrorCode ErrorCode::kEmojiNotOwned{"emoji_not_owned"};
+inline const ErrorCode ErrorCode::kReactionLimitReached{"reaction_limit_reached"};
 inline const ErrorCode ErrorCode::kBioTooLong{"bio_too_long"};
 inline const ErrorCode ErrorCode::kHeadlineTooLong{"headline_too_long"};
 inline const ErrorCode ErrorCode::kInvalidVisibility{"invalid_visibility"};
@@ -365,7 +394,6 @@ inline const ErrorCode ErrorCode::kPurchaseUnavailable{"purchase_unavailable"};
 inline const ErrorCode ErrorCode::kRewardNotEligible{"reward_not_eligible"};
 inline const ErrorCode ErrorCode::kRewardAlreadyClaimed{"reward_already_claimed"};
 inline const ErrorCode ErrorCode::kRewardClaimConflict{"reward_claim_conflict"};
-inline const ErrorCode ErrorCode::kRefundInProgress{"refund_in_progress"};
 inline const ErrorCode ErrorCode::kAppInReview{"app_in_review"};
 inline const ErrorCode ErrorCode::kEmailRegisteredWithSso{"email_registered_with_sso"};
 inline const ErrorCode ErrorCode::kEmailRegisteredWithPassword{"email_registered_with_password"};
@@ -375,6 +403,7 @@ inline const ErrorCode ErrorCode::kPasswordAlreadySet{"password_already_set"};
 inline const ErrorCode ErrorCode::kLastSignInMethod{"last_sign_in_method"};
 inline const ErrorCode ErrorCode::kJurisdictionRequired{"jurisdiction_required"};
 inline const ErrorCode ErrorCode::kJurisdictionInvalid{"jurisdiction_invalid"};
+inline const ErrorCode ErrorCode::kJurisdictionMismatch{"jurisdiction_mismatch"};
 inline const ErrorCode ErrorCode::kAgeAssuranceUnavailable{"age_assurance_unavailable"};
 inline const ErrorCode ErrorCode::kAgeVerificationRequired{"age_verification_required"};
 inline const ErrorCode ErrorCode::kParentalConsentRequired{"parental_consent_required"};
@@ -395,6 +424,7 @@ inline const ErrorCode ErrorCode::kInviteAlreadyRedeemed{"invite_already_redeeme
 inline const ErrorCode ErrorCode::kEmailSendFailed{"email_send_failed"};
 inline const ErrorCode ErrorCode::kSteamAppNotFound{"steam_app_not_found"};
 inline const ErrorCode ErrorCode::kInvalidAppName{"invalid_app_name"};
+inline const ErrorCode ErrorCode::kReleaseDayRequired{"release_day_required"};
 inline const ErrorCode ErrorCode::kClientClosedRequest{"client_closed_request"};
 inline const ErrorCode ErrorCode::kSessionNotFound{"session_not_found"};
 inline const ErrorCode ErrorCode::kSessionFull{"session_full"};
@@ -405,6 +435,26 @@ inline const ErrorCode ErrorCode::kConnectionNotBound{"connection_not_bound"};
 inline const ErrorCode ErrorCode::kSessionUpdateRefused{"session_update_refused"};
 inline const ErrorCode ErrorCode::kGameAccessRequired{"game_access_required"};
 inline const ErrorCode ErrorCode::kRelayUnavailable{"relay_unavailable"};
+inline const ErrorCode ErrorCode::kInvalidJoinPolicy{"invalid_join_policy"};
+inline const ErrorCode ErrorCode::kCommunityInviteOnly{"community_invite_only"};
+inline const ErrorCode ErrorCode::kOfficialCommunityMustStayPublic{"official_community_must_stay_public"};
+inline const ErrorCode ErrorCode::kCommunityOpen{"community_open"};
+inline const ErrorCode ErrorCode::kAlreadyCommunityMember{"already_community_member"};
+inline const ErrorCode ErrorCode::kJoinRequestPending{"join_request_pending"};
+inline const ErrorCode ErrorCode::kAppNotPublished{"app_not_published"};
+inline const ErrorCode ErrorCode::kAppNotApproved{"app_not_approved"};
+inline const ErrorCode ErrorCode::kOfficialNameReserved{"official_name_reserved"};
+inline const ErrorCode ErrorCode::kInvalidChannelAudience{"invalid_channel_audience"};
+inline const ErrorCode ErrorCode::kStudioOwnerChanged{"studio_owner_changed"};
+inline const ErrorCode ErrorCode::kOwnerNotEligible{"owner_not_eligible"};
+inline const ErrorCode ErrorCode::kInvalidReason{"invalid_reason"};
+inline const ErrorCode ErrorCode::kLastSuperAdmin{"last_super_admin"};
+inline const ErrorCode ErrorCode::kAdminStudioInvitesDisabled{"admin_studio_invites_disabled"};
+inline const ErrorCode ErrorCode::kUploadMissing{"upload_missing"};
+inline const ErrorCode ErrorCode::kUploadContentTypeMismatch{"upload_content_type_mismatch"};
+inline const ErrorCode ErrorCode::kInsufficientGameItems{"insufficient_game_items"};
+inline const ErrorCode ErrorCode::kIdempotencyConflict{"idempotency_conflict"};
+inline const ErrorCode ErrorCode::kItemNotConsumable{"item_not_consumable"};
 
 inline const std::unordered_set<std::string>& ErrorCode::registered() {
 	static const std::unordered_set<std::string> values = {
@@ -418,6 +468,7 @@ inline const std::unordered_set<std::string>& ErrorCode::registered() {
 		"resource_not_found",
 		"resource_already_exists",
 		"media_rejected",
+		"media_too_large",
 		"invalid_form_request",
 		"message_not_found",
 		"rate_limited",
@@ -498,6 +549,9 @@ inline const std::unordered_set<std::string>& ErrorCode::registered() {
 		"unknown_availability",
 		"invalid_status_emoji",
 		"status_text_too_long",
+		"invalid_emoji",
+		"emoji_not_owned",
+		"reaction_limit_reached",
 		"bio_too_long",
 		"headline_too_long",
 		"invalid_visibility",
@@ -549,7 +603,6 @@ inline const std::unordered_set<std::string>& ErrorCode::registered() {
 		"reward_not_eligible",
 		"reward_already_claimed",
 		"reward_claim_conflict",
-		"refund_in_progress",
 		"app_in_review",
 		"email_registered_with_sso",
 		"email_registered_with_password",
@@ -559,6 +612,7 @@ inline const std::unordered_set<std::string>& ErrorCode::registered() {
 		"last_sign_in_method",
 		"jurisdiction_required",
 		"jurisdiction_invalid",
+		"jurisdiction_mismatch",
 		"age_assurance_unavailable",
 		"age_verification_required",
 		"parental_consent_required",
@@ -579,6 +633,7 @@ inline const std::unordered_set<std::string>& ErrorCode::registered() {
 		"email_send_failed",
 		"steam_app_not_found",
 		"invalid_app_name",
+		"release_day_required",
 		"client_closed_request",
 		"session_not_found",
 		"session_full",
@@ -589,6 +644,26 @@ inline const std::unordered_set<std::string>& ErrorCode::registered() {
 		"session_update_refused",
 		"game_access_required",
 		"relay_unavailable",
+		"invalid_join_policy",
+		"community_invite_only",
+		"official_community_must_stay_public",
+		"community_open",
+		"already_community_member",
+		"join_request_pending",
+		"app_not_published",
+		"app_not_approved",
+		"official_name_reserved",
+		"invalid_channel_audience",
+		"studio_owner_changed",
+		"owner_not_eligible",
+		"invalid_reason",
+		"last_super_admin",
+		"admin_studio_invites_disabled",
+		"upload_missing",
+		"upload_content_type_mismatch",
+		"insufficient_game_items",
+		"idempotency_conflict",
+		"item_not_consumable",
 	};
 	return values;
 }

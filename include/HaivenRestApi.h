@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include "HaivenEnvironmentId.h"
+
 #include <cstdint>
 #include <cstdio>
 #include <optional>
@@ -128,6 +130,33 @@ namespace Haiven
 			};
 		}
 
+		/// Fills the game a game route's Path names, such as `/games/{game_id}/sessions`,
+		/// from EnvironmentId, the environment id from Studio: the digits before its
+		/// `-`. A path that names no game is left as it is. Returns false, changing
+		/// nothing, when the path names a game and EnvironmentId is not an environment
+		/// id. FRestClient and Unreal's request call it before sending.
+		inline bool BindEnvironmentId(FRestRequest& Request, const std::string& EnvironmentId)
+		{
+			static const char* const Placeholders[] = {"{game_id}"};
+			bool bNamesGame = false;
+			for (const char* Placeholder : Placeholders)
+			{
+				if (Request.Path.find(Placeholder) != std::string::npos) bNamesGame = true;
+			}
+			if (!bNamesGame) return true;
+			const auto AppId = Haiven::Detail::AppIdPrefix(EnvironmentId);
+			if (AppId.empty()) return false;
+			for (const char* Placeholder : Placeholders)
+			{
+				const std::string Text(Placeholder);
+				for (std::string::size_type At = Request.Path.find(Text); At != std::string::npos; At = Request.Path.find(Text))
+				{
+					Request.Path.replace(At, Text.size(), AppId);
+				}
+			}
+			return true;
+		}
+
 		/// GET /age-gate/requirements -- Get a jurisdiction's age-gate requirements
 		/// Unauthenticated and pre-signup: what a jurisdiction requires before any Haiven account exists to check it against (whether the age gate should even display, the digital consent/civil/minimum ages, approved age-collection methods).
 		/// Tags: age-gate.
@@ -152,19 +181,8 @@ namespace Haiven
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "AnnouncementPage", false};
 		}
 
-		/// POST /announcements/last-read/{announcement_id} -- Mark announcements read
-		/// Moves the caller's read position up to a published announcement, normally the newest one they were shown, so it and everything older stop counting as unread. The position never moves back: naming an older post changes nothing. Answers 404 for a post that does not exist or is not published.
-		/// Tags: announcements.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
-		inline FRestRequest PostAnnouncementsLastReadAnnouncementId(const std::string& AnnouncementId)
-		{
-			Detail::FPathBuilder RequestPath("/announcements/last-read/{announcement_id}");
-			RequestPath.Path("announcement_id", AnnouncementId);
-			return FRestRequest{"POST", RequestPath.Build(), std::string(), std::string(), "", false};
-		}
-
 		/// GET /announcements/unread -- Unread announcement count
-		/// How many announcements were published after the caller's read position, for a badge. Before a user has read any, posts published before they signed up do not count.
+		/// How many announcements published since the caller signed up they have not opened, for a badge.
 		/// Tags: announcements.
 		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
 		inline FRestRequest GetAnnouncementsUnread()
@@ -173,17 +191,40 @@ namespace Haiven
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "UnreadCount", false};
 		}
 
+		/// GET /announcements/{announcement_id} -- Announcement
+		/// One published announcement, for a page or a shared link. Answers 404 for a draft, a post scheduled for later or an unknown id. Viewing it does not mark it read.
+		/// Tags: announcements.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetAnnouncementsAnnouncementId(const std::string& AnnouncementId)
+		{
+			Detail::FPathBuilder RequestPath("/announcements/{announcement_id}");
+			RequestPath.Path("announcement_id", AnnouncementId);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "Announcement", false};
+		}
+
+		/// POST /announcements/{announcement_id}/read -- Mark an announcement read
+		/// Records that the caller opened a published announcement, so it stops counting as unread. Other posts are not affected. Marking a post read again changes nothing. Answers 404 for a draft, a post scheduled for later or an unknown id.
+		/// Tags: announcements.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
+		inline FRestRequest PostAnnouncementsAnnouncementIdRead(const std::string& AnnouncementId)
+		{
+			Detail::FPathBuilder RequestPath("/announcements/{announcement_id}/read");
+			RequestPath.Path("announcement_id", AnnouncementId);
+			return FRestRequest{"POST", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
 		/// GET /apps -- Browse and search the store
-		/// The store catalog: published apps, filtered and sorted. Every filter is optional; `tag` may repeat and matches apps carrying every tag given. `sort` defaults to `relevance` with `q` and `new` without. Public.
+		/// The store catalog: published apps, filtered and sorted. Every filter is optional; `tag` may repeat and matches apps carrying every tag given. `released` is whether the game is out: a `day` release that has passed. `sort` defaults to `relevance` with `q` and `new` without; `new` is newest to go live first. Public.
 		/// Tags: store.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 500 Internal Server Error: internal_error.
-		inline FRestRequest GetApps(const std::optional<std::string>& Q = std::nullopt, const std::optional<std::vector<std::string>>& Tag = std::nullopt, const std::optional<std::string>& Platform = std::nullopt, const std::optional<bool>& EarlyAccess = std::nullopt, const std::optional<std::string>& Sort = std::nullopt, const std::optional<std::int64_t>& Limit = std::nullopt, const std::optional<std::int64_t>& Offset = std::nullopt)
+		inline FRestRequest GetApps(const std::optional<std::string>& Q = std::nullopt, const std::optional<std::vector<std::string>>& Tag = std::nullopt, const std::optional<std::string>& Platform = std::nullopt, const std::optional<bool>& EarlyAccess = std::nullopt, const std::optional<std::string>& Sort = std::nullopt, const std::optional<std::int64_t>& Limit = std::nullopt, const std::optional<std::int64_t>& Offset = std::nullopt, const std::optional<bool>& Released = std::nullopt)
 		{
 			Detail::FPathBuilder RequestPath("/apps");
 			RequestPath.Query("q", Q);
 			RequestPath.Query("tag", Tag);
 			RequestPath.Query("platform", Platform);
 			RequestPath.Query("earlyAccess", EarlyAccess);
+			RequestPath.Query("released", Released);
 			RequestPath.Query("sort", Sort);
 			RequestPath.Query("limit", Limit);
 			RequestPath.Query("offset", Offset);
@@ -201,14 +242,48 @@ namespace Haiven
 		}
 
 		/// GET /apps/{app_id} -- An app's store page
-		/// An app's store page, by its UUID. Public. A published or archived app's page, or an unlisted one's: an app that is not yet published is in no list, shelf or search, but its page opens for anyone with its URL, and says unlisted: true. A rejected app has no page.
+		/// An app's store page, by its UUID. Public. Published and archived apps have pages. A draft app has a page only while its UUID is operator-allowlisted; it remains absent from lists, shelves and search. A rejected app has no page. A signed-in caller also learns whether it is on their wishlist and whether they follow it. The read counts as a page view.
 		/// Tags: store.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 404 no app with a page has this id: resource_not_found. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 a bearer was sent and refused: unauthorized. 403 the bearer is a game credential or the account is consent-locked: forbidden. 404 no app with a page has this id: resource_not_found. 500 Internal Server Error: internal_error.
 		inline FRestRequest GetAppsAppId(const std::string& AppId)
 		{
 			Detail::FPathBuilder RequestPath("/apps/{app_id}");
 			RequestPath.Path("app_id", AppId);
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "StoreApp", false};
+		}
+
+		/// GET /apps/{app_id}/communities -- Store page community snapshot
+		/// Returns the live communities about a published game for its store page: the official community first, then players' communities by member count. Any app that is not published is a 404.
+		/// Tags: app.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_app_id, invalid_limit. 404 Not Found: resource_not_found. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetAppsAppIdCommunities(const std::string& AppId, const std::optional<std::int64_t>& Limit = std::nullopt)
+		{
+			Detail::FPathBuilder RequestPath("/apps/{app_id}/communities");
+			RequestPath.Path("app_id", AppId);
+			RequestPath.Query("limit", Limit);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "AppCommunitiesResponse", false};
+		}
+
+		/// PUT /apps/{app_id}/follow -- Follow a game
+		/// Follows the app for its news. Answers 204 whether or not the caller already followed it.
+		/// Tags: store.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 404 no published or archived app has this id: resource_not_found. 500 Internal Server Error: internal_error.
+		inline FRestRequest PutAppsAppIdFollow(const std::string& AppId)
+		{
+			Detail::FPathBuilder RequestPath("/apps/{app_id}/follow");
+			RequestPath.Path("app_id", AppId);
+			return FRestRequest{"PUT", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
+		/// DELETE /apps/{app_id}/follow -- Unfollow a game
+		/// Stops following the app. Answers 204 whether or not the caller followed it.
+		/// Tags: store.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
+		inline FRestRequest DeleteAppsAppIdFollow(const std::string& AppId)
+		{
+			Detail::FPathBuilder RequestPath("/apps/{app_id}/follow");
+			RequestPath.Path("app_id", AppId);
+			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
 
 		/// POST /apps/{app_id}/report -- Report App
@@ -221,6 +296,28 @@ namespace Haiven
 			Detail::FPathBuilder RequestPath("/apps/{app_id}/report");
 			RequestPath.Path("app_id", AppId);
 			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "", false};
+		}
+
+		/// PUT /apps/{app_id}/wishlist -- Put a game on my wishlist
+		/// Adds the app to the caller's wishlist. Answers 204 whether or not it was already there.
+		/// Tags: store.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 404 no published or archived app has this id: resource_not_found. 500 Internal Server Error: internal_error.
+		inline FRestRequest PutAppsAppIdWishlist(const std::string& AppId)
+		{
+			Detail::FPathBuilder RequestPath("/apps/{app_id}/wishlist");
+			RequestPath.Path("app_id", AppId);
+			return FRestRequest{"PUT", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
+		/// DELETE /apps/{app_id}/wishlist -- Take a game off my wishlist
+		/// Removes the app from the caller's wishlist. Answers 204 whether or not it was there.
+		/// Tags: store.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
+		inline FRestRequest DeleteAppsAppIdWishlist(const std::string& AppId)
+		{
+			Detail::FPathBuilder RequestPath("/apps/{app_id}/wishlist");
+			RequestPath.Path("app_id", AppId);
+			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
 
 		/// GET /auth/callback -- Complete Cognito SSO federation
@@ -299,7 +396,7 @@ namespace Haiven
 		}
 
 		/// GET /auth/handoff/credential -- Read the current handoff credential
-		/// Returns the bearer a game receives for the configured integration: the caller's own access token and its expiry, or, where the deployment opts in, a new revocable game credential. It never returns a refresh credential.
+		/// Returns the bearer a game receives for the configured integration: the caller's own access token and its expiry, or, where the deployment opts in, a new revocable game credential. A game credential is durable, with no fixed expiry, so its expiresAt is null; a web bearer has one. Clients must accept both. It never returns a refresh credential.
 		/// Tags: auth.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 503 Service Unavailable: internal_error.
 		inline FRestRequest GetAuthHandoffCredential(const std::string& IntegrationId)
@@ -332,7 +429,7 @@ namespace Haiven
 		}
 
 		/// POST /auth/logout -- Logout user
-		/// Ends the single session the presented refresh token belongs to. Other sessions the user has open are left signed in; use the session endpoints to see or end those.
+		/// Ends the single session the presented refresh token belongs to, and signs the account out of every game it has connected so far, whichever browser approved it. Other browser sessions the user has open are left signed in; use the session endpoints to see or end those.
 		/// Tags: auth.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 500 Internal Server Error: internal_error, logout_failed.
 		/// Body is the request encoded as application/json.
@@ -356,7 +453,7 @@ namespace Haiven
 		/// POST /auth/signup -- Create a new account
 		/// Creates the account for an email already verified via validate-email/confirm
 		/// Tags: auth.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, email_required, email_invalid, password_required, password_invalid, username_invalid, date_of_birth_required, date_of_birth_invalid, jurisdiction_required, jurisdiction_invalid. 403 Forbidden: forbidden. 409 Conflict: email_exists, user_exists, email_registered_with_sso, email_registered_with_password, identity_already_linked. 500 Internal Server Error: internal_error, user_creation_failed. 503 Age assurance (k-ID) unavailable: age_assurance_unavailable.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, email_required, email_invalid, password_required, password_invalid, username_invalid, date_of_birth_required, date_of_birth_invalid, jurisdiction_required, jurisdiction_invalid. 403 Forbidden: forbidden. 409 Conflict: email_exists, user_exists, email_registered_with_sso, email_registered_with_password, identity_already_linked, jurisdiction_mismatch. 500 Internal Server Error: internal_error, user_creation_failed. 503 Age assurance (k-ID) unavailable: age_assurance_unavailable.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostAuthSignup(const std::string& Body)
 		{
@@ -409,7 +506,7 @@ namespace Haiven
 		}
 
 		/// POST /auth/sso/result -- Redeem an SSO sign-in's outcome
-		/// The completion page calls this with the code the callback put in its URL and the verifier whose S256 hash started the sign-in. A code is redeemed once, within 5 minutes; an unknown, used or expired code, or the wrong verifier, answers federation_state_invalid. A failed sign-in answers with the error the callback hit: the same status, code and request id. Otherwise it answers how the sign-in ended, and for a signup or link_required outcome the continuation token for the next step.
+		/// The client calls this with the code the callback put in its URL and the verifier whose S256 hash started the sign-in. A code is redeemed once, within 5 minutes; an unknown, used or expired code, or the wrong verifier, answers federation_state_invalid. A failed sign-in answers with the error the callback hit: the same status, code and request id. Otherwise it answers how the sign-in ended, for a signup or link_required outcome the continuation token for the next step, and for a signed_in outcome the tokens, in the body and the refresh cookie as POST /auth/login answers them.
 		/// Tags: auth.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, federation_state_invalid, federation_provider_invalid. 401 Unauthorized: federation_exchange_failed, unauthorized. 409 Conflict: email_registered_with_password, email_registered_with_sso, identity_already_linked, provider_already_linked. 500 Internal Server Error: internal_error. 503 Service Unavailable: federation_unavailable, auth_unavailable.
 		/// Body is the request encoded as application/json.
@@ -420,17 +517,19 @@ namespace Haiven
 		}
 
 		/// GET /auth/sso/{provider} -- Begin Cognito SSO federation
-		/// Redirects to Cognito's hosted authorize endpoint for the named provider (google or apple), sending the browser straight to that provider. code_challenge is the S256 hash of a secret the client keeps: only the client presenting that secret can redeem the sign-in's outcome at POST /auth/sso/result. With prompt=select_account, and where Cognito's sign-out is configured, the browser first goes through Cognito's /logout to clear Cognito's own session, which returns it to GET /auth/sso/continue. Answers federation_unavailable when SSO is not configured for this environment.
+		/// Redirects to Cognito's hosted authorize endpoint for the named provider (google or apple), sending the browser straight to that provider. code_challenge is the S256 hash of a secret the client keeps: only the client presenting that secret can redeem the sign-in's outcome at POST /auth/sso/result. With prompt=select_account, and where Cognito's sign-out is configured, the browser first goes through Cognito's /logout to clear Cognito's own session, which returns it to GET /auth/sso/continue. Answers federation_unavailable when SSO is not configured for this environment. client=mobile and client=desktop return to the HTTPS mobile completion page (FEDERATION_MOBILE_COMPLETION_URL) instead of the web one; for desktop the page is given client=desktop, and client_state when sent, alongside the code, on success and failure alike. client_state is only accepted with client=desktop.
 		/// Tags: auth.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, unsupported_pkce, federation_provider_invalid. 503 Service Unavailable: federation_unavailable.
 		/// A browser navigation: open the base URL plus Path rather than sending it.
-		inline FRestRequest GetAuthSsoProviderUrl(const std::string& Provider, const std::string& CodeChallenge, const std::string& CodeChallengeMethod, const std::optional<std::string>& Prompt = std::nullopt)
+		inline FRestRequest GetAuthSsoProviderUrl(const std::string& Provider, const std::string& CodeChallenge, const std::string& CodeChallengeMethod, const std::optional<std::string>& Prompt = std::nullopt, const std::optional<std::string>& Client = std::nullopt, const std::optional<std::string>& ClientState = std::nullopt)
 		{
 			Detail::FPathBuilder RequestPath("/auth/sso/{provider}");
 			RequestPath.Path("provider", Provider);
 			RequestPath.Query("code_challenge", CodeChallenge);
 			RequestPath.Query("code_challenge_method", CodeChallengeMethod);
 			RequestPath.Query("prompt", Prompt);
+			RequestPath.Query("client", Client);
+			RequestPath.Query("client_state", ClientState);
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "", true};
 		}
 
@@ -470,9 +569,9 @@ namespace Haiven
 		}
 
 		/// GET /chat/channels/{channel_id}/messages -- Get channel messages
-		/// Returns a paginated list of messages for the requested channel. **NOTE:** If a parentMessageId is not provided this will only return top level messages.
+		/// Returns a paginated list of messages for the requested channel. **NOTE:** If a parentMessageId is not provided this will only return top level messages. A game credential reads only a session channel of its own app, and a child in that session also needs the age permission for the session's visibility, as on the socket.
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_channel_id, invalid_before_message_id, invalid_parent_message_id, invalid_limit. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, not_channel_member. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_channel_id, invalid_before_message_id, invalid_parent_message_id, invalid_limit. 401 Unauthorized: unauthorized. 403 not_channel_member, or forbidden for a child in a game session without the age permission: forbidden, not_channel_member. 500 Internal Server Error: internal_error. 503 auth_unavailable: a child's age permission could not be checked: auth_unavailable.
 		inline FRestRequest GetChatChannelsChannelIdMessages(const std::string& ChannelId, const std::optional<std::string>& BeforeMessageId = std::nullopt, const std::optional<std::string>& ParentMessageId = std::nullopt, const std::optional<std::int64_t>& Limit = std::nullopt, const std::optional<std::string>& AfterMessageId = std::nullopt)
 		{
 			Detail::FPathBuilder RequestPath("/chat/channels/{channel_id}/messages");
@@ -495,9 +594,9 @@ namespace Haiven
 		}
 
 		/// POST /chat/communities -- Create new chat community
-		/// Creates and returns a new chat community
+		/// Creates and returns a new chat community owned by the caller. Visibility is required; a public community is open unless joinPolicy says invite_only, and private with open is 400. With `appId` it is a player's community about that game, which must be published, and its name cannot contain "official".
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_name. 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_name, invalid_visibility, invalid_join_policy, app_not_published, official_name_reserved. 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostChatCommunities(const std::string& Body)
 		{
@@ -506,12 +605,13 @@ namespace Haiven
 		}
 
 		/// GET /chat/communities/discovery -- Community Discovery
-		/// Used to discover public accessible communities. The official community of a game that is not yet published is unlisted, like the game: it is joinable by id but left out here.
+		/// Used to discover public accessible communities. The official community of a game that is not yet published is unlisted, like the game: it is joinable by id but left out here. A private community is never listed; an invite-only one is listed with joinPolicy invite_only and cannot be previewed or joined from here.
 		/// Tags: chat.
 		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
-		inline FRestRequest GetChatCommunitiesDiscovery(const std::optional<std::string>& BeforeCommunityId = std::nullopt, const std::optional<std::int64_t>& Limit = std::nullopt)
+		inline FRestRequest GetChatCommunitiesDiscovery(const std::optional<std::string>& BeforeCommunityId = std::nullopt, const std::optional<std::int64_t>& Limit = std::nullopt, const std::optional<std::string>& Query = std::nullopt)
 		{
 			Detail::FPathBuilder RequestPath("/chat/communities/discovery");
+			RequestPath.Query("query", Query);
 			RequestPath.Query("beforeCommunityId", BeforeCommunityId);
 			RequestPath.Query("limit", Limit);
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "PublicCommunitiesListResponse[]", false};
@@ -529,9 +629,9 @@ namespace Haiven
 		}
 
 		/// POST /chat/communities/discovery/{community_id}/preview -- Community Discovery Preview
-		/// Used to preview a public accessible community.
+		/// Used to preview a public, open community. An invite-only community is 403 and a private one is 404, the same as one that does not exist.
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_community_id. 401 Unauthorized: unauthorized. 403 The community is invite only: community_invite_only. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
 		inline FRestRequest PostChatCommunitiesDiscoveryCommunityIdPreview(const std::string& CommunityId)
 		{
 			Detail::FPathBuilder RequestPath("/chat/communities/discovery/{community_id}/preview");
@@ -551,9 +651,9 @@ namespace Haiven
 		}
 
 		/// PATCH /chat/communities/{community_id} -- Update chat community
-		/// Updates and returns an existing chat community
+		/// Updates and returns an existing chat community. The name and `appId` take community.edit. Visibility and join policy are the owner's alone: anyone else gets 403. Private without a join policy makes the community invite only, and private with open is 400. A game's official community stays public and open (409). `appId` links a player's community to a published game and null unlinks it; it is refused on a studio's community and on a game's official community. A player's community linked to a game cannot have "official" in its name.
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_id, invalid_community_name. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_id, invalid_community_name, invalid_visibility, invalid_join_policy, invalid_app_id, app_not_published, official_name_reserved, bad_request. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 409 The community is a game's official community, which stays public and open: official_community_must_stay_public. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PatchChatCommunitiesCommunityId(const std::string& CommunityId, const std::string& Body)
 		{
@@ -574,14 +674,14 @@ namespace Haiven
 		}
 
 		/// GET /chat/communities/{community_id}/channels -- Get community channels
-		/// Returns the channels for the given community
+		/// Returns the channels of the community the caller can see, each with canSend. A caller with community.manage_channels also gets each channel's audience.
 		/// Tags: chat.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_community_id. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, not_community_member. 500 Internal Server Error: internal_error.
 		inline FRestRequest GetChatCommunitiesCommunityIdChannels(const std::string& CommunityId)
 		{
 			Detail::FPathBuilder RequestPath("/chat/communities/{community_id}/channels");
 			RequestPath.Path("community_id", CommunityId);
-			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "ListCommunityChannelsRow[]", false};
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "ChannelResponse[]", false};
 		}
 
 		/// POST /chat/communities/{community_id}/channels -- Create a new channel
@@ -609,6 +709,19 @@ namespace Haiven
 			return FRestRequest{"PATCH", RequestPath.Build(), Body, "application/json", "UpdateChannelRow", false};
 		}
 
+		/// PUT /chat/communities/{community_id}/channels/{channel_id}/audience -- Set who can see and post in a channel
+		/// Replaces the channel's view and send settings. Each is everyone, or listed: only the given roles and groups of the community, and the owner. The everyone role can't be listed. Needs community.manage_channels and sight of the channel; a manager who can't see it gets 404. Online members who gain or lose sight of the channel are sent chat.channel or chat.channel.removed.
+		/// Tags: chat.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_id, invalid_channel_id, invalid_channel_audience. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
+		/// Body is the request encoded as application/json.
+		inline FRestRequest PutChatCommunitiesCommunityIdChannelsChannelIdAudience(const std::string& CommunityId, const std::string& ChannelId, const std::string& Body)
+		{
+			Detail::FPathBuilder RequestPath("/chat/communities/{community_id}/channels/{channel_id}/audience");
+			RequestPath.Path("community_id", CommunityId);
+			RequestPath.Path("channel_id", ChannelId);
+			return FRestRequest{"PUT", RequestPath.Build(), Body, "application/json", "ChannelAudience", false};
+		}
+
 		/// GET /chat/communities/{community_id}/groups -- Get community groups
 		/// Returns an array of groups for the community
 		/// Tags: chat.
@@ -623,7 +736,7 @@ namespace Haiven
 		/// POST /chat/communities/{community_id}/groups -- Create community group
 		/// Creates and returns a new group for the community
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_id, invalid_group_name. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_id, invalid_group_name, invalid_emoji. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, emoji_not_owned. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostChatCommunitiesCommunityIdGroups(const std::string& CommunityId, const std::string& Body)
 		{
@@ -635,7 +748,7 @@ namespace Haiven
 		/// PATCH /chat/communities/{community_id}/groups/{group_id} -- Update community group
 		/// Updates and returns a group for the community
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_id, invalid_group_id, invalid_group_name. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_id, invalid_group_id, invalid_group_name, invalid_emoji. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, emoji_not_owned. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PatchChatCommunitiesCommunityIdGroupsGroupId(const std::string& CommunityId, const std::string& GroupId, const std::string& Body)
 		{
@@ -712,7 +825,7 @@ namespace Haiven
 		/// POST /chat/communities/{community_id}/images/complete -- Mark community image complete
 		/// Marks a community image as uploaded and promotes it once it has cleared review. Answers 202 while a verdict is pending and 422 when the image was rejected.
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_id. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: resource_not_found. 409 Conflict: resource_already_exists. 422 Unprocessable Entity: media_rejected. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, invalid_community_id. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: resource_not_found. 409 Conflict: upload_missing, upload_content_type_mismatch. 422 Unprocessable Entity: media_rejected. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostChatCommunitiesCommunityIdImagesComplete(const std::string& CommunityId, const std::string& Body)
 		{
@@ -757,13 +870,61 @@ namespace Haiven
 		}
 
 		/// POST /chat/communities/{community_id}/join -- Join community
-		/// Adds calling user as a member to the community **NOTE:** This is will only work for public communities that allow all users to join
+		/// Adds calling user as a member to the community. Only a public, open community can be joined here; the others are joined through an invite.
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_community_id. 401 Unauthorized: unauthorized. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_community_id. 401 Unauthorized: unauthorized. 403 The community is invite only: community_invite_only. 404 The community does not exist, is archived, or is private: resource_not_found. 500 Internal Server Error: internal_error.
 		inline FRestRequest PostChatCommunitiesCommunityIdJoin(const std::string& CommunityId)
 		{
 			Detail::FPathBuilder RequestPath("/chat/communities/{community_id}/join");
 			RequestPath.Path("community_id", CommunityId);
+			return FRestRequest{"POST", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
+		/// GET /chat/communities/{community_id}/join-requests -- List community join requests
+		/// Returns a page of the community's pending join requests, oldest first, to its owner alone. Requesters the owner cannot interact with are left out. Pass the `nextCursor` from a response back as `afterRequestId` to get the following page; a null `nextCursor` is the end of the list.
+		/// Tags: chat.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_community_id, bad_request, invalid_limit. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetChatCommunitiesCommunityIdJoinRequests(const std::string& CommunityId, const std::optional<std::string>& AfterRequestId = std::nullopt, const std::optional<std::int64_t>& Limit = std::nullopt)
+		{
+			Detail::FPathBuilder RequestPath("/chat/communities/{community_id}/join-requests");
+			RequestPath.Path("community_id", CommunityId);
+			RequestPath.Query("afterRequestId", AfterRequestId);
+			RequestPath.Query("limit", Limit);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "CommunityJoinRequestsPage", false};
+		}
+
+		/// POST /chat/communities/{community_id}/join-requests -- Request to join community
+		/// Asks the owner of a public, invite-only community to let the caller in, and notifies them. An open community is joined instead (409), and a private one is 404, the same as one that does not exist. A player has one request per community. Asking again while it waits, or within 24 hours after the owner denied it, is 409 join_request_pending either way: the player is never told of a deny.
+		/// Tags: chat.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_community_id. 401 Unauthorized: unauthorized. 404 The community does not exist, is archived, or is private: resource_not_found. 409 The community is open, the caller is a member, or a request is pending: community_open, already_community_member, join_request_pending. 500 Internal Server Error: internal_error.
+		inline FRestRequest PostChatCommunitiesCommunityIdJoinRequests(const std::string& CommunityId)
+		{
+			Detail::FPathBuilder RequestPath("/chat/communities/{community_id}/join-requests");
+			RequestPath.Path("community_id", CommunityId);
+			return FRestRequest{"POST", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
+		/// POST /chat/communities/{community_id}/join-requests/{request_id}/approve -- Approve community join request
+		/// Joins the requester to the community, as accepting an invite would. Only the owner may approve.
+		/// Tags: chat.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_community_id, bad_request. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 No pending request with this id in the community: request_not_found. 500 Internal Server Error: internal_error.
+		inline FRestRequest PostChatCommunitiesCommunityIdJoinRequestsRequestIdApprove(const std::string& CommunityId, const std::string& RequestId)
+		{
+			Detail::FPathBuilder RequestPath("/chat/communities/{community_id}/join-requests/{request_id}/approve");
+			RequestPath.Path("community_id", CommunityId);
+			RequestPath.Path("request_id", RequestId);
+			return FRestRequest{"POST", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
+		/// POST /chat/communities/{community_id}/join-requests/{request_id}/deny -- Deny community join request
+		/// Refuses the request without telling the requester, who may ask again 24 hours later. Only the owner may deny.
+		/// Tags: chat.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_community_id, bad_request. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 No pending request with this id in the community: request_not_found. 500 Internal Server Error: internal_error.
+		inline FRestRequest PostChatCommunitiesCommunityIdJoinRequestsRequestIdDeny(const std::string& CommunityId, const std::string& RequestId)
+		{
+			Detail::FPathBuilder RequestPath("/chat/communities/{community_id}/join-requests/{request_id}/deny");
+			RequestPath.Path("community_id", CommunityId);
+			RequestPath.Path("request_id", RequestId);
 			return FRestRequest{"POST", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
 
@@ -792,8 +953,20 @@ namespace Haiven
 			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
 
+		/// POST /chat/communities/{community_id}/report -- Report Community
+		/// Reports a community to Haiven, with the same reasons as a player or message. The caller can report the same community once per hour, and can't report one they own. **NOTE:** The community's owner is not notified.
+		/// Tags: chat.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
+		/// Body is the request encoded as application/json.
+		inline FRestRequest PostChatCommunitiesCommunityIdReport(const std::string& CommunityId, const std::string& Body)
+		{
+			Detail::FPathBuilder RequestPath("/chat/communities/{community_id}/report");
+			RequestPath.Path("community_id", CommunityId);
+			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "", false};
+		}
+
 		/// GET /chat/communities/{community_id}/stats -- Get community stats
-		/// Returns the community's activity summary: open reports, message rate and last activity. Restricted to callers holding community.view_insights, which is the owner unless a role has been granted it. messagesPerDay is the mean over the trailing seven days; lastActiveAt is null for a community with no visible messages.
+		/// Returns the community's activity summary: open reports, message rate and last activity. Restricted to callers holding community.view_insights, which is the owner unless a role has been granted it. messagesPerDay is the mean over the trailing seven days and previousMessagesPerDay the mean over the seven days before; lastActiveAt is null for a community with no visible messages.
 		/// Tags: chat.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_community_id. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
 		inline FRestRequest GetChatCommunitiesCommunityIdStats(const std::string& CommunityId)
@@ -810,7 +983,7 @@ namespace Haiven
 		inline FRestRequest GetChatMe()
 		{
 			Detail::FPathBuilder RequestPath("/chat/me");
-			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "DM[]", false};
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "DMListing[]", false};
 		}
 
 		/// POST /chat/me/{channel_id}/leave -- Leave DM
@@ -838,7 +1011,7 @@ namespace Haiven
 		/// POST /chat/messages -- Create message
 		/// Creates and returns a new message
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, content_required, invalid_channel_id, invalid_parent_message_id. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, not_channel_member. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, content_required, invalid_channel_id, invalid_parent_message_id, invalid_emoji. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, not_channel_member, emoji_not_owned. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostChatMessages(const std::string& Body)
 		{
@@ -849,7 +1022,7 @@ namespace Haiven
 		/// PATCH /chat/messages -- Edit message
 		/// Edits and returns a message
 		/// Tags: chat.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, content_required, invalid_message_id. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, not_message_author. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, content_required, invalid_message_id, invalid_emoji. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, not_message_author, emoji_not_owned. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PatchChatMessages(const std::string& Body)
 		{
@@ -868,8 +1041,32 @@ namespace Haiven
 			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "MessageEvent", false};
 		}
 
+		/// PUT /chat/messages/{message_id}/reactions/{emoji} -- Add my reaction to a message
+		/// Adds the caller's reaction with one emoji. The caller must be able to send in the message's channel. Adding the same reaction twice is not an error. A message holds up to 20 different emoji.
+		/// Tags: chat.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_message_id, invalid_emoji. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, not_channel_member, emoji_not_owned. 404 Not Found: message_not_found. 409 Conflict: reaction_limit_reached. 500 Internal Server Error: internal_error.
+		inline FRestRequest PutChatMessagesMessageIdReactionsEmoji(const std::string& MessageId, const std::string& Emoji)
+		{
+			Detail::FPathBuilder RequestPath("/chat/messages/{message_id}/reactions/{emoji}");
+			RequestPath.Path("message_id", MessageId);
+			RequestPath.Path("emoji", Emoji);
+			return FRestRequest{"PUT", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
+		/// DELETE /chat/messages/{message_id}/reactions/{emoji} -- Remove my reaction from a message
+		/// Removes the caller's reaction with one emoji. It succeeds whether or not the reaction existed.
+		/// Tags: chat.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_message_id, invalid_emoji. 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
+		inline FRestRequest DeleteChatMessagesMessageIdReactionsEmoji(const std::string& MessageId, const std::string& Emoji)
+		{
+			Detail::FPathBuilder RequestPath("/chat/messages/{message_id}/reactions/{emoji}");
+			RequestPath.Path("message_id", MessageId);
+			RequestPath.Path("emoji", Emoji);
+			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
 		/// POST /chat/messages/{message_id}/report -- Report Message
-		/// Reports a chat message to Haiven. The reported author and a snapshot of the message are resolved server-side, so only the reason and details are accepted from the caller. The caller must be a member of the message's channel and can report a given message only once. **NOTE:** The author of the reported message is not notified.
+		/// Reports a chat message to Haiven. The reported author and a snapshot of the message are resolved server-side, so only the reason and details are accepted from the caller. The caller must be a current member of the message's channel or, on a session channel, a former participant of that session reporting a message created during their participation. A game credential may report only a message in a session channel of its own app; any other message answers 403 message_not_accessible. A caller can report a given message only once. **NOTE:** The author of the reported message is not notified.
 		/// Tags: chat.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: failed_to_decode_json, report_reason_invalid, report_self_forbidden, report_limit_reached. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, message_not_accessible. 404 Not Found: message_not_found. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
@@ -884,10 +1081,11 @@ namespace Haiven
 		/// Returns whether the authenticated player may launch the game with this App ID, and why. A game marked free answers basis free; a game with neither the free marker nor access items answers access false. A game that is missing answers 404, and so does any game but the credential's own for a game credential. An unpublished game answers its own game credential and the caller's studio; a web bearer outside the studio gets 404. 403 forbidden means the bearer is a web token where only a game credential is accepted. 401 means the bearer was refused (missing, invalid, expired, or no account behind it) and the player must sign in again; 503 auth_unavailable means the bearer verified but the account could not be read, and the client retries. 429 rate_limited carries Retry-After in seconds.
 		/// Tags: games.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: resource_not_found. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
-		inline FRestRequest GetGamesGameIdAccess(const std::int64_t& GameId)
+		/// The game comes from the environment id: FRestClient and Unreal's request fill
+		/// it in, and another sender calls BindEnvironmentId first.
+		inline FRestRequest GetGamesAccess()
 		{
 			Detail::FPathBuilder RequestPath("/games/{game_id}/access");
-			RequestPath.Path("game_id", GameId);
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "GameAccessResponse", false};
 		}
 
@@ -895,10 +1093,11 @@ namespace Haiven
 		/// Open public sessions, and friends sessions of a host who is the caller's friend, newest first, 50 a page. Sessions the caller's age group, a block or a signed-out account could not join are left out, and mixed-age sessions are never listed.
 		/// Tags: sessions.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: session_not_found. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
-		inline FRestRequest GetGamesGameIdSessions(const std::int64_t& GameId, const std::optional<std::string>& Cursor = std::nullopt, const std::optional<std::int64_t>& Limit = std::nullopt)
+		/// The game comes from the environment id: FRestClient and Unreal's request fill
+		/// it in, and another sender calls BindEnvironmentId first.
+		inline FRestRequest GetGamesSessions(const std::optional<std::string>& Cursor = std::nullopt, const std::optional<std::int64_t>& Limit = std::nullopt)
 		{
 			Detail::FPathBuilder RequestPath("/games/{game_id}/sessions");
-			RequestPath.Path("game_id", GameId);
 			RequestPath.Query("cursor", Cursor);
 			RequestPath.Query("limit", Limit);
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "SessionList", false};
@@ -909,10 +1108,11 @@ namespace Haiven
 		/// Tags: sessions.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, age_verification_required, parental_consent_required, jurisdiction_prohibited, own_age_verification_required, child_lite_access_available, game_access_required. 404 Not Found: session_not_found. 409 Conflict: connection_not_bound, already_in_session. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable, relay_unavailable.
 		/// Body is the request encoded as application/json.
-		inline FRestRequest PostGamesGameIdSessions(const std::int64_t& GameId, const std::string& Body)
+		/// The game comes from the environment id: FRestClient and Unreal's request fill
+		/// it in, and another sender calls BindEnvironmentId first.
+		inline FRestRequest PostGamesSessions(const std::string& Body)
 		{
 			Detail::FPathBuilder RequestPath("/games/{game_id}/sessions");
-			RequestPath.Path("game_id", GameId);
 			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "CreateResponse", false};
 		}
 
@@ -920,10 +1120,11 @@ namespace Haiven
 		/// The session and its current members, for a current member only. The host SDK reads it every 30 seconds to reconcile its connections.
 		/// Tags: sessions.
 		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: session_not_found. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
-		inline FRestRequest GetGamesGameIdSessionsSessionId(const std::int64_t& GameId, const std::string& SessionId)
+		/// The game comes from the environment id: FRestClient and Unreal's request fill
+		/// it in, and another sender calls BindEnvironmentId first.
+		inline FRestRequest GetGamesSessionsSessionId(const std::string& SessionId)
 		{
 			Detail::FPathBuilder RequestPath("/games/{game_id}/sessions/{session_id}");
-			RequestPath.Path("game_id", GameId);
 			RequestPath.Path("session_id", SessionId);
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "Roster", false};
 		}
@@ -933,10 +1134,11 @@ namespace Haiven
 		/// Tags: sessions.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: session_not_found. 409 Conflict: session_update_refused. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
 		/// Body is the request encoded as application/json.
-		inline FRestRequest PatchGamesGameIdSessionsSessionId(const std::int64_t& GameId, const std::string& SessionId, const std::string& Body)
+		/// The game comes from the environment id: FRestClient and Unreal's request fill
+		/// it in, and another sender calls BindEnvironmentId first.
+		inline FRestRequest PatchGamesSessionsSessionId(const std::string& SessionId, const std::string& Body)
 		{
 			Detail::FPathBuilder RequestPath("/games/{game_id}/sessions/{session_id}");
-			RequestPath.Path("game_id", GameId);
 			RequestPath.Path("session_id", SessionId);
 			return FRestRequest{"PATCH", RequestPath.Build(), Body, "application/json", "Roster", false};
 		}
@@ -946,10 +1148,11 @@ namespace Haiven
 		/// Tags: sessions.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: session_not_found, resource_not_found. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
 		/// Body is the request encoded as application/json.
-		inline FRestRequest PostGamesGameIdSessionsSessionIdInvites(const std::int64_t& GameId, const std::string& SessionId, const std::string& Body)
+		/// The game comes from the environment id: FRestClient and Unreal's request fill
+		/// it in, and another sender calls BindEnvironmentId first.
+		inline FRestRequest PostGamesSessionsSessionIdInvites(const std::string& SessionId, const std::string& Body)
 		{
 			Detail::FPathBuilder RequestPath("/games/{game_id}/sessions/{session_id}/invites");
-			RequestPath.Path("game_id", GameId);
 			RequestPath.Path("session_id", SessionId);
 			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "", false};
 		}
@@ -959,10 +1162,11 @@ namespace Haiven
 		/// Tags: sessions.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden, age_verification_required, parental_consent_required, jurisdiction_prohibited, own_age_verification_required, child_lite_access_available, kicked_from_session, game_access_required. 404 Not Found: session_not_found. 409 Conflict: connection_not_bound, already_in_session, session_locked, session_full. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
 		/// Body is the request encoded as application/json.
-		inline FRestRequest PostGamesGameIdSessionsSessionIdMembers(const std::int64_t& GameId, const std::string& SessionId, const std::string& Body)
+		/// The game comes from the environment id: FRestClient and Unreal's request fill
+		/// it in, and another sender calls BindEnvironmentId first.
+		inline FRestRequest PostGamesSessionsSessionIdMembers(const std::string& SessionId, const std::string& Body)
 		{
 			Detail::FPathBuilder RequestPath("/games/{game_id}/sessions/{session_id}/members");
-			RequestPath.Path("game_id", GameId);
 			RequestPath.Path("session_id", SessionId);
 			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "JoinResponse", false};
 		}
@@ -971,10 +1175,11 @@ namespace Haiven
 		/// Ends the caller's participation. The host's leave closes the session for every member.
 		/// Tags: sessions.
 		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: session_not_found. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
-		inline FRestRequest DeleteGamesGameIdSessionsSessionIdMembersMe(const std::int64_t& GameId, const std::string& SessionId)
+		/// The game comes from the environment id: FRestClient and Unreal's request fill
+		/// it in, and another sender calls BindEnvironmentId first.
+		inline FRestRequest DeleteGamesSessionsSessionIdMembersMe(const std::string& SessionId)
 		{
 			Detail::FPathBuilder RequestPath("/games/{game_id}/sessions/{session_id}/members/me");
-			RequestPath.Path("game_id", GameId);
 			RequestPath.Path("session_id", SessionId);
 			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
@@ -983,10 +1188,11 @@ namespace Haiven
 		/// The host ends a guest's participation. The guest cannot rejoin this session.
 		/// Tags: sessions.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: session_not_found. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
-		inline FRestRequest DeleteGamesGameIdSessionsSessionIdMembersUserId(const std::int64_t& GameId, const std::string& SessionId, const std::string& UserId)
+		/// The game comes from the environment id: FRestClient and Unreal's request fill
+		/// it in, and another sender calls BindEnvironmentId first.
+		inline FRestRequest DeleteGamesSessionsSessionIdMembersUserId(const std::string& SessionId, const std::string& UserId)
 		{
 			Detail::FPathBuilder RequestPath("/games/{game_id}/sessions/{session_id}/members/{user_id}");
-			RequestPath.Path("game_id", GameId);
 			RequestPath.Path("session_id", SessionId);
 			RequestPath.Path("user_id", UserId);
 			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "", false};
@@ -1168,7 +1374,7 @@ namespace Haiven
 		}
 
 		/// PATCH /permissions/{resource_id}/roles/{role_id} -- Update a role
-		/// Updates the name and/or permissions of an existing role.
+		/// Updates the name, color, icon and/or permissions of an existing role. The everyone role takes only permissions, color and icon.
 		/// Tags: permissions.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
@@ -1222,6 +1428,16 @@ namespace Haiven
 			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
 
+		/// GET /public/offline/keys -- Get the offline snapshot keys
+		/// Returns the key set that verifies signed offline snapshots: a JWS with typ haiven-offline-keys+jwt, signed by a root key built into the SDK, over the public signing keys. keySet is null when both offline snapshots are off. Caches may keep the answer for an hour (Cache-Control: public, max-age=3600). The route takes no credential. 429 rate_limited carries Retry-After in seconds.
+		/// Tags: public.
+		/// Error codes (open: an unlisted code is still possible): 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetPublicOfflineKeys()
+		{
+			Detail::FPathBuilder RequestPath("/public/offline/keys");
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "KeysResponse", false};
+		}
+
 		/// GET /public/studios/{slug} -- Gets Public studio profile
 		/// Returns a publice studio profile using the provided studio slug
 		/// Tags: public.
@@ -1256,7 +1472,7 @@ namespace Haiven
 		}
 
 		/// POST /sdk/telemetry/errors -- Report an SDK error
-		/// Stores one bounded, retry-safe SDK error report. Stack traces and arbitrary metadata are not accepted. Message and annotated context are optional and should never contain secrets. Annotations identify their provenance as user or agent. A bearer token is optional; when present it must be valid and attributes the report to its account. A game credential is accepted for its own runtime.integrationId only; another one answers 403 forbidden.
+		/// Stores one bounded, retry-safe SDK error report. Stack traces and arbitrary metadata are not accepted. Message is optional. Each annotation requires provenance and context, and neither should contain secrets. Annotations identify their provenance as user or agent. A bearer token is optional; when present it must be valid and attributes the report to its account. A game credential is accepted for its own runtime.integrationId only; another one answers 403 forbidden.
 		/// Tags: telemetry.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
@@ -1326,7 +1542,7 @@ namespace Haiven
 		/// GET /studios/apps/steam/import -- Get Steam data for Haiven app
 		/// Get steam data by steam id parsed for Haiven use
 		/// Tags: studio.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 404 Steam has no app with this id: resource_not_found. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: steam_id_required, bad_request. 404 Steam has no app with this id: steam_app_not_found. 500 Internal Server Error: internal_error.
 		inline FRestRequest GetStudiosAppsSteamImport(const std::int64_t& SteamID)
 		{
 			Detail::FPathBuilder RequestPath("/studios/apps/steam/import");
@@ -1365,13 +1581,13 @@ namespace Haiven
 		{
 			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps");
 			RequestPath.Path("studio_id", StudioId);
-			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "ListAppsByStudioRow[]", false};
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "StudioAppResponse[]", false};
 		}
 
 		/// POST /studios/{studio_id}/apps -- Creates new app for the current studio
 		/// This will create a new app with the provided details
 		/// Tags: studio.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: studio_id_required, failed_to_decode_json, invalid_app_name. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostStudiosStudioIdApps(const std::string& StudioId, const std::string& Body)
 		{
@@ -1393,9 +1609,9 @@ namespace Haiven
 		}
 
 		/// PATCH /studios/{studio_id}/apps/{app_id} -- Update existing app
-		/// Updates app information. With `autoPublish`, an approved app goes live on its `releaseDate` (on approval, if that has passed); without a release date it waits to be published by hand.
+		/// Updates app information. `releaseKind` and `releaseDate` set what the store says about the launch: `tba` and `coming_soon` take no date, `year` and `month` are estimates kept to the first of their period in UTC, and `day` is the launch date; a `releaseDate` sent alone is a day. With `autoPublish`, an approved app goes live on its release day (on approval, if that has passed). `autoPublish` needs a `day` release: switching it on without one is refused, and changing the kind away from a day clears it.
 		/// Tags: studio.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: app_id_required, studio_id_required, failed_to_decode_json, invalid_app_name. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PatchStudiosStudioIdAppsAppId(const std::string& StudioId, const std::string& AppId, const std::string& Body)
 		{
@@ -1471,6 +1687,30 @@ namespace Haiven
 			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "CreateBuildPlatformResponse[]", false};
 		}
 
+		/// POST /studios/{studio_id}/apps/{app_id}/community -- Create a game's official community
+		/// Creates the game's official community, owned by the studio, with the caller as its first member and four text channels under Main: General, Announcements, Events and Changelog. It also becomes the app's official community, the one the game handoff enrolls players into. The app must be the studio's and approved or published; it stays out of discovery and the store page until the game is published. A game has one: a second is a 409 while the first is live. Only the studio owner may create it.
+		/// Tags: studio.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: studio_id_required, app_id_required, failed_to_decode_json, invalid_community_name. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 The app is not the studio's: resource_not_found. 409 The game already has an official community, or is not approved yet: resource_already_exists, app_not_approved. 500 Internal Server Error: internal_error.
+		/// Body is the request encoded as application/json.
+		inline FRestRequest PostStudiosStudioIdAppsAppIdCommunity(const std::string& StudioId, const std::string& AppId, const std::string& Body)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps/{app_id}/community");
+			RequestPath.Path("studio_id", StudioId);
+			RequestPath.Path("app_id", AppId);
+			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "CommunityResponse", false};
+		}
+
+		/// GET /studios/{studio_id}/apps/{app_id}/demo-template -- Read an installed SDK demo template
+		/// Tags: studio.
+		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found.
+		inline FRestRequest GetStudiosStudioIdAppsAppIdDemoTemplate(const std::string& StudioId, const std::string& AppId)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps/{app_id}/demo-template");
+			RequestPath.Path("studio_id", StudioId);
+			RequestPath.Path("app_id", AppId);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "InstalledTemplateResponse", false};
+		}
+
 		/// GET /studios/{studio_id}/apps/{app_id}/external-links -- Get apps external links
 		/// Returns external links for the Studios app
 		/// Tags: studio.
@@ -1534,6 +1774,19 @@ namespace Haiven
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "StudioAppHeader", false};
 		}
 
+		/// GET /studios/{studio_id}/apps/{app_id}/insights -- A game's wishlists, follows, store page views, play and ownership
+		/// What the API records about one of the studio's games: how many players wishlist and follow it, its store page views, what its SDK reported from production builds, and who holds it, each split by the players' country: a country is named only when at least 10 players stand behind its numbers, and the rest are summed together. Playtime is not split. Daily series and counts cover the last `days` days, today included.
+		/// Tags: studios.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetStudiosStudioIdAppsAppIdInsights(const std::string& StudioId, const std::string& AppId, const std::optional<std::int64_t>& Days = std::nullopt)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps/{app_id}/insights");
+			RequestPath.Path("studio_id", StudioId);
+			RequestPath.Path("app_id", AppId);
+			RequestPath.Query("days", Days);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "AppInsights", false};
+		}
+
 		/// GET /studios/{studio_id}/apps/{app_id}/integrations -- List an app's launch integrations
 		/// Lists the launch integrations registered to the studio's app, by environment. The caller needs app.view_sdk.
 		/// Tags: studio.
@@ -1576,7 +1829,7 @@ namespace Haiven
 		}
 
 		/// GET /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/health -- Get an integration's health
-		/// Reports, per platform, SDK and SDK version seen in the retained events, when Haiven last heard from it, its events and sessions in the last 24 hours and its latest sdk.health report, and when each active game server key last authenticated. The caller needs app.view_sdk.
+		/// Reports, per platform, SDK and SDK version seen in the retained events or game connections, when Haiven last heard from it, its events and sessions in the last 24 hours, its latest sdk.health report and when a game session last authenticated over the realtime socket with it, and when each active game server key last authenticated. The caller needs app.view_sdk.
 		/// Tags: studio.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 The integration is not registered to the app: resource_not_found. 500 Internal Server Error: internal_error.
 		inline FRestRequest GetStudiosStudioIdAppsAppIdIntegrationsIntegrationIdHealth(const std::string& StudioId, const std::string& AppId, const std::string& IntegrationId)
@@ -1712,6 +1965,59 @@ namespace Haiven
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "IntegrationSetupResponse", false};
 		}
 
+		/// PUT /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/web-origins -- Set an integration's web origins
+		/// Replaces the browser origins that may open the WebSocket for a launch integration registered to the studio's app. The caller needs app.manage_integrations. A cross-origin page connects with wss://`<api-host>`/v0/ws?integration_id=<public id> when its Origin is one of these. An integration the operator configures is refused with 409. An empty list clears the studio's origins.
+		/// Tags: studio.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 The integration is not registered to the app: resource_not_found. 409 The operator configures the integration: resource_already_exists. 500 Internal Server Error: internal_error.
+		/// Body is the request encoded as application/json.
+		inline FRestRequest PutStudiosStudioIdAppsAppIdIntegrationsIntegrationIdWebOrigins(const std::string& StudioId, const std::string& AppId, const std::string& IntegrationId, const std::string& Body)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/web-origins");
+			RequestPath.Path("studio_id", StudioId);
+			RequestPath.Path("app_id", AppId);
+			RequestPath.Path("integration_id", IntegrationId);
+			return FRestRequest{"PUT", RequestPath.Build(), Body, "application/json", "IntegrationResponse", false};
+		}
+
+		/// GET /studios/{studio_id}/apps/{app_id}/items -- List an app's items
+		/// Lists the items the studio defined for its game, by ref. The caller needs app.view_sdk.
+		/// Tags: studio.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_studio_id, invalid_app_id. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetStudiosStudioIdAppsAppIdItems(const std::string& StudioId, const std::string& AppId)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps/{app_id}/items");
+			RequestPath.Path("studio_id", StudioId);
+			RequestPath.Path("app_id", AppId);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "ItemsResponse", false};
+		}
+
+		/// POST /studios/{studio_id}/apps/{app_id}/items -- Define an item
+		/// Defines an item of the studio's game that the game grants to players and, for a consumable, spends. The studio is the item's seller. A ref is permanent and unique across all games, and a ref a game lists for access is taken as well. A client consume right needs a consumable item. The caller needs app.manage_items.
+		/// Tags: studio.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_studio_id, invalid_app_id, bad_request. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 409 The ref is taken, by this game or another, or listed for game access: resource_already_exists. 500 Internal Server Error: internal_error.
+		/// Body is the request encoded as application/json.
+		inline FRestRequest PostStudiosStudioIdAppsAppIdItems(const std::string& StudioId, const std::string& AppId, const std::string& Body)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps/{app_id}/items");
+			RequestPath.Path("studio_id", StudioId);
+			RequestPath.Path("app_id", AppId);
+			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "ItemResponse", false};
+		}
+
+		/// PATCH /studios/{studio_id}/apps/{app_id}/items/{item_id} -- Change an item
+		/// Changes an item's name, image or access rights. The ref, the app and consumable cannot change, and a body that names them is refused. A client consume right needs a consumable item, and a client grant right is refused for an item listed for game access. The caller needs app.manage_items.
+		/// Tags: studio.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_studio_id, invalid_app_id, bad_request. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 The item is not one of the app's items: resource_not_found. 500 Internal Server Error: internal_error.
+		/// Body is the request encoded as application/json.
+		inline FRestRequest PatchStudiosStudioIdAppsAppIdItemsItemId(const std::string& StudioId, const std::string& AppId, const std::string& ItemId, const std::string& Body)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps/{app_id}/items/{item_id}");
+			RequestPath.Path("studio_id", StudioId);
+			RequestPath.Path("app_id", AppId);
+			RequestPath.Path("item_id", ItemId);
+			return FRestRequest{"PATCH", RequestPath.Build(), Body, "application/json", "ItemResponse", false};
+		}
+
 		/// GET /studios/{studio_id}/apps/{app_id}/media -- Get media for app
 		/// Returns all the app media for the given app
 		/// Tags: studio.
@@ -1727,7 +2033,7 @@ namespace Haiven
 		/// POST /studios/{studio_id}/apps/{app_id}/media -- Creates new app media
 		/// This will create new app media for the Studios app
 		/// Tags: studio.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json, image_fields_required, unsupported_content_type, media_too_large. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostStudiosStudioIdAppsAppIdMedia(const std::string& StudioId, const std::string& AppId, const std::string& Body)
 		{
@@ -1753,7 +2059,7 @@ namespace Haiven
 		/// POST /studios/{studio_id}/apps/{app_id}/media/complete -- Mark media items complete
 		/// Lets the api know that a media item has been successfully uploaded to S3
 		/// Tags: studio.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json, media_too_large. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 409 Conflict: upload_missing, upload_content_type_mismatch. 422 Unprocessable Entity: media_rejected. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostStudiosStudioIdAppsAppIdMediaComplete(const std::string& StudioId, const std::string& AppId, const std::string& Body)
 		{
@@ -1776,10 +2082,23 @@ namespace Haiven
 			return FRestRequest{"PATCH", RequestPath.Build(), Body, "application/json", "", false};
 		}
 
-		/// PUT /studios/{studio_id}/apps/{app_id}/official-community -- Bind an app's official community
-		/// Makes a chat community the app's official community: the one players join when they sign in from the game. The caller needs app.edit, and the community must be owned by the caller or by the studio. An app's official community is set once: sending the community it already has answers 200 and changes nothing, and a different one is a 409. A community is official for one app at most.
+		/// POST /studios/{studio_id}/apps/{app_id}/media/parts -- Renew part upload URLs
+		/// Signs fresh URLs for parts of a video's multipart upload, for a browser whose part upload was refused because its URL expired
 		/// Tags: studio.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 The caller may not edit the app, or the community is not the caller's or the studio's: forbidden. 404 The app is not the studio's, or the community does not exist: resource_not_found. 409 The app has a different official community, or the community is another app's: resource_already_exists. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: resource_not_found. 409 Conflict: upload_missing. 500 Internal Server Error: internal_error.
+		/// Body is the request encoded as application/json.
+		inline FRestRequest PostStudiosStudioIdAppsAppIdMediaParts(const std::string& StudioId, const std::string& AppId, const std::string& Body)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps/{app_id}/media/parts");
+			RequestPath.Path("studio_id", StudioId);
+			RequestPath.Path("app_id", AppId);
+			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "RenewAppMediaPartsResponse", false};
+		}
+
+		/// PUT /studios/{studio_id}/apps/{app_id}/official-community -- Bind an app's official community
+		/// Makes a chat community the app's official community: the one players join when they sign in from the game. Only the studio owner may bind one, the game must be approved or published, and the community must be owned by the studio. An app's official community is set once: sending the community it already has answers 200 and changes nothing, and a different one is a 409. A community is official for one app at most.
+		/// Tags: studio.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 The caller is not the studio owner, or the community is not the studio's: forbidden. 404 The app is not the studio's, or the community does not exist: resource_not_found. 409 The app is not approved yet, has a different official community, the community is another app's, or it is private or invite only: official_community_must_stay_public, app_not_approved. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PutStudiosStudioIdAppsAppIdOfficialCommunity(const std::string& StudioId, const std::string& AppId, const std::string& Body)
 		{
@@ -1891,7 +2210,7 @@ namespace Haiven
 		/// POST /studios/{studio_id}/apps/{app_id}/review/submit -- Submit an app for review
 		/// Sends a draft app, or a rejected one the studio has changed, to Haiven review. It becomes `requires_review` until a reviewer picks it up, and can be withdrawn until then.
 		/// Tags: studio.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 the app is not this studio's: resource_not_found. 409 the app is not a draft or rejected app: resource_already_exists. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 the app is not this studio's: resource_not_found. 409 the app is not a draft or rejected app. 500 Internal Server Error: internal_error.
 		inline FRestRequest PostStudiosStudioIdAppsAppIdReviewSubmit(const std::string& StudioId, const std::string& AppId)
 		{
 			Detail::FPathBuilder RequestPath("/studios/{studio_id}/apps/{app_id}/review/submit");
@@ -1948,6 +2267,28 @@ namespace Haiven
 			RequestPath.Path("studio_id", StudioId);
 			RequestPath.Path("app_id", AppId);
 			return FRestRequest{"DELETE", RequestPath.Build(), Body, "application/json", "", false};
+		}
+
+		/// POST /studios/{studio_id}/community -- Create the studio community
+		/// Creates the studio's own community, owned by the studio, with the caller as its first member. It starts with no channels. Visibility is required, as on POST /chat/communities. A studio has one: a second is a 409 while the first is live. Only the studio owner may create it.
+		/// Tags: studio.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: studio_id_required, failed_to_decode_json, invalid_community_name, invalid_visibility, invalid_join_policy. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 409 Conflict: resource_already_exists. 500 Internal Server Error: internal_error.
+		/// Body is the request encoded as application/json.
+		inline FRestRequest PostStudiosStudioIdCommunity(const std::string& StudioId, const std::string& Body)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/community");
+			RequestPath.Path("studio_id", StudioId);
+			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "CommunityResponse", false};
+		}
+
+		/// GET /studios/{studio_id}/demo-templates -- List installable SDK demo templates
+		/// Tags: studio.
+		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 403 Forbidden: forbidden.
+		inline FRestRequest GetStudiosStudioIdDemoTemplates(const std::string& StudioId)
+		{
+			Detail::FPathBuilder RequestPath("/studios/{studio_id}/demo-templates");
+			RequestPath.Path("studio_id", StudioId);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "TemplateList", false};
 		}
 
 		/// GET /studios/{studio_id}/external-links -- Get studios external links
@@ -2012,7 +2353,7 @@ namespace Haiven
 		/// POST /studios/{studio_id}/images/complete -- Mark studio image complete
 		/// Marks a studio image as successfully uploaded to S3
 		/// Tags: studio.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 409 Conflict: upload_missing, upload_content_type_mismatch. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostStudiosStudioIdImagesComplete(const std::string& StudioId, const std::string& Body)
 		{
@@ -2058,7 +2399,7 @@ namespace Haiven
 		/// DELETE /studios/{studio_id}/members/{member_id} -- Remove community member
 		/// Removes a current member from the community
 		/// Tags: studio.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: community_id_required, member_id_required, cannot_remove_owner. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 a member leaving a studio that does not exist: resource_not_found. 500 Internal Server Error: internal_error.
 		inline FRestRequest DeleteStudiosStudioIdMembersMemberId(const std::string& StudioId, const std::string& MemberId)
 		{
 			Detail::FPathBuilder RequestPath("/studios/{studio_id}/members/{member_id}");
@@ -2354,13 +2695,13 @@ namespace Haiven
 		}
 
 		/// GET /users/me/block -- List My blocked users
-		/// Returns a list of users the calling user has blocked
+		/// Returns the users the calling user has blocked, newest first, with each one's username, display name, profile image and avatar frame.
 		/// Tags: users.
 		/// Error codes (open: an unlisted code is still possible): 500 Internal Server Error: internal_error.
 		inline FRestRequest GetUsersMeBlock()
 		{
 			Detail::FPathBuilder RequestPath("/users/me/block");
-			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "UserBlock[]", false};
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "BlockedUser[]", false};
 		}
 
 		/// POST /users/me/block/{user_id} -- Block User
@@ -2375,7 +2716,7 @@ namespace Haiven
 		}
 
 		/// PUT /users/me/disable -- Disables the users account
-		/// This can only be done by the user for now
+		/// Disables the signed-in account and signs it out of every game it has connected.
 		/// Tags: users.
 		/// Error codes (open: an unlisted code is still possible): 500 Internal Server Error: internal_error.
 		inline FRestRequest PutUsersMeDisable()
@@ -2384,10 +2725,20 @@ namespace Haiven
 			return FRestRequest{"PUT", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
 
-		/// GET /users/me/entitlements -- Get my entitlements
-		/// Returns the authenticated account's active item, subscription and founder entitlements from one versioned projection snapshot. The response never contains payment-provider, billing, ledger, or source-operation identifiers.
-		/// Tags: users, entitlements.
+		/// GET /users/me/emoji -- List the emoji I own
+		/// Returns the emoji packs the user owns. Standard emoji are not listed.
+		/// Tags: emoji.
 		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetUsersMeEmoji()
+		{
+			Detail::FPathBuilder RequestPath("/users/me/emoji");
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "ListResponse", false};
+		}
+
+		/// GET /users/me/entitlements -- Get my entitlements
+		/// Returns the authenticated account's active item, subscription and founder entitlements, read in one statement. Every record carries source: haiven for what Haiven gave the player, game for an item a game defined or lists for access. A web bearer gets the whole account and projectionVersion. A game credential gets Haiven's records and its own game's, never another game's, and no projectionVersion. A game's answer carries revision, the first 16 hex characters of the SHA-256 of its records ordered by code, which is also the ETag, with Cache-Control: private, no-cache. A request whose If-None-Match names it answers 304 with no body. snapshot, the signed offline copy of the records, is present while the deployment's offline entitlements snapshot is on. The response never contains payment-provider, billing, ledger, or source-operation identifiers. 401 means the bearer was refused and the player must sign in again; 503 auth_unavailable means the bearer verified but the account could not be read, and the client retries. 429 rate_limited carries Retry-After in seconds.
+		/// Tags: users, entitlements.
+		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
 		inline FRestRequest GetUsersMeEntitlements()
 		{
 			Detail::FPathBuilder RequestPath("/users/me/entitlements");
@@ -2395,7 +2746,7 @@ namespace Haiven
 		}
 
 		/// POST /users/me/feedback -- Feedback for the current user
-		/// Processes feedback from the current user about the Haiven platform. **NOTE:** The total request body can be no larger than 40MB and all screenshots cannot exceed 30MB
+		/// Processes feedback from the current user about the Haiven platform. **NOTE:** The total request body can be no larger than 40MB and all screenshots cannot exceed 30MB Feedback with the child_safety category is emailed to the moderation inbox instead of support, or to support when no moderation inbox is set.
 		/// Tags: users.
 		/// Error codes (open: an unlisted code is still possible): 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
@@ -2405,6 +2756,18 @@ namespace Haiven
 			return FRestRequest{"POST", RequestPath.Build(), Body, "application/json", "", false};
 		}
 
+		/// GET /users/me/follows -- The games I follow
+		/// The games the caller follows as store cards, newest follow first.
+		/// Tags: users.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetUsersMeFollows(const std::optional<std::int64_t>& Limit = std::nullopt, const std::optional<std::int64_t>& Offset = std::nullopt)
+		{
+			Detail::FPathBuilder RequestPath("/users/me/follows");
+			RequestPath.Query("limit", Limit);
+			RequestPath.Query("offset", Offset);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "AppPage", false};
+		}
+
 		/// GET /users/me/friends -- List My Friends
 		/// Returns all friends for the current user
 		/// Tags: users.
@@ -2412,7 +2775,7 @@ namespace Haiven
 		inline FRestRequest GetUsersMeFriends()
 		{
 			Detail::FPathBuilder RequestPath("/users/me/friends");
-			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "UserRelationship[]", false};
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "FriendListing[]", false};
 		}
 
 		/// GET /users/me/friends/requests -- List My Friend Requests
@@ -2492,7 +2855,8 @@ namespace Haiven
 		}
 
 		/// GET /users/me/game-credentials -- List my connected games
-		/// Lists the game credentials issued to the caller in the last 30 days, newest first, at most 100, revoked and expired ones included. A game credential cannot call this route.
+		/// @deprecated Deprecated.
+		/// Deprecated: a game credential issued now is stateless and has no record, so it is never listed. Lists only credentials issued before then: every live one plus at most 100 issued in the last 30 days, newest first, each with its finite expiresAt. The list empties as those expire; the route goes with them. A game credential cannot call this route.
 		/// Tags: users.
 		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: internal_error.
 		inline FRestRequest GetUsersMeGameCredentials()
@@ -2501,8 +2865,9 @@ namespace Haiven
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "GameCredentialsResponse", false};
 		}
 
-		/// DELETE /users/me/game-credentials -- Disconnect a game
-		/// Revokes every live game credential the caller holds for one launch integration and closes the game sockets they opened. Each login handoff issues a new credential, so this is what disconnects a game.
+		/// DELETE /users/me/game-credentials -- Sign out of all games by integration (deprecated)
+		/// @deprecated Deprecated.
+		/// Deprecated, because disconnecting one game now signs out of all of them: use POST /users/me/game-credentials/sign-out. This signs the caller out of all games, as that route does, whichever integration it names.
 		/// Tags: users.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: internal_error.
 		inline FRestRequest DeleteUsersMeGameCredentials(const std::string& IntegrationId)
@@ -2512,8 +2877,19 @@ namespace Haiven
 			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
 
-		/// DELETE /users/me/game-credentials/{credential_id} -- Revoke one game credential
-		/// Revokes one of the caller's game credentials at once and closes the game sockets it opened. Revoking one that is already revoked or expired succeeds. The game can still get a new credential through the login handoff while the caller's web session is active.
+		/// POST /users/me/game-credentials/sign-out -- Sign out of all games
+		/// Ends every game credential the caller has been issued so far, on every device, and closes the game sockets they opened. It advances the account's game logout watermark, as website logout does, without ending the web session. A game can get a new credential through the login handoff afterwards. A game credential cannot call this route.
+		/// Tags: users.
+		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: internal_error.
+		inline FRestRequest PostUsersMeGameCredentialsSignOut()
+		{
+			Detail::FPathBuilder RequestPath("/users/me/game-credentials/sign-out");
+			return FRestRequest{"POST", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
+		/// DELETE /users/me/game-credentials/{credential_id} -- Sign out of all games by a legacy credential (deprecated)
+		/// @deprecated Deprecated.
+		/// Deprecated, because one credential can no longer be revoked alone: use POST /users/me/game-credentials/sign-out. When credential_id is one of the caller's credentials issued before game credentials became stateless, this signs the caller out of all games, as that route does. Any other ID is not found. A game can get a new credential through the login handoff while the caller's web session is active.
 		/// Tags: users.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 404 Not Found: resource_not_found. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: internal_error.
 		inline FRestRequest DeleteUsersMeGameCredentialsCredentialId(const std::string& CredentialId)
@@ -2521,6 +2897,22 @@ namespace Haiven
 			Detail::FPathBuilder RequestPath("/users/me/game-credentials/{credential_id}");
 			RequestPath.Path("credential_id", CredentialId);
 			return FRestRequest{"DELETE", RequestPath.Build(), std::string(), std::string(), "", false};
+		}
+
+		/// GET /users/me/games -- My game library
+		/// The games the caller holds, as store cards: every game with a store page that they hold an unrevoked grant for, bought or given. A game with no access items needs no grant, so a free one is not listed. Filters match the catalog's: `tag` may repeat and matches games carrying every tag given. `sort` is `recent` (newest to join the library first, the default) or `name`.
+		/// Tags: users.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetUsersMeGames(const std::optional<std::string>& Q = std::nullopt, const std::optional<std::vector<std::string>>& Tag = std::nullopt, const std::optional<std::string>& Platform = std::nullopt, const std::optional<std::string>& Sort = std::nullopt, const std::optional<std::int64_t>& Limit = std::nullopt, const std::optional<std::int64_t>& Offset = std::nullopt)
+		{
+			Detail::FPathBuilder RequestPath("/users/me/games");
+			RequestPath.Query("q", Q);
+			RequestPath.Query("tag", Tag);
+			RequestPath.Query("platform", Platform);
+			RequestPath.Query("sort", Sort);
+			RequestPath.Query("limit", Limit);
+			RequestPath.Query("offset", Offset);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "AppPage", false};
 		}
 
 		/// POST /users/me/images -- Create user image
@@ -2537,7 +2929,7 @@ namespace Haiven
 		/// POST /users/me/images/complete -- Mark user image complete
 		/// Marks a user image as successfully uploaded to S3
 		/// Tags: users.
-		/// Error codes (open: an unlisted code is still possible): 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 409 Conflict: upload_missing, upload_content_type_mismatch. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostUsersMeImagesComplete(const std::string& Body)
 		{
@@ -2566,6 +2958,16 @@ namespace Haiven
 			return FRestRequest{"PATCH", RequestPath.Build(), Body, "application/json", "Interests", false};
 		}
 
+		/// GET /users/me/inventory -- Get my inventory
+		/// Returns the items the authenticated account holds, read in one statement: each durable item once with quantity 1, and each consumable whose balance is above zero. Every record carries source: haiven for what Haiven gave the player, game for an item a game defined or lists for access. A web bearer gets every item with its kind, and gameId on a game's item. A game credential gets Haiven's items and its own game's, never another game's, and consumeAccess on each consumable. A game's answer carries revision, the first 16 hex characters of the SHA-256 of its records ordered by ref, which is also the ETag, with Cache-Control: private, no-cache. A request whose If-None-Match names it answers 304 with no body. snapshot, the signed offline copy of the records, is present while the deployment's offline inventory snapshot is on. 401 means the bearer was refused and the player must sign in again; 503 auth_unavailable means the bearer verified but the account could not be read, and the client retries. 429 rate_limited carries Retry-After in seconds.
+		/// Tags: users, inventory.
+		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
+		inline FRestRequest GetUsersMeInventory()
+		{
+			Detail::FPathBuilder RequestPath("/users/me/inventory");
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "InventoryResponse", false};
+		}
+
 		/// GET /users/me/invites -- Get User Invites
 		/// Returns all active invites targeted at the current user
 		/// Tags: users.
@@ -2587,7 +2989,7 @@ namespace Haiven
 		}
 
 		/// POST /users/me/password -- Change current user password
-		/// Allows current user only to change their password. Every other session the user has is ended; the one making the request stays signed in.
+		/// Allows current user only to change their password. Every other session the user has is ended; the one making the request stays signed in. Every game the account has connected is signed out.
 		/// Tags: users.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: invalid_json, previous_password_required, new_password_required, passwords_match. 401 Unauthorized: unauthorized. 429 Too Many Requests: rate_limited. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
@@ -2631,7 +3033,7 @@ namespace Haiven
 		/// POST /users/me/presence/status -- Set User Status
 		/// Sets the current users status
 		/// Tags: users.
-		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 500 Internal Server Error: internal_error.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 403 Forbidden: emoji_not_owned. 500 Internal Server Error: internal_error.
 		/// Body is the request encoded as application/json.
 		inline FRestRequest PostUsersMePresenceStatus(const std::string& Body)
 		{
@@ -2703,7 +3105,7 @@ namespace Haiven
 		}
 
 		/// GET /users/me/rewards/eligibility -- Get my subscriber-reward eligibility
-		/// Returns whether the authenticated account may receive subscriber rewards, and the statuses games may see, read from the same versioned entitlement projection as GET /users/me/entitlements. A status such as founder does not make an account eligible; statuses report it separately. statuses[].code is an open vocabulary: a client keeps working when a code it does not know appears. A game branches on eligible or basis, never on a subscription product code. The route is on the game credential route list: it takes a game credential, and a web bearer only where the deployment allows one on game routes (development and sandbox); elsewhere a web bearer answers 403 forbidden.
+		/// Returns whether the authenticated account may receive subscriber rewards, and the statuses games may see, read from the same versioned entitlement projection as GET /users/me/entitlements. A status such as founder does not make an account eligible; statuses report it separately. statuses[].code is an open vocabulary: a client keeps working when a code it does not know appears. A game branches on eligible or basis, never on a subscription product code. The route is on the game credential route list: it takes a game credential, and a web bearer only where the deployment allows one on game routes (development and sandbox); elsewhere a web bearer answers 403 forbidden. projectionVersion is left out of the answer to a game credential.
 		/// Tags: users, rewards.
 		/// Error codes (open: an unlisted code is still possible): 401 Unauthorized: unauthorized. 403 Forbidden: forbidden. 500 Internal Server Error: internal_error. 503 Service Unavailable: auth_unavailable.
 		inline FRestRequest GetUsersMeRewardsEligibility()
@@ -2733,7 +3135,7 @@ namespace Haiven
 		}
 
 		/// DELETE /users/me/sessions/{session_id} -- End one session
-		/// Ends a single session by id, revoking its refresh token. A session id that is not the caller's reports as not found. Ending the session the request was made from also clears the caller's refresh cookie.
+		/// Ends a single session by id, revoking its refresh token, and signs the account out of every game it has connected so far. A session id that is not the caller's reports as not found. Ending the session the request was made from also clears the caller's refresh cookie.
 		/// Tags: users.
 		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 404 Not Found: resource_not_found. 500 Internal Server Error: internal_error.
 		inline FRestRequest DeleteUsersMeSessionsSessionId(const std::string& SessionId)
@@ -2817,12 +3219,25 @@ namespace Haiven
 			return FRestRequest{"POST", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
 
+		/// GET /users/me/wishlist -- My wishlist
+		/// The caller's wishlist as store cards, newest addition first.
+		/// Tags: users.
+		/// Error codes (open: an unlisted code is still possible): 400 Bad Request: bad_request, failed_to_decode_json. 401 Unauthorized: unauthorized. 500 Internal Server Error: internal_error.
+		inline FRestRequest GetUsersMeWishlist(const std::optional<std::int64_t>& Limit = std::nullopt, const std::optional<std::int64_t>& Offset = std::nullopt)
+		{
+			Detail::FPathBuilder RequestPath("/users/me/wishlist");
+			RequestPath.Query("limit", Limit);
+			RequestPath.Query("offset", Offset);
+			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "AppPage", false};
+		}
+
 		/// GET /ws -- Establish WebSocket Connection
-		/// Upgrade the connection to a WebSocket hub. Clients should connect using `wss://haiven.gg/v0/ws` and a documented surface-major subprotocol.
+		/// Upgrade the connection to a WebSocket hub. Clients should connect using `wss://haiven.gg/v0/ws` and a documented surface-major subprotocol. A page on another origin also sends `integration_id`, the public launch integration id whose stored web origins include that page. Same-host and empty Origin need no integration id. Listed origins are exact; a wildcard is ignored.
 		/// Tags: websocket.
-		inline FRestRequest GetWs()
+		inline FRestRequest GetWs(const std::optional<std::string>& IntegrationId = std::nullopt)
 		{
 			Detail::FPathBuilder RequestPath("/ws");
+			RequestPath.Query("integration_id", IntegrationId);
 			return FRestRequest{"GET", RequestPath.Build(), std::string(), std::string(), "", false};
 		}
 	}

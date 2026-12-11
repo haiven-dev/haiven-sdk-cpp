@@ -10,7 +10,7 @@
 
 namespace Haiven
 {
-	/** One host-delivered GET /games/{game_id}/access reply. */
+	/** One host-delivered game-access reply. */
 	struct FGameAccessOutcome
 	{
 		int Status = 0;
@@ -30,10 +30,14 @@ namespace Haiven
 	public:
 		static constexpr const char* Founder = "founder";
 
-		/** Builds the generated game-access request for the host's HTTP transport. */
-		static Rest::FRestRequest GameRequest(std::int64_t GameId)
+		/**
+		 * Builds the generated game-access request for the game the environment
+		 * id names. FRestClient fills the game in from its configuration; a host
+		 * that sends the request itself calls Rest::BindEnvironmentId first.
+		 */
+		static Rest::FRestRequest GameRequest()
 		{
-			return Rest::GetGamesGameIdAccess(GameId);
+			return Rest::GetGamesAccess();
 		}
 
 		/**

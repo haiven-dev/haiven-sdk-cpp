@@ -9,6 +9,7 @@
 
 #include <cstdio>
 #include <iostream>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -191,8 +192,10 @@ namespace
 			ECredentialEndReason::Expired,
 			ECredentialEndReason::RestUnauthorized,
 			ECredentialEndReason::WebSocketExpired,
+			ECredentialEndReason::CredentialRevoked,
+			ECredentialEndReason::CredentialRefused,
 		};
-		for (std::size_t Index = 0; Index < 3; ++Index)
+		for (std::size_t Index = 0; Index < std::size(Reasons); ++Index)
 		{
 			Check("credential for restart parses",
 				Core.StoreExchangeResponse(R"({"access_token":"rejected","token_type":"Bearer","expires_in":30})", Now, Credential, Error));

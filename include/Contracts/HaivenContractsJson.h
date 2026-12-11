@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "../HaivenEnvironmentId.h"
 #include "../HaivenJson.h"
 #include "HaivenContracts.h"
 
@@ -20,6 +21,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -146,170 +148,234 @@ namespace Haiven
 
 		// Every record's overloads, declared before the templates below so the
 		// templates' unqualified calls find them.
-		inline bool Read(const FJson& Json, AccountIdentityLinkFailedV0& Out, std::string& Error);
-		inline FJson Write(const AccountIdentityLinkFailedV0& Value);
-		inline bool Read(const FJson& Json, AccountIdentityLinkedV0& Out, std::string& Error);
-		inline FJson Write(const AccountIdentityLinkedV0& Value);
-		inline bool Read(const FJson& Json, AgegateUpdatedV0& Out, std::string& Error);
-		inline FJson Write(const AgegateUpdatedV0& Value);
-		inline bool Read(const FJson& Json, ChatChannelV0& Out, std::string& Error);
-		inline FJson Write(const ChatChannelV0& Value);
-		inline bool Read(const FJson& Json, ChatCommunityDeletedV0& Out, std::string& Error);
-		inline FJson Write(const ChatCommunityDeletedV0& Value);
-		inline bool Read(const FJson& Json, ChatCommunityMemberV0User& Out, std::string& Error);
-		inline FJson Write(const ChatCommunityMemberV0User& Value);
-		inline bool Read(const FJson& Json, ChatCommunityMemberV0& Out, std::string& Error);
-		inline FJson Write(const ChatCommunityMemberV0& Value);
-		inline bool Read(const FJson& Json, ChatCommunityUpdateV0& Out, std::string& Error);
-		inline FJson Write(const ChatCommunityUpdateV0& Value);
-		inline bool Read(const FJson& Json, ChatDmV0FriendUser& Out, std::string& Error);
-		inline FJson Write(const ChatDmV0FriendUser& Value);
-		inline bool Read(const FJson& Json, ChatDmV0Friend& Out, std::string& Error);
-		inline FJson Write(const ChatDmV0Friend& Value);
-		inline bool Read(const FJson& Json, ChatDmV0& Out, std::string& Error);
-		inline FJson Write(const ChatDmV0& Value);
-		inline bool Read(const FJson& Json, ChatEditRequestV0& Out, std::string& Error);
-		inline FJson Write(const ChatEditRequestV0& Value);
-		inline bool Read(const FJson& Json, ChatMessageModeratedV0& Out, std::string& Error);
-		inline FJson Write(const ChatMessageModeratedV0& Value);
-		inline bool Read(const FJson& Json, ChatMessageSubmissionV0MessageAuthor& Out, std::string& Error);
-		inline FJson Write(const ChatMessageSubmissionV0MessageAuthor& Value);
-		inline bool Read(const FJson& Json, ChatMessageSubmissionV0Message& Out, std::string& Error);
-		inline FJson Write(const ChatMessageSubmissionV0Message& Value);
-		inline bool Read(const FJson& Json, ChatMessageSubmissionV0& Out, std::string& Error);
-		inline FJson Write(const ChatMessageSubmissionV0& Value);
-		inline bool Read(const FJson& Json, ChatMessageV0Author& Out, std::string& Error);
-		inline FJson Write(const ChatMessageV0Author& Value);
-		inline bool Read(const FJson& Json, ChatMessageV0& Out, std::string& Error);
-		inline FJson Write(const ChatMessageV0& Value);
-		inline bool Read(const FJson& Json, ChatSendRequestV0& Out, std::string& Error);
-		inline FJson Write(const ChatSendRequestV0& Value);
-		inline bool Read(const FJson& Json, ChatTypingV0& Out, std::string& Error);
-		inline FJson Write(const ChatTypingV0& Value);
-		inline bool Read(const FJson& Json, ContentSafetyInputV1& Out, std::string& Error);
-		inline FJson Write(const ContentSafetyInputV1& Value);
-		inline bool Read(const FJson& Json, EntitlementsUpdatedV0& Out, std::string& Error);
-		inline FJson Write(const EntitlementsUpdatedV0& Value);
-		inline bool Read(const FJson& Json, FriendRelationshipV0PresenceStatus& Out, std::string& Error);
-		inline FJson Write(const FriendRelationshipV0PresenceStatus& Value);
-		inline bool Read(const FJson& Json, FriendRelationshipV0PresenceAvailability& Out, std::string& Error);
-		inline FJson Write(const FriendRelationshipV0PresenceAvailability& Value);
-		inline bool Read(const FJson& Json, FriendRelationshipV0Presence& Out, std::string& Error);
-		inline FJson Write(const FriendRelationshipV0Presence& Value);
-		inline bool Read(const FJson& Json, FriendRelationshipV0& Out, std::string& Error);
-		inline FJson Write(const FriendRelationshipV0& Value);
-		inline bool Read(const FJson& Json, FriendRemovedV0& Out, std::string& Error);
-		inline FJson Write(const FriendRemovedV0& Value);
-		inline bool Read(const FJson& Json, FriendRequestV0& Out, std::string& Error);
-		inline FJson Write(const FriendRequestV0& Value);
-		inline bool Read(const FJson& Json, LocalSafetyAssessmentV1& Out, std::string& Error);
-		inline FJson Write(const LocalSafetyAssessmentV1& Value);
-		inline bool Read(const FJson& Json, MotdV0& Out, std::string& Error);
-		inline FJson Write(const MotdV0& Value);
-		inline bool Read(const FJson& Json, NotificationDeleteV0& Out, std::string& Error);
-		inline FJson Write(const NotificationDeleteV0& Value);
-		inline bool Read(const FJson& Json, NotificationGetRequestV0& Out, std::string& Error);
-		inline FJson Write(const NotificationGetRequestV0& Value);
-		inline bool Read(const FJson& Json, NotificationListV0Item& Out, std::string& Error);
-		inline FJson Write(const NotificationListV0Item& Value);
-		inline bool Read(const FJson& Json, NotificationReadRequestV0& Out, std::string& Error);
-		inline FJson Write(const NotificationReadRequestV0& Value);
-		inline bool Read(const FJson& Json, NotificationUpdateRequestV0& Out, std::string& Error);
-		inline FJson Write(const NotificationUpdateRequestV0& Value);
-		inline bool Read(const FJson& Json, NotificationV0& Out, std::string& Error);
-		inline FJson Write(const NotificationV0& Value);
-		inline bool Read(const FJson& Json, P2pIceServersReplyV0IceServersItem& Out, std::string& Error);
-		inline FJson Write(const P2pIceServersReplyV0IceServersItem& Value);
-		inline bool Read(const FJson& Json, P2pIceServersReplyV0& Out, std::string& Error);
-		inline FJson Write(const P2pIceServersReplyV0& Value);
-		inline bool Read(const FJson& Json, P2pSignalAckEventV0& Out, std::string& Error);
-		inline FJson Write(const P2pSignalAckEventV0& Value);
-		inline bool Read(const FJson& Json, P2pSignalAckV0& Out, std::string& Error);
-		inline FJson Write(const P2pSignalAckV0& Value);
-		inline bool Read(const FJson& Json, P2pSignalReceivedV0& Out, std::string& Error);
-		inline FJson Write(const P2pSignalReceivedV0& Value);
-		inline bool Read(const FJson& Json, P2pSignalV0& Out, std::string& Error);
-		inline FJson Write(const P2pSignalV0& Value);
-		inline bool Read(const FJson& Json, PresenceV0Status& Out, std::string& Error);
-		inline FJson Write(const PresenceV0Status& Value);
-		inline bool Read(const FJson& Json, PresenceV0Availability& Out, std::string& Error);
-		inline FJson Write(const PresenceV0Availability& Value);
-		inline bool Read(const FJson& Json, PresenceV0& Out, std::string& Error);
-		inline FJson Write(const PresenceV0& Value);
-		inline bool Read(const FJson& Json, SafetyBundleManifestV1& Out, std::string& Error);
-		inline FJson Write(const SafetyBundleManifestV1& Value);
-		inline bool Read(const FJson& Json, SessionClosedV0& Out, std::string& Error);
-		inline FJson Write(const SessionClosedV0& Value);
-		inline bool Read(const FJson& Json, SessionMemberJoinedV0& Out, std::string& Error);
-		inline FJson Write(const SessionMemberJoinedV0& Value);
-		inline bool Read(const FJson& Json, SessionMemberLeftV0& Out, std::string& Error);
-		inline FJson Write(const SessionMemberLeftV0& Value);
-		inline bool Read(const FJson& Json, SessionPeerConnectedV0& Out, std::string& Error);
-		inline FJson Write(const SessionPeerConnectedV0& Value);
-		inline bool Read(const FJson& Json, SessionResumeReplyV0& Out, std::string& Error);
-		inline FJson Write(const SessionResumeReplyV0& Value);
-		inline bool Read(const FJson& Json, SessionResumeRequestV0& Out, std::string& Error);
-		inline FJson Write(const SessionResumeRequestV0& Value);
-		inline bool Read(const FJson& Json, SessionUpdatedV0& Out, std::string& Error);
-		inline FJson Write(const SessionUpdatedV0& Value);
-		inline bool Read(const FJson& Json, WsAuthExpiredDroppedV0TypesItem& Out, std::string& Error);
-		inline FJson Write(const WsAuthExpiredDroppedV0TypesItem& Value);
-		inline bool Read(const FJson& Json, WsAuthExpiredDroppedV0& Out, std::string& Error);
-		inline FJson Write(const WsAuthExpiredDroppedV0& Value);
-		inline bool Read(const FJson& Json, WsAuthRequestV0Sdk& Out, std::string& Error);
-		inline FJson Write(const WsAuthRequestV0Sdk& Value);
-		inline bool Read(const FJson& Json, WsAuthRequestV0& Out, std::string& Error);
-		inline FJson Write(const WsAuthRequestV0& Value);
-		inline bool Read(const FJson& Json, WsChatChannelEventV0& Out, std::string& Error);
-		inline FJson Write(const WsChatChannelEventV0& Value);
-		inline bool Read(const FJson& Json, WsChatDmEventV0Friend& Out, std::string& Error);
-		inline FJson Write(const WsChatDmEventV0Friend& Value);
-		inline bool Read(const FJson& Json, WsChatDmEventV0& Out, std::string& Error);
-		inline FJson Write(const WsChatDmEventV0& Value);
-		inline bool Read(const FJson& Json, WsChatEditRequestV0& Out, std::string& Error);
-		inline FJson Write(const WsChatEditRequestV0& Value);
-		inline bool Read(const FJson& Json, WsChatMemberEventV0& Out, std::string& Error);
-		inline FJson Write(const WsChatMemberEventV0& Value);
-		inline bool Read(const FJson& Json, WsChatMessageEventV0& Out, std::string& Error);
-		inline FJson Write(const WsChatMessageEventV0& Value);
-		inline bool Read(const FJson& Json, WsChatSendRequestV0& Out, std::string& Error);
-		inline FJson Write(const WsChatSendRequestV0& Value);
-		inline bool Read(const FJson& Json, WsChatServerEventV0& Out, std::string& Error);
-		inline FJson Write(const WsChatServerEventV0& Value);
-		inline bool Read(const FJson& Json, WsChatTypingEventV0& Out, std::string& Error);
-		inline FJson Write(const WsChatTypingEventV0& Value);
-		inline bool Read(const FJson& Json, WsChatTypingRequestV0& Out, std::string& Error);
-		inline FJson Write(const WsChatTypingRequestV0& Value);
-		inline bool Read(const FJson& Json, WsClientFrameV0& Out, std::string& Error);
-		inline FJson Write(const WsClientFrameV0& Value);
-		inline bool Read(const FJson& Json, WsDroppedFramesV0TypesItem& Out, std::string& Error);
-		inline FJson Write(const WsDroppedFramesV0TypesItem& Value);
-		inline bool Read(const FJson& Json, WsDroppedFramesV0& Out, std::string& Error);
-		inline FJson Write(const WsDroppedFramesV0& Value);
-		inline bool Read(const FJson& Json, WsHandshakeV0Sdk& Out, std::string& Error);
-		inline FJson Write(const WsHandshakeV0Sdk& Value);
-		inline bool Read(const FJson& Json, WsHandshakeV0Contract& Out, std::string& Error);
-		inline FJson Write(const WsHandshakeV0Contract& Value);
-		inline bool Read(const FJson& Json, WsHandshakeV0& Out, std::string& Error);
-		inline FJson Write(const WsHandshakeV0& Value);
-		inline bool Read(const FJson& Json, WsNotificationGetRequestV0& Out, std::string& Error);
-		inline FJson Write(const WsNotificationGetRequestV0& Value);
-		inline bool Read(const FJson& Json, WsNotificationReadRequestV0& Out, std::string& Error);
-		inline FJson Write(const WsNotificationReadRequestV0& Value);
-		inline bool Read(const FJson& Json, WsNotificationUpdateRequestV0& Out, std::string& Error);
-		inline FJson Write(const WsNotificationUpdateRequestV0& Value);
-		inline bool Read(const FJson& Json, WsNotificationV0& Out, std::string& Error);
-		inline FJson Write(const WsNotificationV0& Value);
-		inline bool Read(const FJson& Json, WsPresenceEventV0Status& Out, std::string& Error);
-		inline FJson Write(const WsPresenceEventV0Status& Value);
-		inline bool Read(const FJson& Json, WsPresenceEventV0Availability& Out, std::string& Error);
-		inline FJson Write(const WsPresenceEventV0Availability& Value);
-		inline bool Read(const FJson& Json, WsPresenceEventV0& Out, std::string& Error);
-		inline FJson Write(const WsPresenceEventV0& Value);
-		inline bool Read(const FJson& Json, WsServerEventV0& Out, std::string& Error);
-		inline FJson Write(const WsServerEventV0& Value);
-		inline bool Read(const FJson& Json, WsServerReplyV0& Out, std::string& Error);
-		inline FJson Write(const WsServerReplyV0& Value);
+
+		namespace Detail
+		{
+			/// Copies required wire values without exposing them on the contract.
+			struct WireFields
+			{
+				template <typename T>
+				static decltype(auto) GameId(T& Value) { return (Value.GameId); }
+			};
+		}
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinkFailed& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::AccountIdentityLinkFailed& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinked& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::AccountIdentityLinked& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AgegateUpdated& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::AgegateUpdated& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatChannelRemoved& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatChannelRemoved& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatChannel& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatChannel& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityDeleted& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityDeleted& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityMemberUser& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityMemberUser& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityMember& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityMember& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityUpdate& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityUpdate& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDmFriendUser& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatDmFriendUser& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDmFriend& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatDmFriend& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDm& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatDm& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatEditRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatEditRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageModerated& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageModerated& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReactionUser& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReactionUser& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReactionEmoji& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReactionEmoji& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReaction& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReaction& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessageAuthor& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessageAuthor& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessage& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessage& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmission& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmission& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageCustomEmojiItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageCustomEmojiItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageAuthor& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageAuthor& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessage& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessage& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatSendRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatSendRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatTyping& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ChatTyping& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ContentSafetyInput& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ContentSafetyInput& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::EntitlementsUpdated& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::EntitlementsUpdated& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceMapItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceMapItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceRecordsItemTombstone& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceRecordsItemTombstone& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceRecordsItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceRecordsItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceCategoriesItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceCategoriesItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidance& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidance& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceStatus& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceStatus& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceAvailability& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceAvailability& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresence& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresence& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationship& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationship& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRemoved& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::FriendRemoved& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::FriendRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::LocalSafetyAssessment& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::LocalSafetyAssessment& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Motd& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::Motd& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationDelete& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::NotificationDelete& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationGetRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::NotificationGetRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationListItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::NotificationListItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationReadRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::NotificationReadRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationUpdateRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::NotificationUpdateRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Notification& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::Notification& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineEntitlementsSnapshotEntitlementsItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::OfflineEntitlementsSnapshotEntitlementsItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineEntitlementsSnapshot& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::OfflineEntitlementsSnapshot& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineInventorySnapshotItemsItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::OfflineInventorySnapshotItemsItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineInventorySnapshot& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::OfflineInventorySnapshot& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineKeySetKeysItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::OfflineKeySetKeysItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineKeySet& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::OfflineKeySet& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pIceServersReplyIceServersItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::P2pIceServersReplyIceServersItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pIceServersReply& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::P2pIceServersReply& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalAckEvent& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::P2pSignalAckEvent& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalAck& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::P2pSignalAck& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalReceived& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::P2pSignalReceived& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignal& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::P2pSignal& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceStatusEmoji& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::PresenceStatusEmoji& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceStatus& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::PresenceStatus& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceAvailability& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::PresenceAvailability& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Presence& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::Presence& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SafetyBundleManifest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SafetyBundleManifest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionClosed& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SessionClosed& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionMemberJoined& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SessionMemberJoined& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionMemberLeft& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SessionMemberLeft& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionPeerConnected& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SessionPeerConnected& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionResumeReply& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SessionResumeReply& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionResumeRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SessionResumeRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionUpdated& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SessionUpdated& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemStepsItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemStepsItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemInstall& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemInstall& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemConfigFile& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemConfigFile& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestConfigKeysItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestConfigKeysItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnvironmentsItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnvironmentsItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestUrlTemplates& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestUrlTemplates& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthExpiredDroppedTypesItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsAuthExpiredDroppedTypesItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthExpiredDropped& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsAuthExpiredDropped& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthRequestSdk& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsAuthRequestSdk& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsAuthRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatChannelEvent& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatChannelEvent& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatDmEventFriend& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatDmEventFriend& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatDmEvent& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatDmEvent& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatEditRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatEditRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatMemberEvent& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatMemberEvent& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatMessageEvent& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatMessageEvent& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatSendRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatSendRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatServerEvent& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatServerEvent& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatTypingEvent& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatTypingEvent& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatTypingRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsChatTypingRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsClientFrame& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsClientFrame& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsDroppedFramesTypesItem& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsDroppedFramesTypesItem& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsDroppedFrames& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsDroppedFrames& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshakeSdk& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsHandshakeSdk& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshakeContract& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsHandshakeContract& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshake& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsHandshake& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationGetRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsNotificationGetRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationReadRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsNotificationReadRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationUpdateRequest& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsNotificationUpdateRequest& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotification& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsNotification& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEventStatus& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEventStatus& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEventAvailability& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEventAvailability& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEvent& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEvent& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsServerEvent& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsServerEvent& Value);
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsServerReply& Out, std::string& Error);
+		inline FJson Write(const Haiven::Contracts::V0::WsServerReply& Value);
 
 		// The container templates, declared together first: each reads its elements
 		// with the others (an optional list, a map of lists), and argument-dependent
@@ -415,14 +481,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, AccountIdentityLinkFailedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinkFailed& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			AccountIdentityLinkFailedV0 Result;
+			Haiven::Contracts::V0::AccountIdentityLinkFailed Result;
 			if (const FJson* Value = Json.Find("provider"))
 			{
 				if (!Read(*Value, Result.Provider, Error))
@@ -453,7 +519,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const AccountIdentityLinkFailedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::AccountIdentityLinkFailed& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("provider", Write(Value.Provider));
@@ -461,14 +527,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, AccountIdentityLinkedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinked& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			AccountIdentityLinkedV0 Result;
+			Haiven::Contracts::V0::AccountIdentityLinked Result;
 			if (const FJson* Value = Json.Find("provider"))
 			{
 				if (!Read(*Value, Result.Provider, Error))
@@ -499,7 +565,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const AccountIdentityLinkedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::AccountIdentityLinked& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("provider", Write(Value.Provider));
@@ -507,14 +573,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, AgegateUpdatedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AgegateUpdated& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			AgegateUpdatedV0 Result;
+			Haiven::Contracts::V0::AgegateUpdated Result;
 			if (const FJson* Value = Json.Find("band"))
 			{
 				if (!Read(*Value, Result.Band, Error))
@@ -569,7 +635,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const AgegateUpdatedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::AgegateUpdated& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			if (Value.Band)
@@ -589,14 +655,60 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatChannelV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatChannelRemoved& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatChannelV0 Result;
+			Haiven::Contracts::V0::ChatChannelRemoved Result;
+			if (const FJson* Value = Json.Find("communityId"))
+			{
+				if (!Read(*Value, Result.CommunityId, Error))
+				{
+					Error = "communityId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "communityId: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("channelId"))
+			{
+				if (!Read(*Value, Result.ChannelId, Error))
+				{
+					Error = "channelId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "channelId: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ChatChannelRemoved& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("communityId", Write(Value.CommunityId));
+			Json.Set("channelId", Write(Value.ChannelId));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatChannel& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ChatChannel Result;
 			if (const FJson* Value = Json.Find("communityId"))
 			{
 				if (!Read(*Value, Result.CommunityId, Error))
@@ -675,11 +787,19 @@ namespace Haiven
 				Error = "position: missing";
 				return false;
 			}
+			if (const FJson* Value = Json.Find("canSend"))
+			{
+				if (!Read(*Value, Result.CanSend, Error))
+				{
+					Error = "canSend: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const ChatChannelV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatChannel& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("communityId", Write(Value.CommunityId));
@@ -688,17 +808,21 @@ namespace Haiven
 			Json.Set("name", Write(Value.Name));
 			Json.Set("category", Write(Value.Category));
 			Json.Set("position", Write(Value.Position));
+			if (Value.CanSend)
+			{
+				Json.Set("canSend", Write(*Value.CanSend));
+			}
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatCommunityDeletedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityDeleted& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatCommunityDeletedV0 Result;
+			Haiven::Contracts::V0::ChatCommunityDeleted Result;
 			if (const FJson* Value = Json.Find("communityId"))
 			{
 				if (!Read(*Value, Result.CommunityId, Error))
@@ -716,21 +840,21 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatCommunityDeletedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityDeleted& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("communityId", Write(Value.CommunityId));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatCommunityMemberV0User& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityMemberUser& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatCommunityMemberV0User Result;
+			Haiven::Contracts::V0::ChatCommunityMemberUser Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -778,6 +902,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "profileImageUrl: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("avatarFrame"))
 			{
 				if (!Read(*Value, Result.AvatarFrame, Error))
@@ -790,7 +919,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatCommunityMemberV0User& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityMemberUser& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -811,14 +940,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatCommunityMemberV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityMember& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatCommunityMemberV0 Result;
+			Haiven::Contracts::V0::ChatCommunityMember Result;
 			if (const FJson* Value = Json.Find("communityId"))
 			{
 				if (!Read(*Value, Result.CommunityId, Error))
@@ -870,7 +999,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatCommunityMemberV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityMember& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("communityId", Write(Value.CommunityId));
@@ -883,14 +1012,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatCommunityUpdateV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityUpdate& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatCommunityUpdateV0 Result;
+			Haiven::Contracts::V0::ChatCommunityUpdate Result;
 			if (const FJson* Value = Json.Find("communityId"))
 			{
 				if (!Read(*Value, Result.CommunityId, Error))
@@ -947,7 +1076,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatCommunityUpdateV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityUpdate& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("communityId", Write(Value.CommunityId));
@@ -957,14 +1086,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatDmV0FriendUser& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDmFriendUser& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatDmV0FriendUser Result;
+			Haiven::Contracts::V0::ChatDmFriendUser Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -1012,6 +1141,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "profileImageUrl: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("avatarFrame"))
 			{
 				if (!Read(*Value, Result.AvatarFrame, Error))
@@ -1024,7 +1158,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatDmV0FriendUser& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatDmFriendUser& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -1045,14 +1179,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatDmV0Friend& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDmFriend& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatDmV0Friend Result;
+			Haiven::Contracts::V0::ChatDmFriend Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -1091,7 +1225,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatDmV0Friend& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatDmFriend& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -1103,14 +1237,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatDmV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDm& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatDmV0 Result;
+			Haiven::Contracts::V0::ChatDm Result;
 			if (const FJson* Value = Json.Find("channelId"))
 			{
 				if (!Read(*Value, Result.ChannelId, Error))
@@ -1154,7 +1288,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatDmV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatDm& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("channelId", Write(Value.ChannelId));
@@ -1163,14 +1297,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatEditRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatEditRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatEditRequestV0 Result;
+			Haiven::Contracts::V0::ChatEditRequest Result;
 			if (const FJson* Value = Json.Find("messageId"))
 			{
 				if (!Read(*Value, Result.MessageId, Error))
@@ -1201,7 +1335,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatEditRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatEditRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("messageId", Write(Value.MessageId));
@@ -1209,14 +1343,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatMessageModeratedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageModerated& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatMessageModeratedV0 Result;
+			Haiven::Contracts::V0::ChatMessageModerated Result;
 			if (const FJson* Value = Json.Find("messageId"))
 			{
 				if (!Read(*Value, Result.MessageId, Error))
@@ -1276,7 +1410,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatMessageModeratedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageModerated& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("messageId", Write(Value.MessageId));
@@ -1293,14 +1427,282 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatMessageSubmissionV0MessageAuthor& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReactionUser& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatMessageSubmissionV0MessageAuthor Result;
+			Haiven::Contracts::V0::ChatMessageReactionUser Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "displayName: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReactionUser& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("id", Write(Value.Id));
+			Json.Set("displayName", Write(Value.DisplayName));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReactionEmoji& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ChatMessageReactionEmoji Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "name: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("imageUrl"))
+			{
+				if (!Read(*Value, Result.ImageUrl, Error))
+				{
+					Error = "imageUrl: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "imageUrl: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReactionEmoji& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			else
+			{
+				Json.Set("id", FJson());
+			}
+			Json.Set("name", Write(Value.Name));
+			if (Value.ImageUrl)
+			{
+				Json.Set("imageUrl", Write(*Value.ImageUrl));
+			}
+			else
+			{
+				Json.Set("imageUrl", FJson());
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReaction& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ChatMessageReaction Result;
+			if (const FJson* Value = Json.Find("channelId"))
+			{
+				if (!Read(*Value, Result.ChannelId, Error))
+				{
+					Error = "channelId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "channelId: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("messageId"))
+			{
+				if (!Read(*Value, Result.MessageId, Error))
+				{
+					Error = "messageId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "messageId: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("emoji"))
+			{
+				if (!Read(*Value, Result.Emoji, Error))
+				{
+					Error = "emoji: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "emoji: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("user"))
+			{
+				if (!Read(*Value, Result.User, Error))
+				{
+					Error = "user: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "user: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("added"))
+			{
+				if (!Read(*Value, Result.Added, Error))
+				{
+					Error = "added: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "added: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReaction& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("channelId", Write(Value.ChannelId));
+			Json.Set("messageId", Write(Value.MessageId));
+			Json.Set("emoji", Write(Value.Emoji));
+			Json.Set("user", Write(Value.User));
+			Json.Set("added", Write(Value.Added));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "name: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("imageUrl"))
+			{
+				if (!Read(*Value, Result.ImageUrl, Error))
+				{
+					Error = "imageUrl: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "imageUrl: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("id", Write(Value.Id));
+			Json.Set("name", Write(Value.Name));
+			Json.Set("imageUrl", Write(Value.ImageUrl));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessageAuthor& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ChatMessageSubmissionMessageAuthor Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -1348,6 +1750,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "profileImageUrl: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("avatarFrame"))
 			{
 				if (!Read(*Value, Result.AvatarFrame, Error))
@@ -1360,7 +1767,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatMessageSubmissionV0MessageAuthor& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessageAuthor& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -1381,14 +1788,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatMessageSubmissionV0Message& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessage& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatMessageSubmissionV0Message Result;
+			Haiven::Contracts::V0::ChatMessageSubmissionMessage Result;
 			if (const FJson* Value = Json.Find("authorId"))
 			{
 				if (!Read(*Value, Result.AuthorId, Error))
@@ -1455,6 +1862,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("customEmoji"))
+			{
+				if (!Read(*Value, Result.CustomEmoji, Error))
+				{
+					Error = "customEmoji: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("createdAt"))
 			{
 				if (!Read(*Value, Result.CreatedAt, Error))
@@ -1475,7 +1890,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatMessageSubmissionV0Message& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessage& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			if (Value.AuthorId)
@@ -1500,6 +1915,10 @@ namespace Haiven
 			{
 				Json.Set("content", Write(*Value.Content));
 			}
+			if (Value.CustomEmoji)
+			{
+				Json.Set("customEmoji", Write(*Value.CustomEmoji));
+			}
 			if (Value.CreatedAt)
 			{
 				Json.Set("createdAt", Write(*Value.CreatedAt));
@@ -1511,14 +1930,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatMessageSubmissionV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmission& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatMessageSubmissionV0 Result;
+			Haiven::Contracts::V0::ChatMessageSubmission Result;
 			if (const FJson* Value = Json.Find("message"))
 			{
 				if (!Read(*Value, Result.Message, Error))
@@ -1549,7 +1968,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatMessageSubmissionV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmission& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("message", Write(Value.Message));
@@ -1557,14 +1976,74 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatMessageV0Author& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageCustomEmojiItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatMessageV0Author Result;
+			Haiven::Contracts::V0::ChatMessageCustomEmojiItem Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "name: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("imageUrl"))
+			{
+				if (!Read(*Value, Result.ImageUrl, Error))
+				{
+					Error = "imageUrl: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "imageUrl: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageCustomEmojiItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("id", Write(Value.Id));
+			Json.Set("name", Write(Value.Name));
+			Json.Set("imageUrl", Write(Value.ImageUrl));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageAuthor& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ChatMessageAuthor Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -1612,6 +2091,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "profileImageUrl: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("avatarFrame"))
 			{
 				if (!Read(*Value, Result.AvatarFrame, Error))
@@ -1624,7 +2108,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatMessageV0Author& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessageAuthor& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -1645,14 +2129,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatMessageV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessage& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatMessageV0 Result;
+			Haiven::Contracts::V0::ChatMessage Result;
 			if (const FJson* Value = Json.Find("authorId"))
 			{
 				if (!Read(*Value, Result.AuthorId, Error))
@@ -1719,6 +2203,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("customEmoji"))
+			{
+				if (!Read(*Value, Result.CustomEmoji, Error))
+				{
+					Error = "customEmoji: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("createdAt"))
 			{
 				if (!Read(*Value, Result.CreatedAt, Error))
@@ -1739,7 +2231,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatMessageV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatMessage& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			if (Value.AuthorId)
@@ -1764,6 +2256,10 @@ namespace Haiven
 			{
 				Json.Set("content", Write(*Value.Content));
 			}
+			if (Value.CustomEmoji)
+			{
+				Json.Set("customEmoji", Write(*Value.CustomEmoji));
+			}
 			if (Value.CreatedAt)
 			{
 				Json.Set("createdAt", Write(*Value.CreatedAt));
@@ -1775,14 +2271,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatSendRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatSendRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatSendRequestV0 Result;
+			Haiven::Contracts::V0::ChatSendRequest Result;
 			if (const FJson* Value = Json.Find("channelId"))
 			{
 				if (!Read(*Value, Result.ChannelId, Error))
@@ -1829,7 +2325,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatSendRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatSendRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("channelId", Write(Value.ChannelId));
@@ -1845,14 +2341,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ChatTypingV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatTyping& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ChatTypingV0 Result;
+			Haiven::Contracts::V0::ChatTyping Result;
 			if (const FJson* Value = Json.Find("channelId"))
 			{
 				if (!Read(*Value, Result.ChannelId, Error))
@@ -1891,7 +2387,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ChatTypingV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ChatTyping& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("channelId", Write(Value.ChannelId));
@@ -1903,14 +2399,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ContentSafetyInputV1& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ContentSafetyInput& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ContentSafetyInputV1 Result;
+			Haiven::Contracts::V0::ContentSafetyInput Result;
 			if (const FJson* Value = Json.Find("signal_type"))
 			{
 				if (!Read(*Value, Result.SignalType, Error))
@@ -1941,6 +2437,11 @@ namespace Haiven
 			{
 				Result.FusedSeverity = Value->Dump();
 			}
+			else
+			{
+				Error = "fused_severity: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("fused_confidence"))
 			{
 				if (!Read(*Value, Result.FusedConfidence, Error))
@@ -1967,7 +2468,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ContentSafetyInputV1& Value)
+		inline FJson Write(const Haiven::Contracts::V0::ContentSafetyInput& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("signal_type", Write(Value.SignalType));
@@ -1981,14 +2482,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, EntitlementsUpdatedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::EntitlementsUpdated& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			EntitlementsUpdatedV0 Result;
+			Haiven::Contracts::V0::EntitlementsUpdated Result;
 			if (const FJson* Value = Json.Find("projectionVersion"))
 			{
 				if (!Read(*Value, Result.ProjectionVersion, Error))
@@ -2006,21 +2507,508 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const EntitlementsUpdatedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::EntitlementsUpdated& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("projectionVersion", Write(Value.ProjectionVersion));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, FriendRelationshipV0PresenceStatus& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceMapItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			FriendRelationshipV0PresenceStatus Result;
+			Haiven::Contracts::V0::ErrorGuidanceMapItem Result;
+			if (const FJson* Value = Json.Find("surface"))
+			{
+				if (!Read(*Value, Result.Surface, Error))
+				{
+					Error = "surface: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "surface: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("code"))
+			{
+				if (!Read(*Value, Result.Code, Error))
+				{
+					Error = "code: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "code: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("reason"))
+			{
+				if (!Read(*Value, Result.Reason, Error))
+				{
+					Error = "reason: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("guidance"))
+			{
+				if (!Read(*Value, Result.Guidance, Error))
+				{
+					Error = "guidance: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "guidance: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("via"))
+			{
+				if (!Read(*Value, Result.Via, Error))
+				{
+					Error = "via: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "via: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("category"))
+			{
+				if (!Read(*Value, Result.Category, Error))
+				{
+					Error = "category: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceMapItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("surface", Write(Value.Surface));
+			Json.Set("code", Write(Value.Code));
+			if (Value.Reason)
+			{
+				Json.Set("reason", Write(*Value.Reason));
+			}
+			Json.Set("guidance", Write(Value.Guidance));
+			Json.Set("via", Write(Value.Via));
+			if (Value.Category)
+			{
+				Json.Set("category", Write(*Value.Category));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceRecordsItemTombstone& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ErrorGuidanceRecordsItemTombstone Result;
+			if (const FJson* Value = Json.Find("reason"))
+			{
+				if (!Read(*Value, Result.Reason, Error))
+				{
+					Error = "reason: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "reason: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("replaced_by"))
+			{
+				if (!Read(*Value, Result.ReplacedBy, Error))
+				{
+					Error = "replaced_by: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceRecordsItemTombstone& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("reason", Write(Value.Reason));
+			if (Value.ReplacedBy)
+			{
+				Json.Set("replaced_by", Write(*Value.ReplacedBy));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceRecordsItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ErrorGuidanceRecordsItem Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("what"))
+			{
+				if (!Read(*Value, Result.What, Error))
+				{
+					Error = "what: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "what: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("cause"))
+			{
+				if (!Read(*Value, Result.Cause, Error))
+				{
+					Error = "cause: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "cause: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("next_step"))
+			{
+				if (!Read(*Value, Result.NextStep, Error))
+				{
+					Error = "next_step: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "next_step: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("action"))
+			{
+				if (!Read(*Value, Result.Action, Error))
+				{
+					Error = "action: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "action: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("docs"))
+			{
+				if (!Read(*Value, Result.Docs, Error))
+				{
+					Error = "docs: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "docs: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("cli"))
+			{
+				if (!Read(*Value, Result.Cli, Error))
+				{
+					Error = "cli: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("studio"))
+			{
+				if (!Read(*Value, Result.Studio, Error))
+				{
+					Error = "studio: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("tombstone"))
+			{
+				if (!Read(*Value, Result.Tombstone, Error))
+				{
+					Error = "tombstone: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceRecordsItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("id", Write(Value.Id));
+			Json.Set("what", Write(Value.What));
+			Json.Set("cause", Write(Value.Cause));
+			Json.Set("next_step", Write(Value.NextStep));
+			Json.Set("action", Write(Value.Action));
+			Json.Set("docs", Write(Value.Docs));
+			if (Value.Cli)
+			{
+				Json.Set("cli", Write(*Value.Cli));
+			}
+			if (Value.Studio)
+			{
+				Json.Set("studio", Write(*Value.Studio));
+			}
+			if (Value.Tombstone)
+			{
+				Json.Set("tombstone", Write(*Value.Tombstone));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceCategoriesItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ErrorGuidanceCategoriesItem Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("guidance"))
+			{
+				if (!Read(*Value, Result.Guidance, Error))
+				{
+					Error = "guidance: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "guidance: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceCategoriesItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("id", Write(Value.Id));
+			Json.Set("guidance", Write(Value.Guidance));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidance& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::ErrorGuidance Result;
+			if (const FJson* Value = Json.Find("guidance_version"))
+			{
+				Result.GuidanceVersion = Value->Dump();
+			}
+			else
+			{
+				Error = "guidance_version: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("fallback"))
+			{
+				if (!Read(*Value, Result.Fallback, Error))
+				{
+					Error = "fallback: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "fallback: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("categories"))
+			{
+				if (!Read(*Value, Result.Categories, Error))
+				{
+					Error = "categories: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "categories: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("records"))
+			{
+				if (!Read(*Value, Result.Records, Error))
+				{
+					Error = "records: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "records: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("map"))
+			{
+				if (!Read(*Value, Result.Map, Error))
+				{
+					Error = "map: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "map: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidance& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.GuidanceVersion)
+			{
+				Json.Set("guidance_version", Detail::WriteRaw(*Value.GuidanceVersion));
+			}
+			Json.Set("fallback", Write(Value.Fallback));
+			Json.Set("categories", Write(Value.Categories));
+			Json.Set("records", Write(Value.Records));
+			Json.Set("map", Write(Value.Map));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "name: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("imageUrl"))
+			{
+				if (!Read(*Value, Result.ImageUrl, Error))
+				{
+					Error = "imageUrl: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "imageUrl: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			else
+			{
+				Json.Set("id", FJson());
+			}
+			Json.Set("name", Write(Value.Name));
+			if (Value.ImageUrl)
+			{
+				Json.Set("imageUrl", Write(*Value.ImageUrl));
+			}
+			else
+			{
+				Json.Set("imageUrl", FJson());
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceStatus& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::FriendRelationshipPresenceStatus Result;
 			if (const FJson* Value = Json.Find("emoji"))
 			{
 				if (!Read(*Value, Result.Emoji, Error))
@@ -2064,7 +3052,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const FriendRelationshipV0PresenceStatus& Value)
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceStatus& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("emoji", Write(Value.Emoji));
@@ -2073,14 +3061,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, FriendRelationshipV0PresenceAvailability& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceAvailability& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			FriendRelationshipV0PresenceAvailability Result;
+			Haiven::Contracts::V0::FriendRelationshipPresenceAvailability Result;
 			if (const FJson* Value = Json.Find("state"))
 			{
 				if (!Read(*Value, Result.State, Error))
@@ -2111,7 +3099,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const FriendRelationshipV0PresenceAvailability& Value)
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceAvailability& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("state", Write(Value.State));
@@ -2119,14 +3107,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, FriendRelationshipV0Presence& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresence& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			FriendRelationshipV0Presence Result;
+			Haiven::Contracts::V0::FriendRelationshipPresence Result;
 			if (const FJson* Value = Json.Find("userId"))
 			{
 				if (!Read(*Value, Result.UserId, Error))
@@ -2170,7 +3158,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const FriendRelationshipV0Presence& Value)
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresence& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("userId", Write(Value.UserId));
@@ -2179,14 +3167,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, FriendRelationshipV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationship& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			FriendRelationshipV0 Result;
+			Haiven::Contracts::V0::FriendRelationship Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -2321,7 +3309,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const FriendRelationshipV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::FriendRelationship& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -2337,14 +3325,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, FriendRemovedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRemoved& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			FriendRemovedV0 Result;
+			Haiven::Contracts::V0::FriendRemoved Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -2362,21 +3350,21 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const FriendRemovedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::FriendRemoved& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, FriendRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			FriendRequestV0 Result;
+			Haiven::Contracts::V0::FriendRequest Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -2472,7 +3460,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const FriendRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::FriendRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -2485,21 +3473,31 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, LocalSafetyAssessmentV1& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::LocalSafetyAssessment& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			LocalSafetyAssessmentV1 Result;
+			Haiven::Contracts::V0::LocalSafetyAssessment Result;
 			if (const FJson* Value = Json.Find("outcome"))
 			{
 				Result.Outcome = Value->Dump();
 			}
+			else
+			{
+				Error = "outcome: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("effective_severity"))
 			{
 				Result.EffectiveSeverity = Value->Dump();
+			}
+			else
+			{
+				Error = "effective_severity: missing";
+				return false;
 			}
 			if (const FJson* Value = Json.Find("matched_rule_id"))
 			{
@@ -2557,7 +3555,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const LocalSafetyAssessmentV1& Value)
+		inline FJson Write(const Haiven::Contracts::V0::LocalSafetyAssessment& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			if (Value.Outcome)
@@ -2575,14 +3573,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, MotdV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Motd& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			MotdV0 Result;
+			Haiven::Contracts::V0::Motd Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -2650,7 +3648,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const MotdV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::Motd& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -2671,14 +3669,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, NotificationDeleteV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationDelete& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			NotificationDeleteV0 Result;
+			Haiven::Contracts::V0::NotificationDelete Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -2696,21 +3694,21 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const NotificationDeleteV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::NotificationDelete& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, NotificationGetRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationGetRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			NotificationGetRequestV0 Result;
+			Haiven::Contracts::V0::NotificationGetRequest Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -2728,21 +3726,21 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const NotificationGetRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::NotificationGetRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, NotificationListV0Item& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationListItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			NotificationListV0Item Result;
+			Haiven::Contracts::V0::NotificationListItem Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -2877,7 +3875,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const NotificationListV0Item& Value)
+		inline FJson Write(const Haiven::Contracts::V0::NotificationListItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -2893,14 +3891,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, NotificationReadRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationReadRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			NotificationReadRequestV0 Result;
+			Haiven::Contracts::V0::NotificationReadRequest Result;
 			if (const FJson* Value = Json.Find("kind"))
 			{
 				if (!Read(*Value, Result.Kind, Error))
@@ -2918,21 +3916,21 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const NotificationReadRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::NotificationReadRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("kind", Write(Value.Kind));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, NotificationUpdateRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationUpdateRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			NotificationUpdateRequestV0 Result;
+			Haiven::Contracts::V0::NotificationUpdateRequest Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -2976,11 +3974,16 @@ namespace Haiven
 			{
 				Result.Data = Value->Dump();
 			}
+			else
+			{
+				Error = "data: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const NotificationUpdateRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::NotificationUpdateRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -2993,14 +3996,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, NotificationV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Notification& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			NotificationV0 Result;
+			Haiven::Contracts::V0::Notification Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -3135,7 +4138,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const NotificationV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::Notification& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -3151,14 +4154,853 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, P2pIceServersReplyV0IceServersItem& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineEntitlementsSnapshotEntitlementsItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			P2pIceServersReplyV0IceServersItem Result;
+			Haiven::Contracts::V0::OfflineEntitlementsSnapshotEntitlementsItem Result;
+			if (const FJson* Value = Json.Find("code"))
+			{
+				if (!Read(*Value, Result.Code, Error))
+				{
+					Error = "code: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "code: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("kind"))
+			{
+				if (!Read(*Value, Result.Kind, Error))
+				{
+					Error = "kind: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "kind: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("source"))
+			{
+				if (!Read(*Value, Result.Source, Error))
+				{
+					Error = "source: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "source: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("state"))
+			{
+				if (!Read(*Value, Result.State, Error))
+				{
+					Error = "state: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "state: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("validFrom"))
+			{
+				if (!Read(*Value, Result.ValidFrom, Error))
+				{
+					Error = "validFrom: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "validFrom: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("validTo"))
+			{
+				if (!Read(*Value, Result.ValidTo, Error))
+				{
+					Error = "validTo: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "validTo: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("founderNumber"))
+			{
+				if (!Read(*Value, Result.FounderNumber, Error))
+				{
+					Error = "founderNumber: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::OfflineEntitlementsSnapshotEntitlementsItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("code", Write(Value.Code));
+			Json.Set("kind", Write(Value.Kind));
+			Json.Set("source", Write(Value.Source));
+			Json.Set("state", Write(Value.State));
+			Json.Set("validFrom", Write(Value.ValidFrom));
+			if (Value.ValidTo)
+			{
+				Json.Set("validTo", Write(*Value.ValidTo));
+			}
+			else
+			{
+				Json.Set("validTo", FJson());
+			}
+			if (Value.FounderNumber)
+			{
+				Json.Set("founderNumber", Write(*Value.FounderNumber));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineEntitlementsSnapshot& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::OfflineEntitlementsSnapshot Result;
+			if (const FJson* Value = Json.Find("iss"))
+			{
+				if (!Read(*Value, Result.Iss, Error))
+				{
+					Error = "iss: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "iss: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("aud"))
+			{
+				if (!Read(*Value, Result.Aud, Error))
+				{
+					Error = "aud: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "aud: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("sub"))
+			{
+				if (!Read(*Value, Result.Sub, Error))
+				{
+					Error = "sub: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "sub: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("integrationId"))
+			{
+				if (!Read(*Value, Result.IntegrationId, Error))
+				{
+					Error = "integrationId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "integrationId: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("credentialId"))
+			{
+				if (!Read(*Value, Result.CredentialId, Error))
+				{
+					Error = "credentialId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "credentialId: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("iat"))
+			{
+				if (!Read(*Value, Result.Iat, Error))
+				{
+					Error = "iat: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "iat: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("refreshAfterSeconds"))
+			{
+				if (!Read(*Value, Result.RefreshAfterSeconds, Error))
+				{
+					Error = "refreshAfterSeconds: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "refreshAfterSeconds: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("domain"))
+			{
+				if (!Read(*Value, Result.Domain, Error))
+				{
+					Error = "domain: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "domain: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("schemaVersion"))
+			{
+				if (!Read(*Value, Result.SchemaVersion, Error))
+				{
+					Error = "schemaVersion: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "schemaVersion: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("revision"))
+			{
+				if (!Read(*Value, Result.Revision, Error))
+				{
+					Error = "revision: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "revision: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("offlineUse"))
+			{
+				if (!Read(*Value, Result.OfflineUse, Error))
+				{
+					Error = "offlineUse: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "offlineUse: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("asOf"))
+			{
+				if (!Read(*Value, Result.AsOf, Error))
+				{
+					Error = "asOf: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "asOf: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("entitlements"))
+			{
+				if (!Read(*Value, Result.Entitlements, Error))
+				{
+					Error = "entitlements: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "entitlements: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("gameId"))
+			{
+				if (!Read(*Value, Detail::WireFields::GameId(Result).emplace(), Error))
+				{
+					Error = "gameId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "gameId: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::OfflineEntitlementsSnapshot& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("iss", Write(Value.Iss));
+			Json.Set("aud", Write(Value.Aud));
+			Json.Set("sub", Write(Value.Sub));
+			Json.Set("integrationId", Write(Value.IntegrationId));
+			Json.Set("credentialId", Write(Value.CredentialId));
+			Json.Set("iat", Write(Value.Iat));
+			Json.Set("refreshAfterSeconds", Write(Value.RefreshAfterSeconds));
+			Json.Set("domain", Write(Value.Domain));
+			Json.Set("schemaVersion", Write(Value.SchemaVersion));
+			Json.Set("revision", Write(Value.Revision));
+			Json.Set("offlineUse", Write(Value.OfflineUse));
+			Json.Set("asOf", Write(Value.AsOf));
+			Json.Set("entitlements", Write(Value.Entitlements));
+			auto WireGameId = Detail::WireFields::GameId(Value);
+			if (!WireGameId)
+			{
+				const auto Prefix = Haiven::Detail::AppIdPrefix(Value.IntegrationId);
+				if (Prefix.empty()) throw std::invalid_argument("haiven: OfflineEntitlementsSnapshot.gameId: expected a valid integrationId for a new snapshot");
+				WireGameId.emplace(0);
+				std::from_chars(Prefix.data(), Prefix.data() + Prefix.size(), *WireGameId);
+			}
+			Json.Set("gameId", Write(*WireGameId));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineInventorySnapshotItemsItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::OfflineInventorySnapshotItemsItem Result;
+			if (const FJson* Value = Json.Find("ref"))
+			{
+				if (!Read(*Value, Result.Ref, Error))
+				{
+					Error = "ref: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "ref: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("kind"))
+			{
+				if (!Read(*Value, Result.Kind, Error))
+				{
+					Error = "kind: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("source"))
+			{
+				if (!Read(*Value, Result.Source, Error))
+				{
+					Error = "source: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "source: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("consumable"))
+			{
+				if (!Read(*Value, Result.Consumable, Error))
+				{
+					Error = "consumable: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "consumable: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("quantity"))
+			{
+				if (!Read(*Value, Result.Quantity, Error))
+				{
+					Error = "quantity: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "quantity: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("consumeAccess"))
+			{
+				if (!Read(*Value, Result.ConsumeAccess, Error))
+				{
+					Error = "consumeAccess: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::OfflineInventorySnapshotItemsItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("ref", Write(Value.Ref));
+			if (Value.Kind)
+			{
+				Json.Set("kind", Write(*Value.Kind));
+			}
+			Json.Set("source", Write(Value.Source));
+			Json.Set("consumable", Write(Value.Consumable));
+			Json.Set("quantity", Write(Value.Quantity));
+			if (Value.ConsumeAccess)
+			{
+				Json.Set("consumeAccess", Write(*Value.ConsumeAccess));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineInventorySnapshot& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::OfflineInventorySnapshot Result;
+			if (const FJson* Value = Json.Find("iss"))
+			{
+				if (!Read(*Value, Result.Iss, Error))
+				{
+					Error = "iss: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "iss: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("aud"))
+			{
+				if (!Read(*Value, Result.Aud, Error))
+				{
+					Error = "aud: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "aud: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("sub"))
+			{
+				if (!Read(*Value, Result.Sub, Error))
+				{
+					Error = "sub: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "sub: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("integrationId"))
+			{
+				if (!Read(*Value, Result.IntegrationId, Error))
+				{
+					Error = "integrationId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "integrationId: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("credentialId"))
+			{
+				if (!Read(*Value, Result.CredentialId, Error))
+				{
+					Error = "credentialId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "credentialId: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("iat"))
+			{
+				if (!Read(*Value, Result.Iat, Error))
+				{
+					Error = "iat: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "iat: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("refreshAfterSeconds"))
+			{
+				if (!Read(*Value, Result.RefreshAfterSeconds, Error))
+				{
+					Error = "refreshAfterSeconds: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "refreshAfterSeconds: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("domain"))
+			{
+				if (!Read(*Value, Result.Domain, Error))
+				{
+					Error = "domain: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "domain: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("schemaVersion"))
+			{
+				if (!Read(*Value, Result.SchemaVersion, Error))
+				{
+					Error = "schemaVersion: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "schemaVersion: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("revision"))
+			{
+				if (!Read(*Value, Result.Revision, Error))
+				{
+					Error = "revision: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "revision: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("offlineUse"))
+			{
+				if (!Read(*Value, Result.OfflineUse, Error))
+				{
+					Error = "offlineUse: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "offlineUse: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("consumableUseUntil"))
+			{
+				if (!Read(*Value, Result.ConsumableUseUntil, Error))
+				{
+					Error = "consumableUseUntil: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "consumableUseUntil: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("items"))
+			{
+				if (!Read(*Value, Result.Items, Error))
+				{
+					Error = "items: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "items: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("gameId"))
+			{
+				if (!Read(*Value, Detail::WireFields::GameId(Result).emplace(), Error))
+				{
+					Error = "gameId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "gameId: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::OfflineInventorySnapshot& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("iss", Write(Value.Iss));
+			Json.Set("aud", Write(Value.Aud));
+			Json.Set("sub", Write(Value.Sub));
+			Json.Set("integrationId", Write(Value.IntegrationId));
+			Json.Set("credentialId", Write(Value.CredentialId));
+			Json.Set("iat", Write(Value.Iat));
+			Json.Set("refreshAfterSeconds", Write(Value.RefreshAfterSeconds));
+			Json.Set("domain", Write(Value.Domain));
+			Json.Set("schemaVersion", Write(Value.SchemaVersion));
+			Json.Set("revision", Write(Value.Revision));
+			Json.Set("offlineUse", Write(Value.OfflineUse));
+			Json.Set("consumableUseUntil", Write(Value.ConsumableUseUntil));
+			Json.Set("items", Write(Value.Items));
+			auto WireGameId = Detail::WireFields::GameId(Value);
+			if (!WireGameId)
+			{
+				const auto Prefix = Haiven::Detail::AppIdPrefix(Value.IntegrationId);
+				if (Prefix.empty()) throw std::invalid_argument("haiven: OfflineInventorySnapshot.gameId: expected a valid integrationId for a new snapshot");
+				WireGameId.emplace(0);
+				std::from_chars(Prefix.data(), Prefix.data() + Prefix.size(), *WireGameId);
+			}
+			Json.Set("gameId", Write(*WireGameId));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineKeySetKeysItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::OfflineKeySetKeysItem Result;
+			if (const FJson* Value = Json.Find("kty"))
+			{
+				if (!Read(*Value, Result.Kty, Error))
+				{
+					Error = "kty: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "kty: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("crv"))
+			{
+				if (!Read(*Value, Result.Crv, Error))
+				{
+					Error = "crv: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "crv: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("alg"))
+			{
+				if (!Read(*Value, Result.Alg, Error))
+				{
+					Error = "alg: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "alg: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("use"))
+			{
+				if (!Read(*Value, Result.Use, Error))
+				{
+					Error = "use: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "use: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("kid"))
+			{
+				if (!Read(*Value, Result.Kid, Error))
+				{
+					Error = "kid: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "kid: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("x"))
+			{
+				if (!Read(*Value, Result.X, Error))
+				{
+					Error = "x: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "x: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("y"))
+			{
+				if (!Read(*Value, Result.Y, Error))
+				{
+					Error = "y: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "y: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::OfflineKeySetKeysItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("kty", Write(Value.Kty));
+			Json.Set("crv", Write(Value.Crv));
+			Json.Set("alg", Write(Value.Alg));
+			Json.Set("use", Write(Value.Use));
+			Json.Set("kid", Write(Value.Kid));
+			Json.Set("x", Write(Value.X));
+			Json.Set("y", Write(Value.Y));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineKeySet& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::OfflineKeySet Result;
+			if (const FJson* Value = Json.Find("iss"))
+			{
+				if (!Read(*Value, Result.Iss, Error))
+				{
+					Error = "iss: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "iss: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("version"))
+			{
+				if (!Read(*Value, Result.Version, Error))
+				{
+					Error = "version: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "version: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("keys"))
+			{
+				if (!Read(*Value, Result.Keys, Error))
+				{
+					Error = "keys: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "keys: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::OfflineKeySet& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("iss", Write(Value.Iss));
+			Json.Set("version", Write(Value.Version));
+			Json.Set("keys", Write(Value.Keys));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pIceServersReplyIceServersItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::P2pIceServersReplyIceServersItem Result;
 			if (const FJson* Value = Json.Find("urls"))
 			{
 				if (!Read(*Value, Result.Urls, Error))
@@ -3192,7 +5034,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const P2pIceServersReplyV0IceServersItem& Value)
+		inline FJson Write(const Haiven::Contracts::V0::P2pIceServersReplyIceServersItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("urls", Write(Value.Urls));
@@ -3207,14 +5049,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, P2pIceServersReplyV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pIceServersReply& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			P2pIceServersReplyV0 Result;
+			Haiven::Contracts::V0::P2pIceServersReply Result;
 			if (const FJson* Value = Json.Find("relayPolicy"))
 			{
 				if (!Read(*Value, Result.RelayPolicy, Error))
@@ -3236,9 +5078,24 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "expiresAt: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("refreshAfter"))
 			{
+				if (Value->Kind != FJson::EKind::String && Value->Kind != FJson::EKind::Null)
+				{
+					Error = "refreshAfter: expected a string";
+					return false;
+				}
 				Result.RefreshAfter = Value->Dump();
+			}
+			else
+			{
+				Error = "refreshAfter: missing";
+				return false;
 			}
 			if (const FJson* Value = Json.Find("iceServers"))
 			{
@@ -3257,7 +5114,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const P2pIceServersReplyV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::P2pIceServersReply& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("relayPolicy", Write(Value.RelayPolicy));
@@ -3273,18 +5130,22 @@ namespace Haiven
 			{
 				Json.Set("refreshAfter", Detail::WriteRaw(*Value.RefreshAfter));
 			}
+			else
+			{
+				Json.Set("refreshAfter", FJson());
+			}
 			Json.Set("iceServers", Write(Value.IceServers));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, P2pSignalAckEventV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalAckEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			P2pSignalAckEventV0 Result;
+			Haiven::Contracts::V0::P2pSignalAckEvent Result;
 			if (const FJson* Value = Json.Find("sessionId"))
 			{
 				if (!Read(*Value, Result.SessionId, Error))
@@ -3341,7 +5202,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const P2pSignalAckEventV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::P2pSignalAckEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("sessionId", Write(Value.SessionId));
@@ -3351,14 +5212,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, P2pSignalAckV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalAck& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			P2pSignalAckV0 Result;
+			Haiven::Contracts::V0::P2pSignalAck Result;
 			if (const FJson* Value = Json.Find("sessionId"))
 			{
 				if (!Read(*Value, Result.SessionId, Error))
@@ -3415,7 +5276,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const P2pSignalAckV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::P2pSignalAck& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("sessionId", Write(Value.SessionId));
@@ -3425,14 +5286,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, P2pSignalReceivedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalReceived& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			P2pSignalReceivedV0 Result;
+			Haiven::Contracts::V0::P2pSignalReceived Result;
 			if (const FJson* Value = Json.Find("sessionId"))
 			{
 				if (!Read(*Value, Result.SessionId, Error))
@@ -3502,7 +5363,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const P2pSignalReceivedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::P2pSignalReceived& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("sessionId", Write(Value.SessionId));
@@ -3513,14 +5374,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, P2pSignalV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignal& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			P2pSignalV0 Result;
+			Haiven::Contracts::V0::P2pSignal Result;
 			if (const FJson* Value = Json.Find("sessionId"))
 			{
 				if (!Read(*Value, Result.SessionId, Error))
@@ -3590,7 +5451,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const P2pSignalV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::P2pSignal& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("sessionId", Write(Value.SessionId));
@@ -3601,14 +5462,88 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, PresenceV0Status& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceStatusEmoji& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			PresenceV0Status Result;
+			Haiven::Contracts::V0::PresenceStatusEmoji Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "name: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("imageUrl"))
+			{
+				if (!Read(*Value, Result.ImageUrl, Error))
+				{
+					Error = "imageUrl: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "imageUrl: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::PresenceStatusEmoji& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			else
+			{
+				Json.Set("id", FJson());
+			}
+			Json.Set("name", Write(Value.Name));
+			if (Value.ImageUrl)
+			{
+				Json.Set("imageUrl", Write(*Value.ImageUrl));
+			}
+			else
+			{
+				Json.Set("imageUrl", FJson());
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceStatus& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::PresenceStatus Result;
 			if (const FJson* Value = Json.Find("emoji"))
 			{
 				if (!Read(*Value, Result.Emoji, Error))
@@ -3652,7 +5587,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const PresenceV0Status& Value)
+		inline FJson Write(const Haiven::Contracts::V0::PresenceStatus& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("emoji", Write(Value.Emoji));
@@ -3661,14 +5596,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, PresenceV0Availability& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceAvailability& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			PresenceV0Availability Result;
+			Haiven::Contracts::V0::PresenceAvailability Result;
 			if (const FJson* Value = Json.Find("state"))
 			{
 				if (!Read(*Value, Result.State, Error))
@@ -3699,7 +5634,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const PresenceV0Availability& Value)
+		inline FJson Write(const Haiven::Contracts::V0::PresenceAvailability& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("state", Write(Value.State));
@@ -3707,14 +5642,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, PresenceV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Presence& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			PresenceV0 Result;
+			Haiven::Contracts::V0::Presence Result;
 			if (const FJson* Value = Json.Find("userId"))
 			{
 				if (!Read(*Value, Result.UserId, Error))
@@ -3758,7 +5693,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const PresenceV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::Presence& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("userId", Write(Value.UserId));
@@ -3767,21 +5702,31 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, SafetyBundleManifestV1& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SafetyBundleManifest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			SafetyBundleManifestV1 Result;
+			Haiven::Contracts::V0::SafetyBundleManifest Result;
 			if (const FJson* Value = Json.Find("schema_name"))
 			{
 				Result.SchemaName = Value->Dump();
 			}
+			else
+			{
+				Error = "schema_name: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("schema_version"))
 			{
 				Result.SchemaVersion = Value->Dump();
+			}
+			else
+			{
+				Error = "schema_version: missing";
+				return false;
 			}
 			if (const FJson* Value = Json.Find("bundle_sha256"))
 			{
@@ -3812,6 +5757,11 @@ namespace Haiven
 			if (const FJson* Value = Json.Find("bundle_kind"))
 			{
 				Result.BundleKind = Value->Dump();
+			}
+			else
+			{
+				Error = "bundle_kind: missing";
+				return false;
 			}
 			if (const FJson* Value = Json.Find("abi_version"))
 			{
@@ -3908,7 +5858,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const SafetyBundleManifestV1& Value)
+		inline FJson Write(const Haiven::Contracts::V0::SafetyBundleManifest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			if (Value.SchemaName)
@@ -3935,14 +5885,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, SessionClosedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionClosed& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			SessionClosedV0 Result;
+			Haiven::Contracts::V0::SessionClosed Result;
 			if (const FJson* Value = Json.Find("sessionId"))
 			{
 				if (!Read(*Value, Result.SessionId, Error))
@@ -3973,7 +5923,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const SessionClosedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::SessionClosed& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("sessionId", Write(Value.SessionId));
@@ -3981,14 +5931,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, SessionMemberJoinedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionMemberJoined& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			SessionMemberJoinedV0 Result;
+			Haiven::Contracts::V0::SessionMemberJoined Result;
 			if (const FJson* Value = Json.Find("sessionId"))
 			{
 				if (!Read(*Value, Result.SessionId, Error))
@@ -4032,7 +5982,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const SessionMemberJoinedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::SessionMemberJoined& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("sessionId", Write(Value.SessionId));
@@ -4041,14 +5991,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, SessionMemberLeftV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionMemberLeft& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			SessionMemberLeftV0 Result;
+			Haiven::Contracts::V0::SessionMemberLeft Result;
 			if (const FJson* Value = Json.Find("sessionId"))
 			{
 				if (!Read(*Value, Result.SessionId, Error))
@@ -4105,7 +6055,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const SessionMemberLeftV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::SessionMemberLeft& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("sessionId", Write(Value.SessionId));
@@ -4115,14 +6065,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, SessionPeerConnectedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionPeerConnected& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			SessionPeerConnectedV0 Result;
+			Haiven::Contracts::V0::SessionPeerConnected Result;
 			if (const FJson* Value = Json.Find("sessionId"))
 			{
 				if (!Read(*Value, Result.SessionId, Error))
@@ -4153,7 +6103,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const SessionPeerConnectedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::SessionPeerConnected& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("sessionId", Write(Value.SessionId));
@@ -4161,14 +6111,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, SessionResumeReplyV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionResumeReply& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			SessionResumeReplyV0 Result;
+			Haiven::Contracts::V0::SessionResumeReply Result;
 			if (const FJson* Value = Json.Find("participationId"))
 			{
 				if (!Read(*Value, Result.ParticipationId, Error))
@@ -4199,7 +6149,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const SessionResumeReplyV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::SessionResumeReply& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("participationId", Write(Value.ParticipationId));
@@ -4207,14 +6157,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, SessionResumeRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionResumeRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			SessionResumeRequestV0 Result;
+			Haiven::Contracts::V0::SessionResumeRequest Result;
 			if (const FJson* Value = Json.Find("participationId"))
 			{
 				if (!Read(*Value, Result.ParticipationId, Error))
@@ -4258,7 +6208,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const SessionResumeRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::SessionResumeRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("participationId", Write(Value.ParticipationId));
@@ -4267,14 +6217,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, SessionUpdatedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionUpdated& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			SessionUpdatedV0 Result;
+			Haiven::Contracts::V0::SessionUpdated Result;
 			if (const FJson* Value = Json.Find("sessionId"))
 			{
 				if (!Read(*Value, Result.SessionId, Error))
@@ -4329,7 +6279,17 @@ namespace Haiven
 			}
 			if (const FJson* Value = Json.Find("joinCode"))
 			{
+				if (Value->Kind != FJson::EKind::String && Value->Kind != FJson::EKind::Null)
+				{
+					Error = "joinCode: expected a string";
+					return false;
+				}
 				Result.JoinCode = Value->Dump();
+			}
+			else
+			{
+				Error = "joinCode: missing";
+				return false;
 			}
 			if (const FJson* Value = Json.Find("metadata"))
 			{
@@ -4344,7 +6304,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const SessionUpdatedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::SessionUpdated& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("sessionId", Write(Value.SessionId));
@@ -4355,18 +6315,720 @@ namespace Haiven
 			{
 				Json.Set("joinCode", Detail::WriteRaw(*Value.JoinCode));
 			}
+			else
+			{
+				Json.Set("joinCode", FJson());
+			}
 			Json.Set("metadata", Detail::WriteRaw(Value.Metadata));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsAuthExpiredDroppedV0TypesItem& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemStepsItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsAuthExpiredDroppedV0TypesItem Result;
+			Haiven::Contracts::V0::SetupManifestEnginesItemStepsItem Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("title"))
+			{
+				if (!Read(*Value, Result.Title, Error))
+				{
+					Error = "title: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "title: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("commands"))
+			{
+				if (!Read(*Value, Result.Commands, Error))
+				{
+					Error = "commands: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "commands: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("config_keys"))
+			{
+				if (!Read(*Value, Result.ConfigKeys, Error))
+				{
+					Error = "config_keys: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "config_keys: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("check"))
+			{
+				if (!Read(*Value, Result.Check, Error))
+				{
+					Error = "check: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("guidance"))
+			{
+				if (!Read(*Value, Result.Guidance, Error))
+				{
+					Error = "guidance: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("studio"))
+			{
+				if (!Read(*Value, Result.Studio, Error))
+				{
+					Error = "studio: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("docs"))
+			{
+				if (!Read(*Value, Result.Docs, Error))
+				{
+					Error = "docs: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "docs: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemStepsItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("id", Write(Value.Id));
+			Json.Set("title", Write(Value.Title));
+			Json.Set("commands", Write(Value.Commands));
+			Json.Set("config_keys", Write(Value.ConfigKeys));
+			if (Value.Check)
+			{
+				Json.Set("check", Write(*Value.Check));
+			}
+			if (Value.Guidance)
+			{
+				Json.Set("guidance", Write(*Value.Guidance));
+			}
+			if (Value.Studio)
+			{
+				Json.Set("studio", Write(*Value.Studio));
+			}
+			Json.Set("docs", Write(Value.Docs));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemInstall& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SetupManifestEnginesItemInstall Result;
+			if (const FJson* Value = Json.Find("recommended"))
+			{
+				if (!Read(*Value, Result.Recommended, Error))
+				{
+					Error = "recommended: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "recommended: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("advanced"))
+			{
+				if (!Read(*Value, Result.Advanced, Error))
+				{
+					Error = "advanced: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemInstall& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("recommended", Write(Value.Recommended));
+			if (Value.Advanced)
+			{
+				Json.Set("advanced", Write(*Value.Advanced));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemConfigFile& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SetupManifestEnginesItemConfigFile Result;
+			if (const FJson* Value = Json.Find("path"))
+			{
+				if (!Read(*Value, Result.Path, Error))
+				{
+					Error = "path: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "path: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("format"))
+			{
+				if (!Read(*Value, Result.Format, Error))
+				{
+					Error = "format: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "format: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("section"))
+			{
+				if (!Read(*Value, Result.Section, Error))
+				{
+					Error = "section: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemConfigFile& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("path", Write(Value.Path));
+			Json.Set("format", Write(Value.Format));
+			if (Value.Section)
+			{
+				Json.Set("section", Write(*Value.Section));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SetupManifestEnginesItem Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("title"))
+			{
+				if (!Read(*Value, Result.Title, Error))
+				{
+					Error = "title: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "title: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("sdk_target"))
+			{
+				if (!Read(*Value, Result.SdkTarget, Error))
+				{
+					Error = "sdk_target: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "sdk_target: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("default_redirect"))
+			{
+				Result.DefaultRedirect = Value->Dump();
+			}
+			else
+			{
+				Error = "default_redirect: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("config_file"))
+			{
+				if (!Read(*Value, Result.ConfigFile, Error))
+				{
+					Error = "config_file: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "config_file: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("install"))
+			{
+				if (!Read(*Value, Result.Install, Error))
+				{
+					Error = "install: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "install: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("steps"))
+			{
+				if (!Read(*Value, Result.Steps, Error))
+				{
+					Error = "steps: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "steps: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("id", Write(Value.Id));
+			Json.Set("title", Write(Value.Title));
+			Json.Set("sdk_target", Write(Value.SdkTarget));
+			if (Value.DefaultRedirect)
+			{
+				Json.Set("default_redirect", Detail::WriteRaw(*Value.DefaultRedirect));
+			}
+			Json.Set("config_file", Write(Value.ConfigFile));
+			Json.Set("install", Write(Value.Install));
+			Json.Set("steps", Write(Value.Steps));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestConfigKeysItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SetupManifestConfigKeysItem Result;
+			if (const FJson* Value = Json.Find("key"))
+			{
+				if (!Read(*Value, Result.Key, Error))
+				{
+					Error = "key: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "key: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("required"))
+			{
+				if (!Read(*Value, Result.Required, Error))
+				{
+					Error = "required: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "required: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("description"))
+			{
+				if (!Read(*Value, Result.Description, Error))
+				{
+					Error = "description: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "description: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestConfigKeysItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("key", Write(Value.Key));
+			Json.Set("required", Write(Value.Required));
+			Json.Set("description", Write(Value.Description));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnvironmentsItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SetupManifestEnvironmentsItem Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("title"))
+			{
+				if (!Read(*Value, Result.Title, Error))
+				{
+					Error = "title: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "title: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("integration_environment"))
+			{
+				if (!Read(*Value, Result.IntegrationEnvironment, Error))
+				{
+					Error = "integration_environment: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "integration_environment: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("available"))
+			{
+				if (!Read(*Value, Result.Available, Error))
+				{
+					Error = "available: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "available: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("origin"))
+			{
+				if (!Read(*Value, Result.Origin, Error))
+				{
+					Error = "origin: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("host"))
+			{
+				if (!Read(*Value, Result.Host, Error))
+				{
+					Error = "host: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("docs_origin"))
+			{
+				if (!Read(*Value, Result.DocsOrigin, Error))
+				{
+					Error = "docs_origin: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("note"))
+			{
+				if (!Read(*Value, Result.Note, Error))
+				{
+					Error = "note: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnvironmentsItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("id", Write(Value.Id));
+			Json.Set("title", Write(Value.Title));
+			Json.Set("integration_environment", Write(Value.IntegrationEnvironment));
+			Json.Set("available", Write(Value.Available));
+			if (Value.Origin)
+			{
+				Json.Set("origin", Write(*Value.Origin));
+			}
+			if (Value.Host)
+			{
+				Json.Set("host", Write(*Value.Host));
+			}
+			if (Value.DocsOrigin)
+			{
+				Json.Set("docs_origin", Write(*Value.DocsOrigin));
+			}
+			if (Value.Note)
+			{
+				Json.Set("note", Write(*Value.Note));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestUrlTemplates& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SetupManifestUrlTemplates Result;
+			if (const FJson* Value = Json.Find("rest"))
+			{
+				if (!Read(*Value, Result.Rest, Error))
+				{
+					Error = "rest: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "rest: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("realtime"))
+			{
+				if (!Read(*Value, Result.Realtime, Error))
+				{
+					Error = "realtime: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "realtime: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("sign_in"))
+			{
+				if (!Read(*Value, Result.SignIn, Error))
+				{
+					Error = "sign_in: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "sign_in: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("exchange"))
+			{
+				if (!Read(*Value, Result.Exchange, Error))
+				{
+					Error = "exchange: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "exchange: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifestUrlTemplates& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("rest", Write(Value.Rest));
+			Json.Set("realtime", Write(Value.Realtime));
+			Json.Set("sign_in", Write(Value.SignIn));
+			Json.Set("exchange", Write(Value.Exchange));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SetupManifest Result;
+			if (const FJson* Value = Json.Find("guidance_version"))
+			{
+				Result.GuidanceVersion = Value->Dump();
+			}
+			else
+			{
+				Error = "guidance_version: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("default_environment"))
+			{
+				if (!Read(*Value, Result.DefaultEnvironment, Error))
+				{
+					Error = "default_environment: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "default_environment: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("url_templates"))
+			{
+				if (!Read(*Value, Result.UrlTemplates, Error))
+				{
+					Error = "url_templates: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "url_templates: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("environments"))
+			{
+				if (!Read(*Value, Result.Environments, Error))
+				{
+					Error = "environments: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "environments: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("config_keys"))
+			{
+				if (!Read(*Value, Result.ConfigKeys, Error))
+				{
+					Error = "config_keys: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "config_keys: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("engines"))
+			{
+				if (!Read(*Value, Result.Engines, Error))
+				{
+					Error = "engines: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "engines: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Haiven::Contracts::V0::SetupManifest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.GuidanceVersion)
+			{
+				Json.Set("guidance_version", Detail::WriteRaw(*Value.GuidanceVersion));
+			}
+			Json.Set("default_environment", Write(Value.DefaultEnvironment));
+			Json.Set("url_templates", Write(Value.UrlTemplates));
+			Json.Set("environments", Write(Value.Environments));
+			Json.Set("config_keys", Write(Value.ConfigKeys));
+			Json.Set("engines", Write(Value.Engines));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthExpiredDroppedTypesItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::WsAuthExpiredDroppedTypesItem Result;
 			if (const FJson* Value = Json.Find("type"))
 			{
 				if (!Read(*Value, Result.Type, Error))
@@ -4397,7 +7059,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsAuthExpiredDroppedV0TypesItem& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsAuthExpiredDroppedTypesItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("type", Write(Value.Type));
@@ -4405,14 +7067,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsAuthExpiredDroppedV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthExpiredDropped& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsAuthExpiredDroppedV0 Result;
+			Haiven::Contracts::V0::WsAuthExpiredDropped Result;
 			if (const FJson* Value = Json.Find("count"))
 			{
 				if (!Read(*Value, Result.Count, Error))
@@ -4469,7 +7131,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsAuthExpiredDroppedV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsAuthExpiredDropped& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("count", Write(Value.Count));
@@ -4479,14 +7141,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsAuthRequestV0Sdk& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthRequestSdk& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsAuthRequestV0Sdk Result;
+			Haiven::Contracts::V0::WsAuthRequestSdk Result;
 			if (const FJson* Value = Json.Find("name"))
 			{
 				if (!Read(*Value, Result.Name, Error))
@@ -4513,26 +7175,38 @@ namespace Haiven
 				Error = "version: missing";
 				return false;
 			}
+			if (const FJson* Value = Json.Find("platform"))
+			{
+				if (!Read(*Value, Result.Platform, Error))
+				{
+					Error = "platform: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const WsAuthRequestV0Sdk& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsAuthRequestSdk& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("name", Write(Value.Name));
 			Json.Set("version", Write(Value.Version));
+			if (Value.Platform)
+			{
+				Json.Set("platform", Write(*Value.Platform));
+			}
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsAuthRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsAuthRequestV0 Result;
+			Haiven::Contracts::V0::WsAuthRequest Result;
 			if (const FJson* Value = Json.Find("token"))
 			{
 				if (!Read(*Value, Result.Token, Error))
@@ -4563,7 +7237,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsAuthRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsAuthRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("token", Write(Value.Token));
@@ -4571,14 +7245,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatChannelEventV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatChannelEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatChannelEventV0 Result;
+			Haiven::Contracts::V0::WsChatChannelEvent Result;
 			if (const FJson* Value = Json.Find("communityId"))
 			{
 				if (!Read(*Value, Result.CommunityId, Error))
@@ -4626,6 +7300,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "name: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("category"))
 			{
 				if (!Read(*Value, Result.Category, Error))
@@ -4633,6 +7312,11 @@ namespace Haiven
 					Error = "category: " + Error;
 					return false;
 				}
+			}
+			else
+			{
+				Error = "category: missing";
+				return false;
 			}
 			if (const FJson* Value = Json.Find("position"))
 			{
@@ -4642,11 +7326,16 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "position: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const WsChatChannelEventV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatChannelEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("communityId", Write(Value.CommunityId));
@@ -4679,14 +7368,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatDmEventV0Friend& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatDmEventFriend& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatDmEventV0Friend Result;
+			Haiven::Contracts::V0::WsChatDmEventFriend Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -4708,11 +7397,16 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "leftAt: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const WsChatDmEventV0Friend& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatDmEventFriend& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -4727,14 +7421,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatDmEventV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatDmEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatDmEventV0 Result;
+			Haiven::Contracts::V0::WsChatDmEvent Result;
 			if (const FJson* Value = Json.Find("channelId"))
 			{
 				if (!Read(*Value, Result.ChannelId, Error))
@@ -4765,7 +7459,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsChatDmEventV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatDmEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("channelId", Write(Value.ChannelId));
@@ -4773,14 +7467,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatEditRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatEditRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatEditRequestV0 Result;
+			Haiven::Contracts::V0::WsChatEditRequest Result;
 			if (const FJson* Value = Json.Find("messageId"))
 			{
 				if (!Read(*Value, Result.MessageId, Error))
@@ -4811,7 +7505,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsChatEditRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatEditRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("messageId", Write(Value.MessageId));
@@ -4819,14 +7513,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatMemberEventV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatMemberEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatMemberEventV0 Result;
+			Haiven::Contracts::V0::WsChatMemberEvent Result;
 			if (const FJson* Value = Json.Find("communityId"))
 			{
 				if (!Read(*Value, Result.CommunityId, Error))
@@ -4870,7 +7564,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsChatMemberEventV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatMemberEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("communityId", Write(Value.CommunityId));
@@ -4879,14 +7573,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatMessageEventV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatMessageEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatMessageEventV0 Result;
+			Haiven::Contracts::V0::WsChatMessageEvent Result;
 			if (const FJson* Value = Json.Find("channelId"))
 			{
 				if (!Read(*Value, Result.ChannelId, Error))
@@ -4965,7 +7659,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsChatMessageEventV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatMessageEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("channelId", Write(Value.ChannelId));
@@ -4997,14 +7691,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatSendRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatSendRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatSendRequestV0 Result;
+			Haiven::Contracts::V0::WsChatSendRequest Result;
 			if (const FJson* Value = Json.Find("channelId"))
 			{
 				if (!Read(*Value, Result.ChannelId, Error))
@@ -5051,7 +7745,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsChatSendRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatSendRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("channelId", Write(Value.ChannelId));
@@ -5067,14 +7761,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatServerEventV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatServerEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatServerEventV0 Result;
+			Haiven::Contracts::V0::WsChatServerEvent Result;
 			if (const FJson* Value = Json.Find("communityId"))
 			{
 				if (!Read(*Value, Result.CommunityId, Error))
@@ -5109,11 +7803,16 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "iconUrl: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const WsChatServerEventV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatServerEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("communityId", Write(Value.CommunityId));
@@ -5129,14 +7828,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatTypingEventV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatTypingEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatTypingEventV0 Result;
+			Haiven::Contracts::V0::WsChatTypingEvent Result;
 			if (const FJson* Value = Json.Find("channelId"))
 			{
 				if (!Read(*Value, Result.ChannelId, Error))
@@ -5180,7 +7879,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsChatTypingEventV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatTypingEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("channelId", Write(Value.ChannelId));
@@ -5189,14 +7888,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsChatTypingRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatTypingRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsChatTypingRequestV0 Result;
+			Haiven::Contracts::V0::WsChatTypingRequest Result;
 			if (const FJson* Value = Json.Find("channelId"))
 			{
 				if (!Read(*Value, Result.ChannelId, Error))
@@ -5227,7 +7926,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsChatTypingRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsChatTypingRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("channelId", Write(Value.ChannelId));
@@ -5235,14 +7934,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsClientFrameV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsClientFrame& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsClientFrameV0 Result;
+			Haiven::Contracts::V0::WsClientFrame Result;
 			if (const FJson* Value = Json.Find("type"))
 			{
 				if (!Read(*Value, Result.Type, Error))
@@ -5272,7 +7971,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsClientFrameV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsClientFrame& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("type", Write(Value.Type));
@@ -5287,14 +7986,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsDroppedFramesV0TypesItem& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsDroppedFramesTypesItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsDroppedFramesV0TypesItem Result;
+			Haiven::Contracts::V0::WsDroppedFramesTypesItem Result;
 			if (const FJson* Value = Json.Find("type"))
 			{
 				if (!Read(*Value, Result.Type, Error))
@@ -5325,7 +8024,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsDroppedFramesV0TypesItem& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsDroppedFramesTypesItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("type", Write(Value.Type));
@@ -5333,14 +8032,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsDroppedFramesV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsDroppedFrames& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsDroppedFramesV0 Result;
+			Haiven::Contracts::V0::WsDroppedFrames Result;
 			if (const FJson* Value = Json.Find("count"))
 			{
 				if (!Read(*Value, Result.Count, Error))
@@ -5397,7 +8096,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsDroppedFramesV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsDroppedFrames& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("count", Write(Value.Count));
@@ -5407,14 +8106,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsHandshakeV0Sdk& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshakeSdk& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsHandshakeV0Sdk Result;
+			Haiven::Contracts::V0::WsHandshakeSdk Result;
 			if (const FJson* Value = Json.Find("name"))
 			{
 				if (!Read(*Value, Result.Name, Error))
@@ -5441,26 +8140,38 @@ namespace Haiven
 				Error = "version: missing";
 				return false;
 			}
+			if (const FJson* Value = Json.Find("platform"))
+			{
+				if (!Read(*Value, Result.Platform, Error))
+				{
+					Error = "platform: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const WsHandshakeV0Sdk& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsHandshakeSdk& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("name", Write(Value.Name));
 			Json.Set("version", Write(Value.Version));
+			if (Value.Platform)
+			{
+				Json.Set("platform", Write(*Value.Platform));
+			}
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsHandshakeV0Contract& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshakeContract& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsHandshakeV0Contract Result;
+			Haiven::Contracts::V0::WsHandshakeContract Result;
 			if (const FJson* Value = Json.Find("surface"))
 			{
 				if (!Read(*Value, Result.Surface, Error))
@@ -5543,7 +8254,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsHandshakeV0Contract& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsHandshakeContract& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("surface", Write(Value.Surface));
@@ -5555,14 +8266,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsHandshakeV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshake& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsHandshakeV0 Result;
+			Haiven::Contracts::V0::WsHandshake Result;
 			if (const FJson* Value = Json.Find("connectionId"))
 			{
 				if (!Read(*Value, Result.ConnectionId, Error))
@@ -5601,7 +8312,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsHandshakeV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsHandshake& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("connectionId", Write(Value.ConnectionId));
@@ -5613,14 +8324,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsNotificationGetRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationGetRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsNotificationGetRequestV0 Result;
+			Haiven::Contracts::V0::WsNotificationGetRequest Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -5638,21 +8349,21 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsNotificationGetRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsNotificationGetRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsNotificationReadRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationReadRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsNotificationReadRequestV0 Result;
+			Haiven::Contracts::V0::WsNotificationReadRequest Result;
 			if (const FJson* Value = Json.Find("kind"))
 			{
 				if (!Read(*Value, Result.Kind, Error))
@@ -5670,21 +8381,21 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsNotificationReadRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsNotificationReadRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("kind", Write(Value.Kind));
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsNotificationUpdateRequestV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationUpdateRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsNotificationUpdateRequestV0 Result;
+			Haiven::Contracts::V0::WsNotificationUpdateRequest Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -5722,7 +8433,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsNotificationUpdateRequestV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsNotificationUpdateRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -5741,14 +8452,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsNotificationV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotification& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsNotificationV0 Result;
+			Haiven::Contracts::V0::WsNotification Result;
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -5809,6 +8520,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "title: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("body"))
 			{
 				if (!Read(*Value, Result.Body, Error))
@@ -5816,6 +8532,11 @@ namespace Haiven
 					Error = "body: " + Error;
 					return false;
 				}
+			}
+			else
+			{
+				Error = "body: missing";
+				return false;
 			}
 			if (const FJson* Value = Json.Find("data"))
 			{
@@ -5825,6 +8546,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "data: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("isRead"))
 			{
 				if (!Read(*Value, Result.IsRead, Error))
@@ -5832,6 +8558,11 @@ namespace Haiven
 					Error = "isRead: " + Error;
 					return false;
 				}
+			}
+			else
+			{
+				Error = "isRead: missing";
+				return false;
 			}
 			if (const FJson* Value = Json.Find("createdAt"))
 			{
@@ -5841,6 +8572,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "createdAt: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("updatedAt"))
 			{
 				if (!Read(*Value, Result.UpdatedAt, Error))
@@ -5849,11 +8585,16 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "updatedAt: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const WsNotificationV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsNotification& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("id", Write(Value.Id));
@@ -5911,14 +8652,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsPresenceEventV0Status& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEventStatus& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsPresenceEventV0Status Result;
+			Haiven::Contracts::V0::WsPresenceEventStatus Result;
 			if (const FJson* Value = Json.Find("emoji"))
 			{
 				if (!Read(*Value, Result.Emoji, Error))
@@ -5953,11 +8694,16 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "expiresAt: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const WsPresenceEventV0Status& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEventStatus& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("emoji", Write(Value.Emoji));
@@ -5973,14 +8719,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsPresenceEventV0Availability& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEventAvailability& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsPresenceEventV0Availability Result;
+			Haiven::Contracts::V0::WsPresenceEventAvailability Result;
 			if (const FJson* Value = Json.Find("state"))
 			{
 				if (!Read(*Value, Result.State, Error))
@@ -6002,11 +8748,16 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "expiresAt: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
-		inline FJson Write(const WsPresenceEventV0Availability& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEventAvailability& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("state", Write(Value.State));
@@ -6021,14 +8772,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsPresenceEventV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsPresenceEventV0 Result;
+			Haiven::Contracts::V0::WsPresenceEvent Result;
 			if (const FJson* Value = Json.Find("userId"))
 			{
 				if (!Read(*Value, Result.UserId, Error))
@@ -6072,7 +8823,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsPresenceEventV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("userId", Write(Value.UserId));
@@ -6081,14 +8832,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsServerEventV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsServerEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsServerEventV0 Result;
+			Haiven::Contracts::V0::WsServerEvent Result;
 			if (const FJson* Value = Json.Find("type"))
 			{
 				if (!Read(*Value, Result.Type, Error))
@@ -6110,7 +8861,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsServerEventV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsServerEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("type", Write(Value.Type));
@@ -6121,14 +8872,14 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, WsServerReplyV0& Out, std::string& Error)
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsServerReply& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			WsServerReplyV0 Result;
+			Haiven::Contracts::V0::WsServerReply Result;
 			if (const FJson* Value = Json.Find("type"))
 			{
 				if (!Read(*Value, Result.Type, Error))
@@ -6179,7 +8930,7 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const WsServerReplyV0& Value)
+		inline FJson Write(const Haiven::Contracts::V0::WsServerReply& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("type", Write(Value.Type));

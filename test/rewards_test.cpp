@@ -15,7 +15,7 @@ namespace
 {
 	std::vector<std::string> Failures;
 
-	void Check(const char* What, bool Condition)
+	void Check(const std::string& What, bool Condition)
 	{
 		if (!Condition) Failures.emplace_back(What);
 	}
@@ -45,8 +45,20 @@ int main()
 	Check("the body carries the claim id, integration and reward",
 		Has(First.Body, R"("claimId":"claim-1")") && Has(First.Body, R"("integrationId":"game-1")") && Has(First.Body, R"("rewardRef":"hat")"));
 
-	const Haiven::Rest::FRestRequest AccessRequest = Haiven::FPlayerAccess::GameRequest(42);
-	Check("game access uses the generated route", AccessRequest.Method == "GET" && AccessRequest.Path == "/games/42/access");
+	Haiven::Rest::FRestRequest AccessRequest = Haiven::FPlayerAccess::GameRequest();
+	Check("game access leaves the game to the environment id",
+		AccessRequest.Method == "GET" && AccessRequest.Path == "/games/{game_id}/access");
+	for (const char* NotAnId : {"", "boss-room", "100427-K3F9X2M7Q4WD", "012345-k3f9x2m7q4wd", "100427-k3f9x2m7q4w", "100427-k3f9x2m7q4wdx", "12345-k3f9x2m7q4wd", "100427-k3f9x2m7q4wo"})
+	{
+		Haiven::Rest::FRestRequest Refused = AccessRequest;
+		Check(std::string("a game route refuses the environment id \"") + NotAnId + "\"",
+			!Haiven::Rest::BindEnvironmentId(Refused, NotAnId) && Refused.Path == AccessRequest.Path);
+	}
+	Check("the environment id fills in the game", Haiven::Rest::BindEnvironmentId(AccessRequest, "100427-k3f9x2m7q4wd")
+		&& AccessRequest.Path == "/games/100427/access");
+	Haiven::Rest::FRestRequest Unbound = First;
+	Check("a route that names no game is left as it is",
+		Haiven::Rest::BindEnvironmentId(Unbound, "") && Unbound.Path == First.Path);
 	const Haiven::FGameAccessOutcome Access = Haiven::FPlayerAccess::HandleGameReply(
 		200, R"({"access":true,"basis":"free","permanent":true,"refundHold":false})");
 	Check("game access decodes its response", Access.Succeeded() && Access.Access.has_value()

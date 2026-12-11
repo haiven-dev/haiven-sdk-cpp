@@ -1,6 +1,7 @@
 #pragma once
 
 #include "HaivenCredentialLifecycle.h"
+#include "HaivenErrorGuidance.h"
 #include "HaivenProtocol.h"
 
 #include <deque>
@@ -8,6 +9,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <utility>
 
 namespace Haiven
@@ -73,6 +75,41 @@ namespace Haiven
 		std::optional<std::string> PayloadJson;
 	};
 
+	/// How a request made with `FSessionCore::Request` ended.
+	enum class ERequestOutcome
+	{
+		/// A reply accepted it (`success: true`).
+		Accepted,
+		/// A reply refused it (`success: false`). `FRequestResult::Error` carries the code.
+		Refused,
+		/// The session closed, or its client connected again, before a reply.
+		/// Whether the server acted on the request is unknown.
+		Closed,
+		/// It was never sent: its payload is not JSON (`FRealtimeClient::Request`).
+		Unsent,
+	};
+
+	/// What `FSessionCore::Request` completes with: the realtime counterpart of the
+	/// `FHttpResponse` a REST request completes with.
+	struct FRequestResult
+	{
+		ERequestOutcome Outcome = ERequestOutcome::Closed;
+		/// The wire type of the request.
+		std::string Type;
+		/// Its request id; empty when it was never sent.
+		std::string RequestId;
+		/// The reply, for `Accepted` and `Refused`.
+		std::optional<FServerFrame> Reply;
+		/// The reply's text, for `Accepted` and `Refused`: parse its `payload` as a
+		/// REST caller parses a response body. Empty otherwise.
+		std::string RawJson;
+		/// For `Refused`: the code on the `ws` surface, with its guidance. Branch on
+		/// `Code`, never on `Message`.
+		std::optional<FError> Error;
+		/// For `Closed`: how the session closed, when it did.
+		std::optional<ECloseKind> CloseKind;
+	};
+
 	/**
 	 * Engine-neutral realtime state machine. The Unreal layer owns IWebSocket,
 	 * JSON conversion, and game-thread dispatch; this core owns the ordering
@@ -88,6 +125,7 @@ namespace Haiven
 		using FStateHandler = std::function<void(ESessionState)>;
 		using FCloseHandler = std::function<void(int, const std::string&)>;
 		using FCredentialActionHandler = std::function<void(ECredentialAction)>;
+		using FRequestComplete = std::function<void(const FRequestResult&)>;
 
 		FSessionCore(FWrite InWrite, FTokenSource InTokenSource, FRequestIdSource InRequestIdSource)
 			: Write(std::move(InWrite))
@@ -138,10 +176,110 @@ namespace Haiven
 			return RequestId;
 		}
 
+		/**
+		 * Sends a request and calls `OnComplete` once, when it is answered, the way
+		 * a REST request completes with its response.
+		 *
+		 * The frame goes out exactly as `Send` would send it: queued until the
+		 * session is ready, and resent when the server names it as lost to an
+		 * expiry. The completion follows the request, not one write of it, so it
+		 * carries whichever reply answers it first. It runs with `Accepted` or
+		 * `Refused` and that reply, or with `Closed` when the session closes first
+		 * (synchronously, with an empty request id, when it already has). Returns
+		 * the request id, or an empty string when nothing was sent.
+		 *
+		 * `chat.typing` and `chat.channel.active` are answered only when refused;
+		 * send them with `Send`.
+		 *
+		 * A completion may send, request, close or replace this session. A host
+		 * that drives the core directly keeps it alive for the length of each call
+		 * into it (`Receive`, `Closed`, `Request`, `AbandonRequests`), as
+		 * `FRealtimeClient` does with a shared copy.
+		 */
+		std::string Request(std::string Type, std::optional<std::string> PayloadJson, FRequestComplete OnComplete)
+		{
+			if (!OnComplete) throw std::invalid_argument("haiven: a request needs a completion");
+			if (State == ESessionState::Closed)
+			{
+				FRequestResult Result;
+				Result.Outcome = ERequestOutcome::Closed;
+				Result.Type = std::move(Type);
+				Result.CloseKind = CloseKind;
+				OnComplete(Result);
+				return std::string();
+			}
+
+			FClientFrame Frame{std::move(Type), RequestIdSource(), std::move(PayloadJson)};
+			const std::string RequestId = Frame.RequestId;
+			// Registered before the write: a transport may deliver the reply from
+			// inside it.
+			Waiting[RequestId] = FWaiter{Frame.Type, std::move(OnComplete)};
+			if (State == ESessionState::Ready) WriteApplication(std::move(Frame));
+			else Pending.push_back(std::move(Frame));
+			return RequestId;
+		}
+
+		/**
+		 * Completes every request still waiting with `Closed`, leaving the session
+		 * as it is. For a client that lets go of this session without closing it,
+		 * such as one connecting again: nothing will answer them here.
+		 */
+		void AbandonRequests()
+		{
+			// Only locals from here on: a completion may send or request on this
+			// session, and the loop must not pick those up as abandoned.
+			std::unordered_map<std::string, FWaiter> Abandoned;
+			Abandoned.swap(Waiting);
+			const std::optional<ECloseKind> Kind = CloseKind;
+			for (auto& [RequestId, Waiter] : Abandoned)
+			{
+				FRequestResult Result;
+				Result.Outcome = ERequestOutcome::Closed;
+				Result.Type = Waiter.Type;
+				Result.RequestId = RequestId;
+				Result.CloseKind = Kind;
+				Waiter.OnComplete(Result);
+			}
+		}
+
+		/**
+		 * Gives up on one request: a host that stops waiting for it (a cancel or a
+		 * timeout of its own) calls this so the session never sends it again. A
+		 * frame not yet written is dropped from the queues. One already written is
+		 * not recalled, but it leaves the set of unanswered requests, so no expiry
+		 * or loss report resends it. A waiter that `Request` registered for it is
+		 * dropped without being completed: the host that abandons a request has
+		 * already settled it.
+		 */
+		void Abandon(const std::string& RequestId)
+		{
+			Waiting.erase(RequestId);
+			EraseById(Pending, RequestId);
+			EraseById(AwaitingResend, RequestId);
+			EraseById(InFlight, RequestId);
+		}
+
 		void Receive(const FServerFrame& Frame, const std::string& RawJson)
 		{
 			if (State == ESessionState::Closed) return;
+			// An application reply completes its request before any hook sees the
+			// frame, so a hook that closes the session on this reply cannot turn an
+			// answered request into a closed one.
+			if (IsReply(Frame) && Frame.RequestId.has_value() && !Frame.RequestId->empty() && !IsControlType(Frame.Type))
+			{
+				CompleteRequest(Frame, RawJson);
+				// The completion may have closed the session; nothing more belongs to
+				// it. The caller keeps this object alive across its callbacks
+				// (FRealtimeClient holds a shared copy), so reading State is safe.
+				if (State == ESessionState::Closed) return;
+			}
 			if (OnFrame) OnFrame(Frame, RawJson);
+			if (Frame.Error.has_value() && OnError)
+			{
+				OnError(MakeError(haiven::wire::Surface::Ws, *Frame.Error, Frame.Type));
+				// The handler may have closed the session; nothing more belongs to it.
+				if (State == ESessionState::Closed) return;
+			}
 
 			if (Frame.Type == AuthSuccessType)
 			{
@@ -149,14 +287,9 @@ namespace Haiven
 				// the re-auth that released it; on a ready session it changes nothing.
 				if (State == ESessionState::Ready) return;
 				State = ESessionState::Ready;
-				std::deque<FClientFrame> Queued;
-				Queued.swap(AwaitingResend);
-				while (!Pending.empty())
-				{
-					Queued.push_back(std::move(Pending.front()));
-					Pending.pop_front();
-				}
-				for (FClientFrame& FrameToWrite : Queued) WriteApplication(std::move(FrameToWrite));
+				FlushQueued();
+				// A completion run from inside a write may have closed the session.
+				if (State == ESessionState::Closed) return;
 				// Observers can send synchronously. Publish readiness only after the
 				// older queued/replayed frames are back on the wire, preserving order.
 				if (OnStateChanged) OnStateChanged(State);
@@ -209,6 +342,7 @@ namespace Haiven
 			Pending.clear();
 			InFlight.clear();
 			AwaitingResend.clear();
+			AbandonRequests();
 			const ECredentialSocketPhase Phase = PreviousState == ESessionState::Pending
 				|| PreviousState == ESessionState::Authenticating
 				? ECredentialSocketPhase::InitialAuthentication
@@ -216,6 +350,7 @@ namespace Haiven
 			const ECredentialAction CredentialAction = FCredentialLifecycle::ForSocketClose(Phase, Code, Reason);
 			if (CredentialAction != ECredentialAction::Retain && OnCredentialActionRequired)
 				OnCredentialActionRequired(CredentialAction);
+			if (OnError && IsErrorClose(Code, Reason)) OnError(ErrorFromClose(Code, Reason));
 			if (OnClosed) OnClosed(Code, Reason);
 		}
 
@@ -229,8 +364,56 @@ namespace Haiven
 		FCredentialActionHandler OnCredentialActionRequired;
 		FStateHandler OnStateChanged;
 		FCloseHandler OnClosed;
+		/// Every error the server handed this session, with its guidance: a reply
+		/// or notice whose frame carries an `error` (on the `ws` surface, before the
+		/// frame is acted on; `Message` is the frame type), and a close the server
+		/// gave a reason for (on `ws-close`, before OnClosed). The code is the one
+		/// received, unchanged.
+		std::function<void(const FError&)> OnError;
 
 	private:
+		static void EraseById(std::deque<FClientFrame>& Frames, const std::string& RequestId)
+		{
+			for (auto It = Frames.begin(); It != Frames.end();)
+			{
+				if (It->RequestId == RequestId) It = Frames.erase(It);
+				else ++It;
+			}
+		}
+
+		struct FWaiter
+		{
+			std::string Type;
+			FRequestComplete OnComplete;
+		};
+
+		/// Completes the request this reply answers, if one is waiting.
+		/// Session control frames: never the reply to a request made with `Request`.
+		static bool IsControlType(const std::string& Type)
+		{
+			return Type == AuthSuccessType || Type == AuthExpiredType || Type == AuthFailureType
+				|| Type == AuthExpiredDroppedType;
+		}
+
+		void CompleteRequest(const FServerFrame& Frame, const std::string& RawJson)
+		{
+			const auto Found = Waiting.find(*Frame.RequestId);
+			if (Found == Waiting.end()) return;
+			FWaiter Waiter = std::move(Found->second);
+			Waiting.erase(Found);
+			FRequestResult Result;
+			Result.Outcome = Frame.Success == true ? ERequestOutcome::Accepted : ERequestOutcome::Refused;
+			Result.Type = Waiter.Type;
+			Result.RequestId = *Frame.RequestId;
+			Result.Reply = Frame;
+			Result.RawJson = RawJson;
+			if (Result.Outcome == ERequestOutcome::Refused)
+			{
+				Result.Error = MakeError(haiven::wire::Surface::Ws, Frame.Error.value_or(""), Frame.Type);
+			}
+			Waiter.OnComplete(Result);
+		}
+
 		void Authenticate()
 		{
 			Write(FClientFrame{AuthType, RequestIdSource(), TokenSource()});
@@ -290,17 +473,29 @@ namespace Haiven
 			// Read before resending, because a resend is in flight again.
 			std::deque<FClientFrame> Suspect;
 			if (Report.bTruncated) Suspect.swap(InFlight);
-			Requeue(std::move(Named));
-			Requeue(std::move(Suspect));
+			// Held for resend first and written from there, so a request abandoned
+			// from inside an earlier write is not sent; still held when the session
+			// is not usable, until the next auth.success.
+			for (FClientFrame& Frame : Named) AwaitingResend.push_back(std::move(Frame));
+			for (FClientFrame& Frame : Suspect) AwaitingResend.push_back(std::move(Frame));
+			FlushQueued();
 		}
 
-		/// Sends recovered requests now if the session is usable, else after the next auth.success.
-		void Requeue(std::deque<FClientFrame> Frames)
+		/// Writes the held frames while the session is ready: requests to resend
+		/// first, then those queued before the handshake. Each is taken from its
+		/// queue only as it is written. A transport may deliver a reply from inside
+		/// a write, and the completion that reply runs may abandon a later request,
+		/// close the session, or let it lapse: an abandoned frame is then no longer
+		/// queued, and the rest wait for the next auth.success.
+		void FlushQueued()
 		{
-			for (FClientFrame& Frame : Frames)
+			while (State == ESessionState::Ready)
 			{
-				if (State == ESessionState::Ready) WriteApplication(std::move(Frame));
-				else AwaitingResend.push_back(std::move(Frame));
+				std::deque<FClientFrame>& From = AwaitingResend.empty() ? Pending : AwaitingResend;
+				if (From.empty()) return;
+				FClientFrame Frame = std::move(From.front());
+				From.pop_front();
+				WriteApplication(std::move(Frame));
 			}
 		}
 
@@ -340,5 +535,7 @@ namespace Haiven
 		ESessionState State = ESessionState::Pending;
 		std::optional<ECloseKind> CloseKind;
 		bool bOpened = false;
+		/// Requests made with `Request`, by request id, until a reply or a close completes them.
+		std::unordered_map<std::string, FWaiter> Waiting;
 	};
 }

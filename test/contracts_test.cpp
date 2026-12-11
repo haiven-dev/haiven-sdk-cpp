@@ -34,11 +34,11 @@ namespace
 int main()
 {
 	// The property the contract emitter exists for: presence, not value.
-	Haiven::WsServerReplyV0 Event;
+	Haiven::Contracts::V0::WsServerReply Event;
 	Event.Type = "chat.message";
 	Check("an event's success is absent, not false", !Event.Success.has_value());
 
-	Haiven::WsServerReplyV0 Refused;
+	Haiven::Contracts::V0::WsServerReply Refused;
 	Refused.Success = false;
 	Check("a refusal is present and false", Refused.Success.has_value() && !*Refused.Success);
 

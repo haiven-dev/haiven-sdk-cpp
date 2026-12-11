@@ -34,6 +34,7 @@ class MessageType {
 	static const MessageType kChatMessageUpdated;
 	static const MessageType kChatMessageDeleted;
 	static const MessageType kChatMessageModerated;
+	static const MessageType kChatMessageReaction;
 	static const MessageType kChatDmNew;
 	static const MessageType kChatDmLeft;
 	static const MessageType kChatCommunityUpdated;
@@ -43,6 +44,7 @@ class MessageType {
 	static const MessageType kChatChannel;
 	static const MessageType kChatChannelUpdated;
 	static const MessageType kChatChannelDeleted;
+	static const MessageType kChatChannelRemoved;
 	static const MessageType kNotificationsUpdate;
 	static const MessageType kNotificationsRead;
 	static const MessageType kNotificationsGet;
@@ -104,6 +106,7 @@ inline const MessageType MessageType::kChatMessage{"chat.message"};
 inline const MessageType MessageType::kChatMessageUpdated{"chat.message.updated"};
 inline const MessageType MessageType::kChatMessageDeleted{"chat.message.deleted"};
 inline const MessageType MessageType::kChatMessageModerated{"chat.message.moderated"};
+inline const MessageType MessageType::kChatMessageReaction{"chat.message.reaction"};
 inline const MessageType MessageType::kChatDmNew{"chat.dm.new"};
 inline const MessageType MessageType::kChatDmLeft{"chat.dm.left"};
 inline const MessageType MessageType::kChatCommunityUpdated{"chat.community.updated"};
@@ -113,6 +116,7 @@ inline const MessageType MessageType::kChatCommunityMemberLeft{"chat.community.m
 inline const MessageType MessageType::kChatChannel{"chat.channel"};
 inline const MessageType MessageType::kChatChannelUpdated{"chat.channel.updated"};
 inline const MessageType MessageType::kChatChannelDeleted{"chat.channel.deleted"};
+inline const MessageType MessageType::kChatChannelRemoved{"chat.channel.removed"};
 inline const MessageType MessageType::kNotificationsUpdate{"notifications.update"};
 inline const MessageType MessageType::kNotificationsRead{"notifications.read"};
 inline const MessageType MessageType::kNotificationsGet{"notifications.get"};
@@ -157,6 +161,7 @@ inline const std::unordered_set<std::string>& MessageType::registered() {
 		"chat.message.updated",
 		"chat.message.deleted",
 		"chat.message.moderated",
+		"chat.message.reaction",
 		"chat.dm.new",
 		"chat.dm.left",
 		"chat.community.updated",
@@ -166,6 +171,7 @@ inline const std::unordered_set<std::string>& MessageType::registered() {
 		"chat.channel",
 		"chat.channel.updated",
 		"chat.channel.deleted",
+		"chat.channel.removed",
 		"notifications.update",
 		"notifications.read",
 		"notifications.get",

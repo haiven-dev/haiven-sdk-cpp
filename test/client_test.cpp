@@ -234,11 +234,36 @@ namespace
 		Check("a request reaches the transport", Http.Requests.size() == 1 && Got.Status == 200);
 		const Haiven::FHttpRequest& Sent = Http.Requests.front();
 		Check("the base URL's trailing slash is not doubled", Sent.Url == "https://api.haiven.gg/v0/chat/messages?limit=5");
+		Check("Url leaves a route without a game unchanged", Client.Url(Request) == Sent.Url);
 		Check("the method and body are sent", Sent.Method == "POST" && Sent.Body == "{}");
 		Check("the bearer is sent", Header(Sent, "Authorization") && *Header(Sent, "Authorization") == "Bearer bearer-1");
 		Check("the app id is sent", Header(Sent, "X-Haiven-App-ID") && *Header(Sent, "X-Haiven-App-ID") == "app-1");
-		Check("the SDK names itself", Header(Sent, "X-Haiven-SDK") && *Header(Sent, "X-Haiven-SDK") == "cpp/0.1.0-preview.1");  // x-release-please-version
+		Check("the SDK names itself", Header(Sent, "X-Haiven-SDK") && *Header(Sent, "X-Haiven-SDK") == "cpp/0.1.0-preview.2");  // x-release-please-version
 		Check("the content type is sent", Header(Sent, "Content-Type") && *Header(Sent, "Content-Type") == "application/json");
+
+		const Haiven::Rest::FRestRequest GameRoute = Haiven::Rest::GetGamesAccess();
+		Check("Url refuses a game route without an environment id", Client.Url(GameRoute).empty());
+		Got = Haiven::FHttpResponse();
+		Client.Send(GameRoute, [&](const Haiven::FHttpResponse& Response) { Got = Response; });
+		Check("a game route without an environment id is refused without a request",
+			Http.Requests.size() == 1 && !Got.Error.empty());
+		Haiven::FClientOptions Configured = Options;
+		Configured.EnvironmentId = "100427-k3f9x2m7q4wd";
+		Haiven::FRestClient Game(Http, Configured, [&] { return Token; });
+		const std::string GameUrl = Game.Url(GameRoute);
+		Check("Url leaves the built request unchanged", GameRoute.Path == "/games/{game_id}/access");
+		Game.Send(GameRoute, [&](const Haiven::FHttpResponse& Response) { Got = Response; });
+		Check("a game route names the game the environment id starts with",
+			Http.Requests.size() == 2 && Http.Requests.back().Url == "https://api.haiven.gg/v0/games/100427/access");
+		Check("Url resolves the same game route as Send",
+			Http.Requests.size() == 2 && GameUrl == Http.Requests.back().Url);
+		Http.Requests.pop_back();
+
+		Configured.EnvironmentId = "100427-K3F9X2M7Q4WD";
+		Haiven::FRestClient Malformed(Http, Configured, [&] { return Token; });
+		Check("Url refuses a game route with a malformed environment id", Malformed.Url(GameRoute).empty());
+		Check("Url accepts routes without a game even if the configured environment id is malformed",
+			Malformed.Url(Request) == "https://api.haiven.gg/v0/chat/messages?limit=5");
 
 		Request.bNavigation = true;
 		Client.Send(Request, [&](const Haiven::FHttpResponse& Response) { Got = Response; });

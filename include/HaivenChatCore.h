@@ -23,7 +23,10 @@ namespace Haiven
 		Unconfirmed,
 		/** Accepted and visible to the channel (`allowed` or `warned`). */
 		Accepted,
-		/** Accepted but held for moderation (`pending` or `review_pending`). */
+		/**
+		 * Accepted but held for moderation (`pending` or `review_pending`). Not
+		 * final: a later chat.message.moderated moves it on (HandleModerated).
+		 */
 		Held,
 		/** Accepted but not shown (`hidden` or `blocked`). */
 		Removed,
@@ -53,13 +56,17 @@ namespace Haiven
 	 * game opens, including after a reconnect. Every send carries a client
 	 * message id; a send unanswered when its socket closes becomes Unconfirmed,
 	 * and the next Attach resends it under the same id, which the game service
-	 * deduplicates. Nothing here throws on a network failure: a send without a
-	 * usable session is kept and resent on attach.
+	 * deduplicates. A held message stays in the outbox until
+	 * chat.message.moderated, which the server sends only to the author with
+	 * the send's client message id, moves it to the new state. Nothing here
+	 * throws on a network failure: a send without a usable session is kept and
+	 * resent on attach.
 	 *
 	 * The core has no JSON parser, like the session core: the engine layer
-	 * decodes a chat.send reply (ChatMessageSubmissionV0) and passes its
-	 * moderation state and message id to HandleReply, and routes the session's
-	 * reply and close callbacks here. It builds only its own small request body.
+	 * decodes a chat.send reply (Haiven::Contracts::V0::ChatMessageSubmission) and passes its
+	 * moderation state and message id to HandleReply, decodes a
+	 * chat.message.moderated event (Haiven::Contracts::V0::ChatMessageModerated) for HandleModerated,
+	 * and routes the session's reply and close callbacks here. It builds only its own small request body.
 	 */
 	class FChatCore
 	{
@@ -78,7 +85,14 @@ namespace Haiven
 		/** Messages this player sent, oldest first, until Forget. */
 		const std::list<FOutgoingChatMessage>& Outbox() const { return Messages; }
 
-		/** Uses this session from now on, and resends every unconfirmed message through it. */
+		/** The channel marked open with SetActiveChannel, if any. */
+		const std::optional<std::string>& ActiveChannelId() const { return ActiveChannel; }
+
+		/**
+		 * Uses this session from now on, and resends every unconfirmed message
+		 * through it. It also writes a SetActiveChannel mark that no session has
+		 * written yet.
+		 */
 		void Attach(FSessionCore& Session)
 		{
 			Current = &Session;
@@ -87,6 +101,7 @@ namespace Haiven
 			{
 				if (Message.State == EOutgoingChatState::Unconfirmed) Write(Message);
 			}
+			if (!bActiveChannelWritten) WriteActiveChannel();
 		}
 
 		/** Sends a message, or keeps it to send on the next attach. */
@@ -103,9 +118,42 @@ namespace Haiven
 			return Message;
 		}
 
+		/** Sends chat.typing with isTyping true. Typing is best effort and is never resent. */
+		void SendTyping(const std::string& ChannelId)
+		{
+			if (Usable()) Current->Send("chat.typing", "{\"channelId\":" + Quote(ChannelId) + ",\"isTyping\":true}");
+		}
+
+		/**
+		 * Marks ChannelId as the channel this player has open, with
+		 * chat.channel.active: now, or on the next Attach when no session is
+		 * attached. The server delivers chat.typing only to the users who have a
+		 * channel open. It keeps the mark per socket, and on a session channel it
+		 * refuses the mark from a socket the participation has not resumed on, so
+		 * after a reconnect mark the channel again once session.resume succeeds,
+		 * never before. One channel is open at a time; marking another replaces it.
+		 */
+		void SetActiveChannel(std::string ChannelId)
+		{
+			if (ChannelId.empty()) throw std::invalid_argument("haiven: channelId is required");
+			ActiveChannel = std::move(ChannelId);
+			bActiveChannelWritten = false;
+			WriteActiveChannel();
+		}
+
+		/**
+		 * Forgets the mark for ChannelId, so a later Attach does not write it. It
+		 * does nothing when another channel is open. The server drops a socket's
+		 * mark when that socket closes.
+		 */
+		void ClearActiveChannel(const std::string& ChannelId)
+		{
+			if (ActiveChannel == ChannelId) ActiveChannel.reset();
+		}
+
 		/**
 		 * A reply from the attached session. ModerationState and MessageId come
-		 * from the decoded ChatMessageSubmissionV0 of a successful reply. A reply
+		 * from the decoded Haiven::Contracts::V0::ChatMessageSubmission of a successful reply. A reply
 		 * to any other request is ignored.
 		 */
 		void HandleReply(const FServerFrame& Frame, std::optional<std::string> ModerationState, std::optional<std::string> MessageId)
@@ -126,6 +174,23 @@ namespace Haiven
 			Change(Message, StateFor(ModerationState));
 		}
 
+		/**
+		 * A chat.message.moderated event: a later moderation decision on a
+		 * message this player sent, such as a held message the moderation
+		 * service allowed or blocked. The message is found by ClientMessageId,
+		 * or by MessageId when the event carries none. A refused send, or a
+		 * message this chat does not track, is left alone.
+		 */
+		void HandleModerated(const std::optional<std::string>& ClientMessageId, const std::string& MessageId, const std::string& ModerationState)
+		{
+			FOutgoingChatMessage* Message = Find(ClientMessageId, MessageId);
+			// A refused send never became a message, so no decision applies to it.
+			if (Message == nullptr || Message->State == EOutgoingChatState::Refused) return;
+			if (!Message->MessageId.has_value() && !MessageId.empty()) Message->MessageId = MessageId;
+			Message->ModerationState = ModerationState;
+			Change(*Message, StateFor(Message->ModerationState));
+		}
+
 		/** The attached session's socket closed: unanswered sends become unconfirmed. */
 		void HandleClosed()
 		{
@@ -136,7 +201,10 @@ namespace Haiven
 			for (FOutgoingChatMessage* Message : Unanswered) Change(*Message, EOutgoingChatState::Unconfirmed);
 		}
 
-		/** Stops tracking a message, normally one in a final state. */
+		/**
+		 * Stops tracking a message, normally one in a final state. Held is not
+		 * final: a forgotten held message never learns its moderation decision.
+		 */
 		void Forget(const std::string& ClientMessageId)
 		{
 			for (auto It = ByRequestId.begin(); It != ByRequestId.end();)
@@ -155,7 +223,7 @@ namespace Haiven
 			return EOutgoingChatState::Held;
 		}
 
-		/** The chat.send body (ChatSendRequestV0) for a message. */
+		/** The chat.send body (Haiven::Contracts::V0::ChatSendRequest) for a message. */
 		static std::string SendPayloadJson(const FOutgoingChatMessage& Message)
 		{
 			std::string Json = "{\"channelId\":" + Quote(Message.ChannelId);
@@ -201,11 +269,34 @@ namespace Haiven
 	private:
 		bool Usable() const { return Current != nullptr && Current->GetState() != ESessionState::Closed; }
 
+		void WriteActiveChannel()
+		{
+			if (!ActiveChannel.has_value() || !Usable()) return;
+			Current->Send("chat.channel.active", Quote(*ActiveChannel));
+			bActiveChannelWritten = true;
+		}
+
 		void Write(FOutgoingChatMessage& Message)
 		{
 			const std::string RequestId = Current->Send("chat.send", SendPayloadJson(Message));
 			ByRequestId[RequestId] = &Message;
 			Change(Message, EOutgoingChatState::Sending);
+		}
+
+		FOutgoingChatMessage* Find(const std::optional<std::string>& ClientMessageId, const std::string& MessageId)
+		{
+			for (FOutgoingChatMessage& Message : Messages)
+			{
+				if (ClientMessageId.has_value() && !ClientMessageId->empty())
+				{
+					if (Message.ClientMessageId == *ClientMessageId) return &Message;
+				}
+				else if (!MessageId.empty() && Message.MessageId == MessageId)
+				{
+					return &Message;
+				}
+			}
+			return nullptr;
 		}
 
 		void Change(FOutgoingChatMessage& Message, EOutgoingChatState NewState)
@@ -219,5 +310,8 @@ namespace Haiven
 		std::list<FOutgoingChatMessage> Messages;
 		std::unordered_map<std::string, FOutgoingChatMessage*> ByRequestId;
 		FSessionCore* Current = nullptr;
+		// The channel marked open with chat.channel.active, and whether that mark was written.
+		std::optional<std::string> ActiveChannel;
+		bool bActiveChannelWritten = false;
 	};
 }

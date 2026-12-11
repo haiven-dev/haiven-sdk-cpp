@@ -32,8 +32,8 @@ int main()
 	const FWsRequest Send = ChatSend(MessageJson);
 	Check("chat.send carries its wire type", Send.Type == "chat.send");
 	Check("and the payload unchanged", Send.PayloadJson == MessageJson);
-	Check("naming the payload contract", Send.PayloadSchema == "ChatSendRequestV0");
-	Check("and the reply it expects", Send.ReplyType == "chat.send" && Send.ReplySchema == "ChatMessageSubmissionV0");
+	Check("naming the payload contract", Send.PayloadSchema == "V0.ChatSendRequest");
+	Check("and the reply it expects", Send.ReplyType == "chat.send" && Send.ReplySchema == "V0.ChatMessageSubmission");
 
 	const FWsRequest Ping = TransportPing();
 	Check("ping sends no payload", Ping.Type == "ping" && !Ping.PayloadJson.has_value());
@@ -42,15 +42,15 @@ int main()
 	const FWsEvent* Linked = FindEvent("account.identity.linked");
 	Check("the OAuth link event is routed", Linked != nullptr);
 	Check("with its payload contract",
-		Linked != nullptr && std::string(Linked->PayloadSchema) == "AccountIdentityLinkedV0");
+		Linked != nullptr && std::string(Linked->PayloadSchema) == "V0.AccountIdentityLinked");
 	const FWsEvent* LinkFailed = FindEvent(Types::AccountIdentityLinkFailed);
 	Check("and so is its failure",
-		LinkFailed != nullptr && std::string(LinkFailed->PayloadSchema) == "AccountIdentityLinkFailedV0");
+		LinkFailed != nullptr && std::string(LinkFailed->PayloadSchema) == "V0.AccountIdentityLinkFailed");
 	const FWsEvent* Entitlements = FindEvent(Types::EntitlementsUpdated);
 	Check("the entitlement refresh hint is routed",
-		Entitlements != nullptr && std::string(Entitlements->PayloadSchema) == "EntitlementsUpdatedV0");
+		Entitlements != nullptr && std::string(Entitlements->PayloadSchema) == "V0.EntitlementsUpdated");
 	const FWsEvent* Motd = FindEvent(Types::Motd);
-	Check("the Message of the Day is routed", Motd != nullptr && std::string(Motd->PayloadSchema) == "MotdV0");
+	Check("the Message of the Day is routed", Motd != nullptr && std::string(Motd->PayloadSchema) == "V0.Motd");
 	Check("an unknown event is not an error, just unknown", FindEvent("entitlements.minted.later") == nullptr);
 	Check("a request type is not an event", FindEvent(Types::ChatSend) == nullptr);
 

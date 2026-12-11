@@ -77,6 +77,8 @@ class WsErrorCode {
 	static const WsErrorCode kUnknownAvailability;
 	static const WsErrorCode kInvalidStatusEmoji;
 	static const WsErrorCode kStatusTextTooLong;
+	static const WsErrorCode kInvalidEmoji;
+	static const WsErrorCode kEmojiNotOwned;
 	static const WsErrorCode kAgeAssuranceUnavailable;
 	static const WsErrorCode kAgeVerificationRequired;
 	static const WsErrorCode kParentalConsentRequired;
@@ -166,6 +168,8 @@ inline const WsErrorCode WsErrorCode::kRoleNotFound{"role_not_found"};
 inline const WsErrorCode WsErrorCode::kUnknownAvailability{"unknown_availability"};
 inline const WsErrorCode WsErrorCode::kInvalidStatusEmoji{"invalid_status_emoji"};
 inline const WsErrorCode WsErrorCode::kStatusTextTooLong{"status_text_too_long"};
+inline const WsErrorCode WsErrorCode::kInvalidEmoji{"invalid_emoji"};
+inline const WsErrorCode WsErrorCode::kEmojiNotOwned{"emoji_not_owned"};
 inline const WsErrorCode WsErrorCode::kAgeAssuranceUnavailable{"age_assurance_unavailable"};
 inline const WsErrorCode WsErrorCode::kAgeVerificationRequired{"age_verification_required"};
 inline const WsErrorCode WsErrorCode::kParentalConsentRequired{"parental_consent_required"};
@@ -236,6 +240,8 @@ inline const std::unordered_set<std::string>& WsErrorCode::registered() {
 		"unknown_availability",
 		"invalid_status_emoji",
 		"status_text_too_long",
+		"invalid_emoji",
+		"emoji_not_owned",
 		"age_assurance_unavailable",
 		"age_verification_required",
 		"parental_consent_required",

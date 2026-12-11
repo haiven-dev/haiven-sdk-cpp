@@ -34,6 +34,8 @@ namespace Haiven
 			inline constexpr const char* ChatChannelActive = "chat.channel.active";
 			/// `chat.channel.deleted`: a server event.
 			inline constexpr const char* ChatChannelDeleted = "chat.channel.deleted";
+			/// `chat.channel.removed`: a server event.
+			inline constexpr const char* ChatChannelRemoved = "chat.channel.removed";
 			/// `chat.channel.updated`: a server event.
 			inline constexpr const char* ChatChannelUpdated = "chat.channel.updated";
 			/// `chat.community.deleted`: a server event.
@@ -56,6 +58,8 @@ namespace Haiven
 			inline constexpr const char* ChatMessageDeleted = "chat.message.deleted";
 			/// `chat.message.moderated`: a server event.
 			inline constexpr const char* ChatMessageModerated = "chat.message.moderated";
+			/// `chat.message.reaction`: a server event.
+			inline constexpr const char* ChatMessageReaction = "chat.message.reaction";
 			/// `chat.message.updated`: a server event.
 			inline constexpr const char* ChatMessageUpdated = "chat.message.updated";
 			/// `chat.send`: a client request, the reply to a request.
@@ -140,23 +144,23 @@ namespace Haiven
 		/// Error codes (open: an unlisted code is still possible): forbidden, internal_error, invalid_payload, not_channel_member.
 		inline FWsRequest ChatChannelActive(std::string PayloadJson)
 		{
-			return FWsRequest{"chat.channel.active", std::move(PayloadJson), "ChatActiveChannelV0", "", ""};
+			return FWsRequest{"chat.channel.active", std::move(PayloadJson), "V0.ChatActiveChannel", "", ""};
 		}
 
-		/// Sends `chat.edit`. Answered by `chat.edit` (ChatMessageSubmissionV0), or refused with an error code. Fans out `chat.message.updated`.
+		/// Sends `chat.edit`. Answered by `chat.edit` (V0.ChatMessageSubmission), or refused with an error code. Fans out `chat.message.updated`.
 		/// Schema: chat-edit-request/v0
-		/// Error codes (open: an unlisted code is still possible): forbidden, internal_error, invalid_payload, message_not_found.
+		/// Error codes (open: an unlisted code is still possible): emoji_not_owned, forbidden, internal_error, invalid_emoji, invalid_payload, message_not_found.
 		inline FWsRequest ChatEdit(std::string PayloadJson)
 		{
-			return FWsRequest{"chat.edit", std::move(PayloadJson), "ChatEditRequestV0", "chat.edit", "ChatMessageSubmissionV0"};
+			return FWsRequest{"chat.edit", std::move(PayloadJson), "V0.ChatEditRequest", "chat.edit", "V0.ChatMessageSubmission"};
 		}
 
-		/// Sends `chat.send`. Answered by `chat.send` (ChatMessageSubmissionV0), or refused with an error code. Fans out `chat.message`.
+		/// Sends `chat.send`. Answered by `chat.send` (V0.ChatMessageSubmission), or refused with an error code. Fans out `chat.message`.
 		/// Schema: chat-send-request/v0
-		/// Error codes (open: an unlisted code is still possible): client_message_id_conflict, client_message_id_invalid, content_required, content_too_long, forbidden, internal_error, invalid_channel_id, invalid_parent_message_id, invalid_payload, not_channel_member.
+		/// Error codes (open: an unlisted code is still possible): client_message_id_conflict, client_message_id_invalid, content_required, content_too_long, emoji_not_owned, forbidden, internal_error, invalid_channel_id, invalid_emoji, invalid_parent_message_id, invalid_payload, not_channel_member.
 		inline FWsRequest ChatSend(std::string PayloadJson)
 		{
-			return FWsRequest{"chat.send", std::move(PayloadJson), "ChatSendRequestV0", "chat.send", "ChatMessageSubmissionV0"};
+			return FWsRequest{"chat.send", std::move(PayloadJson), "V0.ChatSendRequest", "chat.send", "V0.ChatMessageSubmission"};
 		}
 
 		/// Sends `chat.typing`. Answered only when refused, with an error code. Fans out `chat.typing`.
@@ -164,29 +168,29 @@ namespace Haiven
 		/// Error codes (open: an unlisted code is still possible): forbidden, internal_error, invalid_payload, not_channel_member.
 		inline FWsRequest ChatTyping(std::string PayloadJson)
 		{
-			return FWsRequest{"chat.typing", std::move(PayloadJson), "ChatTypingV0", "", ""};
+			return FWsRequest{"chat.typing", std::move(PayloadJson), "V0.ChatTyping", "", ""};
 		}
 
-		/// Sends `notifications.get`. Answered by `notifications.get` (NotificationV0), or refused with an error code.
+		/// Sends `notifications.get`. Answered by `notifications.get` (V0.Notification), or refused with an error code.
 		/// Schema: notification-get-request/v0
 		/// Error codes (open: an unlisted code is still possible): db_failed, internal_error, invalid_payload.
 		inline FWsRequest NotificationsGet(std::string PayloadJson)
 		{
-			return FWsRequest{"notifications.get", std::move(PayloadJson), "NotificationGetRequestV0", "notifications.get", "NotificationV0"};
+			return FWsRequest{"notifications.get", std::move(PayloadJson), "V0.NotificationGetRequest", "notifications.get", "V0.Notification"};
 		}
 
-		/// Sends `notifications.list`. Answered by `notifications.list` (NotificationListV0), or refused with an error code.
+		/// Sends `notifications.list`. Answered by `notifications.list` (V0.NotificationList), or refused with an error code.
 		/// Error codes (open: an unlisted code is still possible): db_failed, internal_error, invalid_payload.
 		inline FWsRequest NotificationsList()
 		{
-			return FWsRequest{"notifications.list", std::nullopt, "", "notifications.list", "NotificationListV0"};
+			return FWsRequest{"notifications.list", std::nullopt, "", "notifications.list", "V0.NotificationList"};
 		}
 
-		/// Sends `notifications.list.unread`. Answered by `notifications.list.unread` (NotificationListV0), or refused with an error code.
+		/// Sends `notifications.list.unread`. Answered by `notifications.list.unread` (V0.NotificationList), or refused with an error code.
 		/// Error codes (open: an unlisted code is still possible): db_failed, internal_error, invalid_payload.
 		inline FWsRequest NotificationsListUnread()
 		{
-			return FWsRequest{"notifications.list.unread", std::nullopt, "", "notifications.list.unread", "NotificationListV0"};
+			return FWsRequest{"notifications.list.unread", std::nullopt, "", "notifications.list.unread", "V0.NotificationList"};
 		}
 
 		/// Sends `notifications.read`. Answered by `notifications.read`, or refused with an error code.
@@ -194,22 +198,22 @@ namespace Haiven
 		/// Error codes (open: an unlisted code is still possible): db_failed, internal_error, invalid_payload.
 		inline FWsRequest NotificationsRead(std::string PayloadJson)
 		{
-			return FWsRequest{"notifications.read", std::move(PayloadJson), "NotificationReadRequestV0", "notifications.read", ""};
+			return FWsRequest{"notifications.read", std::move(PayloadJson), "V0.NotificationReadRequest", "notifications.read", ""};
 		}
 
-		/// Sends `notifications.update`. Answered by `notifications.update` (NotificationV0), or refused with an error code.
+		/// Sends `notifications.update`. Answered by `notifications.update` (V0.Notification), or refused with an error code.
 		/// Schema: notification-update-request/v0
 		/// Error codes (open: an unlisted code is still possible): db_failed, internal_error, invalid_payload.
 		inline FWsRequest NotificationsUpdate(std::string PayloadJson)
 		{
-			return FWsRequest{"notifications.update", std::move(PayloadJson), "NotificationUpdateRequestV0", "notifications.update", "NotificationV0"};
+			return FWsRequest{"notifications.update", std::move(PayloadJson), "V0.NotificationUpdateRequest", "notifications.update", "V0.Notification"};
 		}
 
-		/// Sends `p2p.ice.servers`. Answered by `p2p.ice.servers` (P2pIceServersReplyV0), or refused with an error code.
+		/// Sends `p2p.ice.servers`. Answered by `p2p.ice.servers` (V0.P2pIceServersReply), or refused with an error code.
 		/// Error codes (open: an unlisted code is still possible): internal_error, rate_limited, relay_unavailable, session_not_found.
 		inline FWsRequest P2pIceServers()
 		{
-			return FWsRequest{"p2p.ice.servers", std::nullopt, "", "p2p.ice.servers", "P2pIceServersReplyV0"};
+			return FWsRequest{"p2p.ice.servers", std::nullopt, "", "p2p.ice.servers", "V0.P2pIceServersReply"};
 		}
 
 		/// Sends `p2p.signal`. Answered by `p2p.signal`, or refused with an error code.
@@ -217,7 +221,7 @@ namespace Haiven
 		/// Error codes (open: an unlisted code is still possible): internal_error, invalid_payload, peer_not_in_session, rate_limited, session_not_found.
 		inline FWsRequest P2pSignal(std::string PayloadJson)
 		{
-			return FWsRequest{"p2p.signal", std::move(PayloadJson), "P2pSignalV0", "p2p.signal", ""};
+			return FWsRequest{"p2p.signal", std::move(PayloadJson), "V0.P2pSignal", "p2p.signal", ""};
 		}
 
 		/// Sends `p2p.signal.ack`. Answered by `p2p.signal.ack`, or refused with an error code. Fans out `p2p.signal.ack`.
@@ -225,7 +229,7 @@ namespace Haiven
 		/// Error codes (open: an unlisted code is still possible): internal_error, invalid_payload, peer_not_in_session, rate_limited, session_not_found.
 		inline FWsRequest P2pSignalAck(std::string PayloadJson)
 		{
-			return FWsRequest{"p2p.signal.ack", std::move(PayloadJson), "P2pSignalAckV0", "p2p.signal.ack", ""};
+			return FWsRequest{"p2p.signal.ack", std::move(PayloadJson), "V0.P2pSignalAck", "p2p.signal.ack", ""};
 		}
 
 		/// Sends `session.peer.connected`. Answered by `session.peer.connected`, or refused with an error code.
@@ -233,15 +237,15 @@ namespace Haiven
 		/// Error codes (open: an unlisted code is still possible): internal_error, invalid_payload, rate_limited, session_not_found.
 		inline FWsRequest SessionPeerConnected(std::string PayloadJson)
 		{
-			return FWsRequest{"session.peer.connected", std::move(PayloadJson), "SessionPeerConnectedV0", "session.peer.connected", ""};
+			return FWsRequest{"session.peer.connected", std::move(PayloadJson), "V0.SessionPeerConnected", "session.peer.connected", ""};
 		}
 
-		/// Sends `session.resume`. Answered by `session.resume` (SessionResumeReplyV0), or refused with an error code.
+		/// Sends `session.resume`. Answered by `session.resume` (V0.SessionResumeReply), or refused with an error code.
 		/// Schema: session-resume-request/v0
 		/// Error codes (open: an unlisted code is still possible): internal_error, invalid_payload, rate_limited, session_not_found.
 		inline FWsRequest SessionResume(std::string PayloadJson)
 		{
-			return FWsRequest{"session.resume", std::move(PayloadJson), "SessionResumeRequestV0", "session.resume", "SessionResumeReplyV0"};
+			return FWsRequest{"session.resume", std::move(PayloadJson), "V0.SessionResumeRequest", "session.resume", "V0.SessionResumeReply"};
 		}
 
 		/// Sends `ping`. Answered by `pong`, or refused with an error code.
@@ -252,37 +256,39 @@ namespace Haiven
 		}
 
 		inline constexpr FWsEvent Events[] = {
-			{"account.identity.link.failed", "AccountIdentityLinkFailedV0"},
-			{"account.identity.linked", "AccountIdentityLinkedV0"},
-			{"agegate.updated", "AgegateUpdatedV0"},
-			{"chat.channel", "ChatChannelV0"},
-			{"chat.channel.deleted", "ChatChannelV0"},
-			{"chat.channel.updated", "ChatChannelV0"},
-			{"chat.community.deleted", "ChatCommunityDeletedV0"},
-			{"chat.community.member.joined", "ChatCommunityMemberV0"},
-			{"chat.community.member.left", "ChatCommunityMemberV0"},
-			{"chat.community.updated", "ChatCommunityUpdateV0"},
-			{"chat.dm.left", "ChatDmV0"},
-			{"chat.dm.new", "ChatDmV0"},
-			{"chat.message", "ChatMessageV0"},
-			{"chat.message.deleted", "ChatMessageV0"},
-			{"chat.message.moderated", "ChatMessageModeratedV0"},
-			{"chat.message.updated", "ChatMessageV0"},
-			{"chat.typing", "ChatTypingV0"},
-			{"entitlements.updated", "EntitlementsUpdatedV0"},
-			{"friends.removed", "FriendRemovedV0"},
-			{"friends.request.accepted", "FriendRelationshipV0"},
-			{"friends.request.new", "FriendRequestV0"},
-			{"motd", "MotdV0"},
-			{"notifications.delete", "NotificationDeleteV0"},
-			{"notifications.new", "NotificationV0"},
-			{"p2p.signal.ack", "P2pSignalAckEventV0"},
-			{"p2p.signal.received", "P2pSignalReceivedV0"},
-			{"presence.updated", "PresenceV0"},
-			{"session.closed", "SessionClosedV0"},
-			{"session.member.joined", "SessionMemberJoinedV0"},
-			{"session.member.left", "SessionMemberLeftV0"},
-			{"session.updated", "SessionUpdatedV0"},
+			{"account.identity.link.failed", "V0.AccountIdentityLinkFailed"},
+			{"account.identity.linked", "V0.AccountIdentityLinked"},
+			{"agegate.updated", "V0.AgegateUpdated"},
+			{"chat.channel", "V0.ChatChannel"},
+			{"chat.channel.deleted", "V0.ChatChannel"},
+			{"chat.channel.removed", "V0.ChatChannelRemoved"},
+			{"chat.channel.updated", "V0.ChatChannel"},
+			{"chat.community.deleted", "V0.ChatCommunityDeleted"},
+			{"chat.community.member.joined", "V0.ChatCommunityMember"},
+			{"chat.community.member.left", "V0.ChatCommunityMember"},
+			{"chat.community.updated", "V0.ChatCommunityUpdate"},
+			{"chat.dm.left", "V0.ChatDm"},
+			{"chat.dm.new", "V0.ChatDm"},
+			{"chat.message", "V0.ChatMessage"},
+			{"chat.message.deleted", "V0.ChatMessage"},
+			{"chat.message.moderated", "V0.ChatMessageModerated"},
+			{"chat.message.reaction", "V0.ChatMessageReaction"},
+			{"chat.message.updated", "V0.ChatMessage"},
+			{"chat.typing", "V0.ChatTyping"},
+			{"entitlements.updated", "V0.EntitlementsUpdated"},
+			{"friends.removed", "V0.FriendRemoved"},
+			{"friends.request.accepted", "V0.FriendRelationship"},
+			{"friends.request.new", "V0.FriendRequest"},
+			{"motd", "V0.Motd"},
+			{"notifications.delete", "V0.NotificationDelete"},
+			{"notifications.new", "V0.Notification"},
+			{"p2p.signal.ack", "V0.P2pSignalAckEvent"},
+			{"p2p.signal.received", "V0.P2pSignalReceived"},
+			{"presence.updated", "V0.Presence"},
+			{"session.closed", "V0.SessionClosed"},
+			{"session.member.joined", "V0.SessionMemberJoined"},
+			{"session.member.left", "V0.SessionMemberLeft"},
+			{"session.updated", "V0.SessionUpdated"},
 		};
 
 		/// The event entry for a wire type, or nullptr for a type this build does not know.

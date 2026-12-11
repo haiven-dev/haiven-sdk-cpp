@@ -32,7 +32,7 @@ build() {
 	"$CXX" -std=c++17 -O2 -Wall -Wextra -Werror -I "$HERE/include" -I "$HERE/test" -o "$OUT/$1" "$HERE/test/$1.cpp"
 }
 
-for test in protocol_test rest_api_test ws_api_test contracts_test contracts_json_test rest_json_test chat_test rewards_test analytics_test identity_test handoff_test client_test; do
+for test in protocol_test rest_api_test ws_api_test contracts_test contracts_json_test rest_json_test chat_test rewards_test analytics_test identity_test handoff_test client_test session_request_test guidance_test; do
 	build "$test"
 	"$OUT/$test"
 done

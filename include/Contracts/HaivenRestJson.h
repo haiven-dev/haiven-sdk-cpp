@@ -21,551 +21,1385 @@ namespace Haiven
 		using ContractsJson::Write;
 		namespace Detail = ContractsJson::Detail;
 
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AcceptRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AcceptRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, VerificationCriteria& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const VerificationCriteria& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, FacialAgeEstimationOptions& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const FacialAgeEstimationOptions& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, VerificationOptions& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const VerificationOptions& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, VerificationSubject& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const VerificationSubject& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AccessAgeVerificationRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AccessAgeVerificationRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, AccessCounts& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const AccessCounts& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CountryAccess& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CountryAccess& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, AccessInsights& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const AccessInsights& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, EntitlementResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const EntitlementResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AccountEntitlementsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AccountEntitlementsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AccountSettings& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AccountSettings& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ActorResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ActorResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AgeAppealRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AgeAppealRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AgeCheckRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AgeCheckRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AgeGateChallengeInfo& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AgeGateChallengeInfo& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AgeCheckResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AgeCheckResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AgeGateRequirementsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AgeGateRequirementsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SessionInfo& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SessionInfo& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AgeGateStatus& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AgeGateStatus& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AgeKeyVerificationRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AgeKeyVerificationRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AnalyticsSDK& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AnalyticsSDK& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AnalyticsContext& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AnalyticsContext& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AnalyticsEvent& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AnalyticsEvent& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AnalyticsRejection& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AnalyticsRejection& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Announcement& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Announcement& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AnnouncementPage& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AnnouncementPage& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, App& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const App& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, AppCommunityCard& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const AppCommunityCard& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, AppCommunitiesResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const AppCommunitiesResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ScreenShot& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ScreenShot& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Movie& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Movie& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AppImport& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AppImport& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CountryMarks& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CountryMarks& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, DailyCount& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const DailyCount& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, MarkCounts& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const MarkCounts& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, MarkInsights& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const MarkInsights& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CountryPlay& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CountryPlay& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, PlayCounts& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const PlayCounts& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, PlayInsights& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const PlayInsights& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CountryViews& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CountryViews& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, DailyViews& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const DailyViews& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, ViewCounts& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const ViewCounts& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, ViewInsights& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const ViewInsights& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, WishlistInsights& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const WishlistInsights& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, AppInsights& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const AppInsights& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StoreArtItem& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StoreArtItem& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ScreenshotItem& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ScreenshotItem& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, VideoItem& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const VideoItem& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AppMedia& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AppMedia& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Tag& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Tag& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StoreCard& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StoreCard& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AppPage& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AppPage& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AppReportRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AppReportRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AppReviewKeyStatus& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AppReviewKeyStatus& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AppReviewStatus& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AppReviewStatus& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AppearanceSettings& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AppearanceSettings& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, AudienceSetting& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const AudienceSetting& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Availability& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Availability& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AvatarFrame& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AvatarFrame& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, AvatarFramesResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const AvatarFramesResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, BlockedUser& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const BlockedUser& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Build& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Build& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, BuildPlatformResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const BuildPlatformResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CatalogOffer& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CatalogOffer& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CatalogPage& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CatalogPage& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ChallengeInfo& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ChallengeInfo& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ChangePasswordRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ChangePasswordRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Channel& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Channel& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, ChannelAudience& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const ChannelAudience& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, ChannelResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const ChannelResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ClaimRewardRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ClaimRewardRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Summary& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Summary& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CommunitiesListResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CommunitiesListResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CommunityGroupMembersPage& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CommunityGroupMembersPage& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, Emoji& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const Emoji& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CommunityGroupSummary& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CommunityGroupSummary& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CommunityJoinRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CommunityJoinRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CommunityJoinRequestsPage& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CommunityJoinRequestsPage& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Status& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Status& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PresenceMessage& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PresenceMessage& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CommunityRoleSummary& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CommunityRoleSummary& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ListCommunityMembersResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ListCommunityMembersResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CommunityMembersPage& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CommunityMembersPage& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CommunityReportRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CommunityReportRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CommunityResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CommunityResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CommunityStatsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CommunityStatsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, UploadedPart& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const UploadedPart& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CompletedUpload& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CompletedUpload& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CompleteAppMediaRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CompleteAppMediaRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CompleteCommunityImageRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CompleteCommunityImageRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CompleteStudioImageRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CompleteStudioImageRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CompleteUserImageRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CompleteUserImageRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ConfirmForgotPasswordRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ConfirmForgotPasswordRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ConfirmValidationCodeRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ConfirmValidationCodeRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ConnectIDVerificationRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ConnectIDVerificationRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, ConsumeItemResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const ConsumeItemResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StoreArtItemResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StoreArtItemResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ScreenshotItemResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ScreenshotItemResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, VideoItemResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const VideoItemResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateAppMediaResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateAppMediaResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateAppMedia& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateAppMedia& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateStoreArtMedia& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateStoreArtMedia& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateScreenshotMedia& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateScreenshotMedia& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateVideoMedia& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateVideoMedia& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateAppMediaRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateAppMediaRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateAppRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateAppRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateBuildPlatformRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateBuildPlatformRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PresignedUpload& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PresignedUpload& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateBuildPlatformResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateBuildPlatformResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateBuildRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateBuildRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateChannelRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateChannelRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateChannelRow& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateChannelRow& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateCommunityImageRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateCommunityImageRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateCommunityInviteRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateCommunityInviteRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateCommunityRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateCommunityRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateExternalLinkRow& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateExternalLinkRow& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateExternalLinks& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateExternalLinks& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateGroupRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateGroupRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateHandoffRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateHandoffRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateHandoffResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateHandoffResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateImageItemResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateImageItemResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CreateItemRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CreateItemRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateRewardRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateRewardRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateRoleRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateRoleRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateStudioImageRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateStudioImageRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateStudioInviteRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateStudioInviteRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateStudioRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateStudioRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateStudioRow& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateStudioRow& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateSystemRequirementsRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateSystemRequirementsRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreateUserImageRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreateUserImageRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CreditCardVerificationRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CreditCardVerificationRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, DocumentState& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const DocumentState& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Standing& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Standing& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CurrentUserSessionResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CurrentUserSessionResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, CustomAgeVerificationRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const CustomAgeVerificationRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, CustomEmoji& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const CustomEmoji& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, DMMember& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const DMMember& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, DM& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const DM& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, DMListing& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const DMListing& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Definition& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Definition& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, DemoTemplateErrorResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const DemoTemplateErrorResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, DeveloperStudioResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const DeveloperStudioResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, DocumentResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const DocumentResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, EditMessageRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const EditMessageRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, EmailNotifications& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const EmailNotifications& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, EngineSnapshot& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const EngineSnapshot& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, EntityInfo& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const EntityInfo& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ErrorResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ErrorResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, EventResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const EventResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, EventsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const EventsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, GameChatChannel& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const GameChatChannel& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, GameChatBootstrap& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const GameChatBootstrap& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ExchangeHandoffResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ExchangeHandoffResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ExternalLink& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ExternalLink& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, FacialAgeEstimationRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const FacialAgeEstimationRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, FeaturedApp& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const FeaturedApp& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, FederatedResultRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const FederatedResultRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, FederatedResultResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const FederatedResultResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, FeedbackRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const FeedbackRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, FeedbackResult& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const FeedbackResult& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, FeedbackScreenshot& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const FeedbackScreenshot& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, Reactor& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const Reactor& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, Reaction& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const Reaction& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, MessageResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const MessageResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, FetchMessagesResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const FetchMessagesResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ForgotPasswordRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ForgotPasswordRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, FriendListing& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const FriendListing& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, FriendOptions& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const FriendOptions& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, FriendRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const FriendRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, GameAccessResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const GameAccessResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, GameCredentialResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const GameCredentialResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, GameCredentialsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const GameCredentialsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, GenerateOTPResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const GenerateOTPResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, GeneratedSettings& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const GeneratedSettings& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, GetBuildPlatformsByIDResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const GetBuildPlatformsByIDResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, GrantItemResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const GrantItemResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, GroupResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const GroupResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, HandoffCredential& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const HandoffCredential& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, HandoffEntry& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const HandoffEntry& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, HealthReportResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const HealthReportResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, IDVerificationRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const IDVerificationRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, IngestAnalyticsRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const IngestAnalyticsRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, IngestAnalyticsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const IngestAnalyticsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InstallRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InstallRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InstalledApp& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InstalledApp& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InstalledCommunity& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InstalledCommunity& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InstalledIntegration& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InstalledIntegration& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InstalledReward& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InstalledReward& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InstalledTemplate& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InstalledTemplate& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InstallResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InstallResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InstalledTemplateResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InstalledTemplateResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SDKHealthResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SDKHealthResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ServerKeyUseResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ServerKeyUseResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, IntegrationHealthResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const IntegrationHealthResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, IntegrationResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const IntegrationResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, LoginSetupResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const LoginSetupResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, IntegrationSetupResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const IntegrationSetupResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, IntegrationsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const IntegrationsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Interests& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Interests& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InventoryItemResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InventoryItemResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, InventoryResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const InventoryResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, InviteRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const InviteRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UserInfo& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UserInfo& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, InviteResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const InviteResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, IssueServerKeyRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const IssueServerKeyRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, IssuedServerKeyResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const IssuedServerKeyResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, ItemQuantityRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const ItemQuantityRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, ItemResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const ItemResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, ItemsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const ItemsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, JoinRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const JoinRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, JoinResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const JoinResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, JurisdictionAppealRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const JurisdictionAppealRequest& Value);
-		inline bool Read(const FJson& Json, ListAppsByStudioRow& Out, std::string& Error);
-		inline FJson Write(const ListAppsByStudioRow& Value);
-		inline bool Read(const FJson& Json, ListCommunityChannelsRow& Out, std::string& Error);
-		inline FJson Write(const ListCommunityChannelsRow& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, KeysResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const KeysResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ListExternalLinks& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ListExternalLinks& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, Pack& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const Pack& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, ListResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const ListResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SessionResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SessionResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ListSessionsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ListSessionsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StudioRoleSummary& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StudioRoleSummary& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ListStudioMemberResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ListStudioMemberResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ListedSession& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ListedSession& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, LoginRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const LoginRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, LoginResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const LoginResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, MediaOrderUpdate& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const MediaOrderUpdate& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, MessageEvent& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const MessageEvent& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, MessageReportRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const MessageReportRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, MessageSubmission& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const MessageSubmission& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Motd& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Motd& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Notification& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Notification& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PushNotifications& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PushNotifications& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, NotificationsSettings& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const NotificationsSettings& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, OfficialCommunityRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const OfficialCommunityRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, OnLoadResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const OnLoadResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ParentLinkCancelResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ParentLinkCancelResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ParentLinkInviteRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ParentLinkInviteRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ParentLinkInviteResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ParentLinkInviteResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ParentLinkStatus& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ParentLinkStatus& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PlatformRequirement& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PlatformRequirement& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PlayerStatus& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PlayerStatus& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PreferenceSettings& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PreferenceSettings& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Profile& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Profile& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PrivacySettings& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PrivacySettings& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ProfileStudio& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ProfileStudio& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PublicCommunitiesListResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PublicCommunitiesListResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PublicStudioAppTag& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PublicStudioAppTag& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PublicStudioApp& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PublicStudioApp& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, PublicUserProfileResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const PublicUserProfileResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Purchase& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Purchase& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ReferralResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ReferralResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, RefreshRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const RefreshRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, RegisterAppIntegrationRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const RegisterAppIntegrationRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, RemovedFriend& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const RemovedFriend& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, RenewAppMediaPartsRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const RenewAppMediaPartsRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, RenewAppMediaPartsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const RenewAppMediaPartsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ReportRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ReportRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, TelemetryAnnotation& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const TelemetryAnnotation& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, TelemetryError& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const TelemetryError& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ReportTelemetryErrorRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ReportTelemetryErrorRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ReportTelemetryErrorResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ReportTelemetryErrorResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Requirements& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Requirements& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ResendConfirmationCodeRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ResendConfirmationCodeRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ResendConfirmationCodeResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ResendConfirmationCodeResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ReservePurchaseRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ReservePurchaseRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, RespondToChallengeRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const RespondToChallengeRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, RewardClaimResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const RewardClaimResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, RewardEligibilityResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const RewardEligibilityResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, RewardResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const RewardResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, RewardsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const RewardsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Role& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Role& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, RosterMember& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const RosterMember& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Roster& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Roster& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, RunResult& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const RunResult& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Scanning& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Scanning& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SearchMatchResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SearchMatchResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SendChallengeEmailRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SendChallengeEmailRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SendMessageRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SendMessageRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ServerClaimRewardRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ServerClaimRewardRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ServerKeyResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ServerKeyResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ServerKeysResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ServerKeysResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SessionList& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SessionList& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SetAppOfficialCommunityRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SetAppOfficialCommunityRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SetAppReviewKeyRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SetAppReviewKeyRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SetRedirectURIsRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SetRedirectURIsRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, SetStatusRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const SetStatusRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SetUpPasswordRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SetUpPasswordRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, SetWebOriginsRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const SetWebOriginsRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, Shelf& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const Shelf& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SignInIdentity& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SignInIdentity& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SignInMethodsResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SignInMethodsResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SignupChallengeInfo& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SignupChallengeInfo& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SignupRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SignupRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SignupResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SignupResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StartFederatedLinkResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StartFederatedLinkResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StoreStudio& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StoreStudio& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SystemRequirements& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SystemRequirements& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StoreApp& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StoreApp& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StoreFront& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StoreFront& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StudioAppHeader& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StudioAppHeader& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, StudioAppResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const StudioAppResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, StudioCommunityRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const StudioCommunityRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StudioMemberResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StudioMemberResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StudioProfileResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StudioProfileResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, StudioResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const StudioResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, SubmitRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const SubmitRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, SubscriptionState& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const SubscriptionState& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, SyncItem& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const SyncItem& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, SyncReport& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const SyncReport& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, SyncRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const SyncRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, SyncResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const SyncResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, TemplateAppReviewErrorResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const TemplateAppReviewErrorResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, TemplateSummary& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const TemplateSummary& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, TemplateList& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const TemplateList& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, TrustedAdultVerificationRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const TrustedAdultVerificationRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UnreadCount& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UnreadCount& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateAppRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateAppRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateAppRow& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateAppRow& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateChannelRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateChannelRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateChannelRow& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateChannelRow& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateCommunityRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateCommunityRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateExternalLinkRow& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateExternalLinkRow& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateExternalLinks& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateExternalLinks& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
+		inline bool Read(const FJson& Json, UpdateItemRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
+		inline FJson Write(const UpdateItemRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateRewardRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateRewardRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateRoleRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateRoleRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateStudioRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateStudioRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateStudioRow& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateStudioRow& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateSystemRequirementsRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateSystemRequirementsRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateUserProfileRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateUserProfileRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateUserProfileResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateUserProfileResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UpdateUserRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UpdateUserRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UserBlock& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UserBlock& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UserFeedbackRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UserFeedbackRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UserFriendSetting& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UserFriendSetting& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UserProfileResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UserProfileResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UserRelationship& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UserRelationship& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, UserSettingsData& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const UserSettingsData& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ValidateEmailRequest& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ValidateEmailRequest& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, ValidateEmailResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const ValidateEmailResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, VerificationHandleResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const VerificationHandleResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, WebhookResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const WebhookResponse& Value);
+		/// Reads Json into Out. On a mismatch it returns false and puts the reason in Error.
 		inline bool Read(const FJson& Json, WidgetURLResponse& Out, std::string& Error);
+		/// Writes Value as a JSON object.
 		inline FJson Write(const WidgetURLResponse& Value);
 
 		inline bool Read(const FJson& Json, AcceptRequest& Out, std::string& Error)
@@ -868,6 +1702,180 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, AccessCounts& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			AccessCounts Result;
+			if (const FJson* Value = Json.Find("owners"))
+			{
+				if (!Read(*Value, Result.Owners, Error))
+				{
+					Error = "owners: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("purchased"))
+			{
+				if (!Read(*Value, Result.Purchased, Error))
+				{
+					Error = "purchased: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const AccessCounts& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Owners)
+			{
+				Json.Set("owners", Write(*Value.Owners));
+			}
+			if (Value.Purchased)
+			{
+				Json.Set("purchased", Write(*Value.Purchased));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, CountryAccess& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CountryAccess Result;
+			if (const FJson* Value = Json.Find("country"))
+			{
+				if (!Read(*Value, Result.Country, Error))
+				{
+					Error = "country: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("owners"))
+			{
+				if (!Read(*Value, Result.Owners, Error))
+				{
+					Error = "owners: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("purchased"))
+			{
+				if (!Read(*Value, Result.Purchased, Error))
+				{
+					Error = "purchased: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CountryAccess& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Country)
+			{
+				Json.Set("country", Write(*Value.Country));
+			}
+			if (Value.Owners)
+			{
+				Json.Set("owners", Write(*Value.Owners));
+			}
+			if (Value.Purchased)
+			{
+				Json.Set("purchased", Write(*Value.Purchased));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, AccessInsights& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			AccessInsights Result;
+			if (const FJson* Value = Json.Find("byCountry"))
+			{
+				if (!Read(*Value, Result.ByCountry, Error))
+				{
+					Error = "byCountry: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("free"))
+			{
+				if (!Read(*Value, Result.Free, Error))
+				{
+					Error = "free: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("otherCountries"))
+			{
+				if (!Read(*Value, Result.OtherCountries, Error))
+				{
+					Error = "otherCountries: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("owners"))
+			{
+				if (!Read(*Value, Result.Owners, Error))
+				{
+					Error = "owners: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("purchased"))
+			{
+				if (!Read(*Value, Result.Purchased, Error))
+				{
+					Error = "purchased: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const AccessInsights& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.ByCountry)
+			{
+				Json.Set("byCountry", Write(*Value.ByCountry));
+			}
+			if (Value.Free)
+			{
+				Json.Set("free", Write(*Value.Free));
+			}
+			if (Value.OtherCountries)
+			{
+				Json.Set("otherCountries", Write(*Value.OtherCountries));
+			}
+			if (Value.Owners)
+			{
+				Json.Set("owners", Write(*Value.Owners));
+			}
+			if (Value.Purchased)
+			{
+				Json.Set("purchased", Write(*Value.Purchased));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, EntitlementResponse& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -884,11 +1892,27 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("founderNumber"))
+			{
+				if (!Read(*Value, Result.FounderNumber, Error))
+				{
+					Error = "founderNumber: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("kind"))
 			{
 				if (!Read(*Value, Result.Kind, Error))
 				{
 					Error = "kind: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("source"))
+			{
+				if (!Read(*Value, Result.Source, Error))
+				{
+					Error = "source: " + Error;
 					return false;
 				}
 			}
@@ -927,9 +1951,17 @@ namespace Haiven
 			{
 				Json.Set("code", Write(*Value.Code));
 			}
+			if (Value.FounderNumber)
+			{
+				Json.Set("founderNumber", Write(*Value.FounderNumber));
+			}
 			if (Value.Kind)
 			{
 				Json.Set("kind", Write(*Value.Kind));
+			}
+			if (Value.Source)
+			{
+				Json.Set("source", Write(*Value.Source));
 			}
 			if (Value.State)
 			{
@@ -978,6 +2010,22 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("revision"))
+			{
+				if (!Read(*Value, Result.Revision, Error))
+				{
+					Error = "revision: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("snapshot"))
+			{
+				if (!Read(*Value, Result.Snapshot, Error))
+				{
+					Error = "snapshot: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
@@ -996,6 +2044,14 @@ namespace Haiven
 			if (Value.ProjectionVersion)
 			{
 				Json.Set("projectionVersion", Write(*Value.ProjectionVersion));
+			}
+			if (Value.Revision)
+			{
+				Json.Set("revision", Write(*Value.Revision));
+			}
+			if (Value.Snapshot)
+			{
+				Json.Set("snapshot", Write(*Value.Snapshot));
 			}
 			return Json;
 		}
@@ -1932,6 +2988,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("read"))
+			{
+				if (!Read(*Value, Result.Read, Error))
+				{
+					Error = "read: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("title"))
 			{
 				if (!Read(*Value, Result.Title, Error))
@@ -1966,6 +3030,10 @@ namespace Haiven
 			if (Value.PublishedAt)
 			{
 				Json.Set("publishedAt", Write(*Value.PublishedAt));
+			}
+			if (Value.Read)
+			{
+				Json.Set("read", Write(*Value.Read));
 			}
 			if (Value.Title)
 			{
@@ -2112,6 +3180,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("releaseKind"))
+			{
+				if (!Read(*Value, Result.ReleaseKind, Error))
+				{
+					Error = "releaseKind: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("shortDescription"))
 			{
 				if (!Read(*Value, Result.ShortDescription, Error))
@@ -2195,6 +3271,10 @@ namespace Haiven
 			{
 				Json.Set("releaseDate", Write(*Value.ReleaseDate));
 			}
+			if (Value.ReleaseKind)
+			{
+				Json.Set("releaseKind", Write(*Value.ReleaseKind));
+			}
 			if (Value.ShortDescription)
 			{
 				Json.Set("shortDescription", Write(*Value.ShortDescription));
@@ -2210,6 +3290,126 @@ namespace Haiven
 			if (Value.UpdatedAt)
 			{
 				Json.Set("updatedAt", Write(*Value.UpdatedAt));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, AppCommunityCard& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			AppCommunityCard Result;
+			if (const FJson* Value = Json.Find("coverUrl"))
+			{
+				if (!Read(*Value, Result.CoverUrl, Error))
+				{
+					Error = "coverUrl: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("iconUrl"))
+			{
+				if (!Read(*Value, Result.IconUrl, Error))
+				{
+					Error = "iconUrl: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("isOfficial"))
+			{
+				if (!Read(*Value, Result.IsOfficial, Error))
+				{
+					Error = "isOfficial: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("memberCount"))
+			{
+				if (!Read(*Value, Result.MemberCount, Error))
+				{
+					Error = "memberCount: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const AppCommunityCard& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.CoverUrl)
+			{
+				Json.Set("coverUrl", Write(*Value.CoverUrl));
+			}
+			if (Value.IconUrl)
+			{
+				Json.Set("iconUrl", Write(*Value.IconUrl));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.IsOfficial)
+			{
+				Json.Set("isOfficial", Write(*Value.IsOfficial));
+			}
+			if (Value.MemberCount)
+			{
+				Json.Set("memberCount", Write(*Value.MemberCount));
+			}
+			if (Value.Name)
+			{
+				Json.Set("name", Write(*Value.Name));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, AppCommunitiesResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			AppCommunitiesResponse Result;
+			if (const FJson* Value = Json.Find("communities"))
+			{
+				if (!Read(*Value, Result.Communities, Error))
+				{
+					Error = "communities: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const AppCommunitiesResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Communities)
+			{
+				Json.Set("communities", Write(*Value.Communities));
 			}
 			return Json;
 		}
@@ -2496,6 +3696,780 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, CountryMarks& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CountryMarks Result;
+			if (const FJson* Value = Json.Find("count"))
+			{
+				if (!Read(*Value, Result.Count, Error))
+				{
+					Error = "count: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("country"))
+			{
+				if (!Read(*Value, Result.Country, Error))
+				{
+					Error = "country: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CountryMarks& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Count)
+			{
+				Json.Set("count", Write(*Value.Count));
+			}
+			if (Value.Country)
+			{
+				Json.Set("country", Write(*Value.Country));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, DailyCount& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			DailyCount Result;
+			if (const FJson* Value = Json.Find("count"))
+			{
+				if (!Read(*Value, Result.Count, Error))
+				{
+					Error = "count: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("day"))
+			{
+				if (!Read(*Value, Result.Day, Error))
+				{
+					Error = "day: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const DailyCount& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Count)
+			{
+				Json.Set("count", Write(*Value.Count));
+			}
+			if (Value.Day)
+			{
+				Json.Set("day", Write(*Value.Day));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, MarkCounts& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			MarkCounts Result;
+			if (const FJson* Value = Json.Find("count"))
+			{
+				if (!Read(*Value, Result.Count, Error))
+				{
+					Error = "count: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const MarkCounts& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Count)
+			{
+				Json.Set("count", Write(*Value.Count));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, MarkInsights& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			MarkInsights Result;
+			if (const FJson* Value = Json.Find("byCountry"))
+			{
+				if (!Read(*Value, Result.ByCountry, Error))
+				{
+					Error = "byCountry: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("daily"))
+			{
+				if (!Read(*Value, Result.Daily, Error))
+				{
+					Error = "daily: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("otherCountries"))
+			{
+				if (!Read(*Value, Result.OtherCountries, Error))
+				{
+					Error = "otherCountries: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("total"))
+			{
+				if (!Read(*Value, Result.Total, Error))
+				{
+					Error = "total: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const MarkInsights& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.ByCountry)
+			{
+				Json.Set("byCountry", Write(*Value.ByCountry));
+			}
+			if (Value.Daily)
+			{
+				Json.Set("daily", Write(*Value.Daily));
+			}
+			if (Value.OtherCountries)
+			{
+				Json.Set("otherCountries", Write(*Value.OtherCountries));
+			}
+			if (Value.Total)
+			{
+				Json.Set("total", Write(*Value.Total));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, CountryPlay& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CountryPlay Result;
+			if (const FJson* Value = Json.Find("country"))
+			{
+				if (!Read(*Value, Result.Country, Error))
+				{
+					Error = "country: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("players"))
+			{
+				if (!Read(*Value, Result.Players, Error))
+				{
+					Error = "players: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CountryPlay& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Country)
+			{
+				Json.Set("country", Write(*Value.Country));
+			}
+			if (Value.Players)
+			{
+				Json.Set("players", Write(*Value.Players));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, PlayCounts& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			PlayCounts Result;
+			if (const FJson* Value = Json.Find("players"))
+			{
+				if (!Read(*Value, Result.Players, Error))
+				{
+					Error = "players: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const PlayCounts& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Players)
+			{
+				Json.Set("players", Write(*Value.Players));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, PlayInsights& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			PlayInsights Result;
+			if (const FJson* Value = Json.Find("activePlayers7d"))
+			{
+				if (!Read(*Value, Result.ActivePlayers7d, Error))
+				{
+					Error = "activePlayers7d: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("byCountry"))
+			{
+				if (!Read(*Value, Result.ByCountry, Error))
+				{
+					Error = "byCountry: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("launches"))
+			{
+				if (!Read(*Value, Result.Launches, Error))
+				{
+					Error = "launches: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("otherCountries"))
+			{
+				if (!Read(*Value, Result.OtherCountries, Error))
+				{
+					Error = "otherCountries: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("players"))
+			{
+				if (!Read(*Value, Result.Players, Error))
+				{
+					Error = "players: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("playtimeSeconds"))
+			{
+				if (!Read(*Value, Result.PlaytimeSeconds, Error))
+				{
+					Error = "playtimeSeconds: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("sessions"))
+			{
+				if (!Read(*Value, Result.Sessions, Error))
+				{
+					Error = "sessions: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const PlayInsights& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.ActivePlayers7d)
+			{
+				Json.Set("activePlayers7d", Write(*Value.ActivePlayers7d));
+			}
+			if (Value.ByCountry)
+			{
+				Json.Set("byCountry", Write(*Value.ByCountry));
+			}
+			if (Value.Launches)
+			{
+				Json.Set("launches", Write(*Value.Launches));
+			}
+			if (Value.OtherCountries)
+			{
+				Json.Set("otherCountries", Write(*Value.OtherCountries));
+			}
+			if (Value.Players)
+			{
+				Json.Set("players", Write(*Value.Players));
+			}
+			if (Value.PlaytimeSeconds)
+			{
+				Json.Set("playtimeSeconds", Write(*Value.PlaytimeSeconds));
+			}
+			if (Value.Sessions)
+			{
+				Json.Set("sessions", Write(*Value.Sessions));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, CountryViews& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CountryViews Result;
+			if (const FJson* Value = Json.Find("country"))
+			{
+				if (!Read(*Value, Result.Country, Error))
+				{
+					Error = "country: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("signedIn"))
+			{
+				if (!Read(*Value, Result.SignedIn, Error))
+				{
+					Error = "signedIn: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("views"))
+			{
+				if (!Read(*Value, Result.Views, Error))
+				{
+					Error = "views: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CountryViews& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Country)
+			{
+				Json.Set("country", Write(*Value.Country));
+			}
+			if (Value.SignedIn)
+			{
+				Json.Set("signedIn", Write(*Value.SignedIn));
+			}
+			if (Value.Views)
+			{
+				Json.Set("views", Write(*Value.Views));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, DailyViews& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			DailyViews Result;
+			if (const FJson* Value = Json.Find("day"))
+			{
+				if (!Read(*Value, Result.Day, Error))
+				{
+					Error = "day: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("signedIn"))
+			{
+				if (!Read(*Value, Result.SignedIn, Error))
+				{
+					Error = "signedIn: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("uniqueViewers"))
+			{
+				if (!Read(*Value, Result.UniqueViewers, Error))
+				{
+					Error = "uniqueViewers: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("views"))
+			{
+				if (!Read(*Value, Result.Views, Error))
+				{
+					Error = "views: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const DailyViews& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Day)
+			{
+				Json.Set("day", Write(*Value.Day));
+			}
+			if (Value.SignedIn)
+			{
+				Json.Set("signedIn", Write(*Value.SignedIn));
+			}
+			if (Value.UniqueViewers)
+			{
+				Json.Set("uniqueViewers", Write(*Value.UniqueViewers));
+			}
+			if (Value.Views)
+			{
+				Json.Set("views", Write(*Value.Views));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, ViewCounts& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			ViewCounts Result;
+			if (const FJson* Value = Json.Find("signedIn"))
+			{
+				if (!Read(*Value, Result.SignedIn, Error))
+				{
+					Error = "signedIn: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("views"))
+			{
+				if (!Read(*Value, Result.Views, Error))
+				{
+					Error = "views: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const ViewCounts& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.SignedIn)
+			{
+				Json.Set("signedIn", Write(*Value.SignedIn));
+			}
+			if (Value.Views)
+			{
+				Json.Set("views", Write(*Value.Views));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, ViewInsights& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			ViewInsights Result;
+			if (const FJson* Value = Json.Find("byCountry"))
+			{
+				if (!Read(*Value, Result.ByCountry, Error))
+				{
+					Error = "byCountry: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("daily"))
+			{
+				if (!Read(*Value, Result.Daily, Error))
+				{
+					Error = "daily: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("otherCountries"))
+			{
+				if (!Read(*Value, Result.OtherCountries, Error))
+				{
+					Error = "otherCountries: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("signedIn"))
+			{
+				if (!Read(*Value, Result.SignedIn, Error))
+				{
+					Error = "signedIn: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("total"))
+			{
+				if (!Read(*Value, Result.Total, Error))
+				{
+					Error = "total: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("uniqueViewers"))
+			{
+				if (!Read(*Value, Result.UniqueViewers, Error))
+				{
+					Error = "uniqueViewers: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const ViewInsights& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.ByCountry)
+			{
+				Json.Set("byCountry", Write(*Value.ByCountry));
+			}
+			if (Value.Daily)
+			{
+				Json.Set("daily", Write(*Value.Daily));
+			}
+			if (Value.OtherCountries)
+			{
+				Json.Set("otherCountries", Write(*Value.OtherCountries));
+			}
+			if (Value.SignedIn)
+			{
+				Json.Set("signedIn", Write(*Value.SignedIn));
+			}
+			if (Value.Total)
+			{
+				Json.Set("total", Write(*Value.Total));
+			}
+			if (Value.UniqueViewers)
+			{
+				Json.Set("uniqueViewers", Write(*Value.UniqueViewers));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, WishlistInsights& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			WishlistInsights Result;
+			if (const FJson* Value = Json.Find("byCountry"))
+			{
+				if (!Read(*Value, Result.ByCountry, Error))
+				{
+					Error = "byCountry: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("daily"))
+			{
+				if (!Read(*Value, Result.Daily, Error))
+				{
+					Error = "daily: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("otherCountries"))
+			{
+				if (!Read(*Value, Result.OtherCountries, Error))
+				{
+					Error = "otherCountries: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("purchased"))
+			{
+				if (!Read(*Value, Result.Purchased, Error))
+				{
+					Error = "purchased: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("total"))
+			{
+				if (!Read(*Value, Result.Total, Error))
+				{
+					Error = "total: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const WishlistInsights& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.ByCountry)
+			{
+				Json.Set("byCountry", Write(*Value.ByCountry));
+			}
+			if (Value.Daily)
+			{
+				Json.Set("daily", Write(*Value.Daily));
+			}
+			if (Value.OtherCountries)
+			{
+				Json.Set("otherCountries", Write(*Value.OtherCountries));
+			}
+			if (Value.Purchased)
+			{
+				Json.Set("purchased", Write(*Value.Purchased));
+			}
+			if (Value.Total)
+			{
+				Json.Set("total", Write(*Value.Total));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, AppInsights& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			AppInsights Result;
+			if (const FJson* Value = Json.Find("access"))
+			{
+				if (!Read(*Value, Result.Access, Error))
+				{
+					Error = "access: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("days"))
+			{
+				if (!Read(*Value, Result.Days, Error))
+				{
+					Error = "days: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("follows"))
+			{
+				if (!Read(*Value, Result.Follows, Error))
+				{
+					Error = "follows: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("play"))
+			{
+				if (!Read(*Value, Result.Play, Error))
+				{
+					Error = "play: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("views"))
+			{
+				if (!Read(*Value, Result.Views, Error))
+				{
+					Error = "views: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("wishlist"))
+			{
+				if (!Read(*Value, Result.Wishlist, Error))
+				{
+					Error = "wishlist: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const AppInsights& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Access)
+			{
+				Json.Set("access", Write(*Value.Access));
+			}
+			if (Value.Days)
+			{
+				Json.Set("days", Write(*Value.Days));
+			}
+			if (Value.Follows)
+			{
+				Json.Set("follows", Write(*Value.Follows));
+			}
+			if (Value.Play)
+			{
+				Json.Set("play", Write(*Value.Play));
+			}
+			if (Value.Views)
+			{
+				Json.Set("views", Write(*Value.Views));
+			}
+			if (Value.Wishlist)
+			{
+				Json.Set("wishlist", Write(*Value.Wishlist));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, StoreArtItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2624,6 +4598,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("streamUrl"))
+			{
+				if (!Read(*Value, Result.StreamUrl, Error))
+				{
+					Error = "streamUrl: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("thumbnailID"))
 			{
 				if (!Read(*Value, Result.ThumbnailID, Error))
@@ -2666,6 +4648,10 @@ namespace Haiven
 			if (Value.Id)
 			{
 				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.StreamUrl)
+			{
+				Json.Set("streamUrl", Write(*Value.StreamUrl));
 			}
 			if (Value.ThumbnailID)
 			{
@@ -2878,6 +4864,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("releaseKind"))
+			{
+				if (!Read(*Value, Result.ReleaseKind, Error))
+				{
+					Error = "releaseKind: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("shortDescription"))
 			{
 				if (!Read(*Value, Result.ShortDescription, Error))
@@ -2928,6 +4922,10 @@ namespace Haiven
 			if (Value.ReleaseDate)
 			{
 				Json.Set("releaseDate", Write(*Value.ReleaseDate));
+			}
+			if (Value.ReleaseKind)
+			{
+				Json.Set("releaseKind", Write(*Value.ReleaseKind));
 			}
 			if (Value.ShortDescription)
 			{
@@ -3236,6 +5234,60 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, AudienceSetting& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			AudienceSetting Result;
+			if (const FJson* Value = Json.Find("groupIds"))
+			{
+				if (!Read(*Value, Result.GroupIds, Error))
+				{
+					Error = "groupIds: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("mode"))
+			{
+				if (!Read(*Value, Result.Mode, Error))
+				{
+					Error = "mode: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("roleIds"))
+			{
+				if (!Read(*Value, Result.RoleIds, Error))
+				{
+					Error = "roleIds: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const AudienceSetting& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.GroupIds)
+			{
+				Json.Set("groupIds", Write(*Value.GroupIds));
+			}
+			if (Value.Mode)
+			{
+				Json.Set("mode", Write(*Value.Mode));
+			}
+			if (Value.RoleIds)
+			{
+				Json.Set("roleIds", Write(*Value.RoleIds));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, Availability& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3346,6 +5398,108 @@ namespace Haiven
 			if (Value.Frames)
 			{
 				Json.Set("frames", Write(*Value.Frames));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, BlockedUser& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			BlockedUser Result;
+			if (const FJson* Value = Json.Find("avatarFrame"))
+			{
+				if (!Read(*Value, Result.AvatarFrame, Error))
+				{
+					Error = "avatarFrame: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("blockedId"))
+			{
+				if (!Read(*Value, Result.BlockedId, Error))
+				{
+					Error = "blockedId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("blockerId"))
+			{
+				if (!Read(*Value, Result.BlockerId, Error))
+				{
+					Error = "blockerId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("createdAt"))
+			{
+				if (!Read(*Value, Result.CreatedAt, Error))
+				{
+					Error = "createdAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("profileImageUrl"))
+			{
+				if (!Read(*Value, Result.ProfileImageUrl, Error))
+				{
+					Error = "profileImageUrl: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("username"))
+			{
+				if (!Read(*Value, Result.Username, Error))
+				{
+					Error = "username: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const BlockedUser& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.AvatarFrame)
+			{
+				Json.Set("avatarFrame", Write(*Value.AvatarFrame));
+			}
+			if (Value.BlockedId)
+			{
+				Json.Set("blockedId", Write(*Value.BlockedId));
+			}
+			if (Value.BlockerId)
+			{
+				Json.Set("blockerId", Write(*Value.BlockerId));
+			}
+			if (Value.CreatedAt)
+			{
+				Json.Set("createdAt", Write(*Value.CreatedAt));
+			}
+			if (Value.DisplayName)
+			{
+				Json.Set("displayName", Write(*Value.DisplayName));
+			}
+			if (Value.ProfileImageUrl)
+			{
+				Json.Set("profileImageUrl", Write(*Value.ProfileImageUrl));
+			}
+			if (Value.Username)
+			{
+				Json.Set("username", Write(*Value.Username));
 			}
 			return Json;
 		}
@@ -3790,6 +5944,14 @@ namespace Haiven
 				return false;
 			}
 			Channel Result;
+			if (const FJson* Value = Json.Find("canSend"))
+			{
+				if (!Read(*Value, Result.CanSend, Error))
+				{
+					Error = "canSend: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("hasUnread"))
 			{
 				if (!Read(*Value, Result.HasUnread, Error))
@@ -3829,6 +5991,10 @@ namespace Haiven
 		inline FJson Write(const Channel& Value)
 		{
 			FJson Json = FJson::MakeObject();
+			if (Value.CanSend)
+			{
+				Json.Set("canSend", Write(*Value.CanSend));
+			}
 			if (Value.HasUnread)
 			{
 				Json.Set("hasUnread", Write(*Value.HasUnread));
@@ -3844,6 +6010,150 @@ namespace Haiven
 			if (Value.Name)
 			{
 				Json.Set("name", Write(*Value.Name));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, ChannelAudience& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			ChannelAudience Result;
+			if (const FJson* Value = Json.Find("send"))
+			{
+				if (!Read(*Value, Result.Send, Error))
+				{
+					Error = "send: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("view"))
+			{
+				if (!Read(*Value, Result.View, Error))
+				{
+					Error = "view: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const ChannelAudience& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Send)
+			{
+				Json.Set("send", Write(*Value.Send));
+			}
+			if (Value.View)
+			{
+				Json.Set("view", Write(*Value.View));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, ChannelResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			ChannelResponse Result;
+			if (const FJson* Value = Json.Find("audience"))
+			{
+				if (!Read(*Value, Result.Audience, Error))
+				{
+					Error = "audience: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("canSend"))
+			{
+				if (!Read(*Value, Result.CanSend, Error))
+				{
+					Error = "canSend: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("category"))
+			{
+				if (!Read(*Value, Result.Category, Error))
+				{
+					Error = "category: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("channelType"))
+			{
+				if (!Read(*Value, Result.ChannelType, Error))
+				{
+					Error = "channelType: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("position"))
+			{
+				if (!Read(*Value, Result.Position, Error))
+				{
+					Error = "position: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const ChannelResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Audience)
+			{
+				Json.Set("audience", Write(*Value.Audience));
+			}
+			if (Value.CanSend)
+			{
+				Json.Set("canSend", Write(*Value.CanSend));
+			}
+			if (Value.Category)
+			{
+				Json.Set("category", Write(*Value.Category));
+			}
+			if (Value.ChannelType)
+			{
+				Json.Set("channelType", Write(*Value.ChannelType));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.Name)
+			{
+				Json.Set("name", Write(*Value.Name));
+			}
+			if (Value.Position)
+			{
+				Json.Set("position", Write(*Value.Position));
 			}
 			return Json;
 		}
@@ -4000,6 +6310,22 @@ namespace Haiven
 				return false;
 			}
 			CommunitiesListResponse Result;
+			if (const FJson* Value = Json.Find("activeNowCount"))
+			{
+				if (!Read(*Value, Result.ActiveNowCount, Error))
+				{
+					Error = "activeNowCount: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("appId"))
+			{
+				if (!Read(*Value, Result.AppId, Error))
+				{
+					Error = "appId: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("channels"))
 			{
 				if (!Read(*Value, Result.Channels, Error))
@@ -4029,6 +6355,30 @@ namespace Haiven
 				if (!Read(*Value, Result.Id, Error))
 				{
 					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("isOfficial"))
+			{
+				if (!Read(*Value, Result.IsOfficial, Error))
+				{
+					Error = "isOfficial: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("joinPolicy"))
+			{
+				if (!Read(*Value, Result.JoinPolicy, Error))
+				{
+					Error = "joinPolicy: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("lastActiveAt"))
+			{
+				if (!Read(*Value, Result.LastActiveAt, Error))
+				{
+					Error = "lastActiveAt: " + Error;
 					return false;
 				}
 			}
@@ -4072,6 +6422,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("visibility"))
+			{
+				if (!Read(*Value, Result.Visibility, Error))
+				{
+					Error = "visibility: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
@@ -4079,6 +6437,14 @@ namespace Haiven
 		inline FJson Write(const CommunitiesListResponse& Value)
 		{
 			FJson Json = FJson::MakeObject();
+			if (Value.ActiveNowCount)
+			{
+				Json.Set("activeNowCount", Write(*Value.ActiveNowCount));
+			}
+			if (Value.AppId)
+			{
+				Json.Set("appId", Write(*Value.AppId));
+			}
 			if (Value.Channels)
 			{
 				Json.Set("channels", Write(*Value.Channels));
@@ -4094,6 +6460,18 @@ namespace Haiven
 			if (Value.Id)
 			{
 				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.IsOfficial)
+			{
+				Json.Set("isOfficial", Write(*Value.IsOfficial));
+			}
+			if (Value.JoinPolicy)
+			{
+				Json.Set("joinPolicy", Write(*Value.JoinPolicy));
+			}
+			if (Value.LastActiveAt)
+			{
+				Json.Set("lastActiveAt", Write(*Value.LastActiveAt));
 			}
 			if (Value.MemberCount)
 			{
@@ -4114,6 +6492,10 @@ namespace Haiven
 			if (Value.OwnerType)
 			{
 				Json.Set("ownerType", Write(*Value.OwnerType));
+			}
+			if (Value.Visibility)
+			{
+				Json.Set("visibility", Write(*Value.Visibility));
 			}
 			return Json;
 		}
@@ -4172,6 +6554,60 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, Emoji& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Emoji Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("imageUrl"))
+			{
+				if (!Read(*Value, Result.ImageUrl, Error))
+				{
+					Error = "imageUrl: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Emoji& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.ImageUrl)
+			{
+				Json.Set("imageUrl", Write(*Value.ImageUrl));
+			}
+			if (Value.Name)
+			{
+				Json.Set("name", Write(*Value.Name));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, CommunityGroupSummary& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -4185,6 +6621,14 @@ namespace Haiven
 				if (!Read(*Value, Result.Color, Error))
 				{
 					Error = "color: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("icon"))
+			{
+				if (!Read(*Value, Result.Icon, Error))
+				{
+					Error = "icon: " + Error;
 					return false;
 				}
 			}
@@ -4215,6 +6659,10 @@ namespace Haiven
 			{
 				Json.Set("color", Write(*Value.Color));
 			}
+			if (Value.Icon)
+			{
+				Json.Set("icon", Write(*Value.Icon));
+			}
 			if (Value.Id)
 			{
 				Json.Set("id", Write(*Value.Id));
@@ -4222,6 +6670,114 @@ namespace Haiven
 			if (Value.Name)
 			{
 				Json.Set("name", Write(*Value.Name));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, CommunityJoinRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CommunityJoinRequest Result;
+			if (const FJson* Value = Json.Find("createdAt"))
+			{
+				if (!Read(*Value, Result.CreatedAt, Error))
+				{
+					Error = "createdAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("user"))
+			{
+				if (!Read(*Value, Result.User, Error))
+				{
+					Error = "user: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CommunityJoinRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.CreatedAt)
+			{
+				Json.Set("createdAt", Write(*Value.CreatedAt));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.User)
+			{
+				Json.Set("user", Write(*Value.User));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, CommunityJoinRequestsPage& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CommunityJoinRequestsPage Result;
+			if (const FJson* Value = Json.Find("count"))
+			{
+				if (!Read(*Value, Result.Count, Error))
+				{
+					Error = "count: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("nextCursor"))
+			{
+				if (!Read(*Value, Result.NextCursor, Error))
+				{
+					Error = "nextCursor: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("requests"))
+			{
+				if (!Read(*Value, Result.Requests, Error))
+				{
+					Error = "requests: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CommunityJoinRequestsPage& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Count)
+			{
+				Json.Set("count", Write(*Value.Count));
+			}
+			if (Value.NextCursor)
+			{
+				Json.Set("nextCursor", Write(*Value.NextCursor));
+			}
+			if (Value.Requests)
+			{
+				Json.Set("requests", Write(*Value.Requests));
 			}
 			return Json;
 		}
@@ -4350,6 +6906,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("icon"))
+			{
+				if (!Read(*Value, Result.Icon, Error))
+				{
+					Error = "icon: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -4376,6 +6940,10 @@ namespace Haiven
 			if (Value.Color)
 			{
 				Json.Set("color", Write(*Value.Color));
+			}
+			if (Value.Icon)
+			{
+				Json.Set("icon", Write(*Value.Icon));
 			}
 			if (Value.Id)
 			{
@@ -4556,6 +7124,48 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, CommunityReportRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CommunityReportRequest Result;
+			if (const FJson* Value = Json.Find("details"))
+			{
+				if (!Read(*Value, Result.Details, Error))
+				{
+					Error = "details: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("reason"))
+			{
+				if (!Read(*Value, Result.Reason, Error))
+				{
+					Error = "reason: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CommunityReportRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Details)
+			{
+				Json.Set("details", Write(*Value.Details));
+			}
+			if (Value.Reason)
+			{
+				Json.Set("reason", Write(*Value.Reason));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, CommunityResponse& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -4564,6 +7174,14 @@ namespace Haiven
 				return false;
 			}
 			CommunityResponse Result;
+			if (const FJson* Value = Json.Find("appId"))
+			{
+				if (!Read(*Value, Result.AppId, Error))
+				{
+					Error = "appId: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("coverUrl"))
 			{
 				if (!Read(*Value, Result.CoverUrl, Error))
@@ -4588,6 +7206,22 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("isOfficial"))
+			{
+				if (!Read(*Value, Result.IsOfficial, Error))
+				{
+					Error = "isOfficial: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("joinPolicy"))
+			{
+				if (!Read(*Value, Result.JoinPolicy, Error))
+				{
+					Error = "joinPolicy: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("name"))
 			{
 				if (!Read(*Value, Result.Name, Error))
@@ -4604,6 +7238,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("visibility"))
+			{
+				if (!Read(*Value, Result.Visibility, Error))
+				{
+					Error = "visibility: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
@@ -4611,6 +7253,10 @@ namespace Haiven
 		inline FJson Write(const CommunityResponse& Value)
 		{
 			FJson Json = FJson::MakeObject();
+			if (Value.AppId)
+			{
+				Json.Set("appId", Write(*Value.AppId));
+			}
 			if (Value.CoverUrl)
 			{
 				Json.Set("coverUrl", Write(*Value.CoverUrl));
@@ -4623,6 +7269,14 @@ namespace Haiven
 			{
 				Json.Set("id", Write(*Value.Id));
 			}
+			if (Value.IsOfficial)
+			{
+				Json.Set("isOfficial", Write(*Value.IsOfficial));
+			}
+			if (Value.JoinPolicy)
+			{
+				Json.Set("joinPolicy", Write(*Value.JoinPolicy));
+			}
 			if (Value.Name)
 			{
 				Json.Set("name", Write(*Value.Name));
@@ -4630,6 +7284,10 @@ namespace Haiven
 			if (Value.OwnerUserId)
 			{
 				Json.Set("ownerUserId", Write(*Value.OwnerUserId));
+			}
+			if (Value.Visibility)
+			{
+				Json.Set("visibility", Write(*Value.Visibility));
 			}
 			return Json;
 		}
@@ -4658,6 +7316,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("previousMessagesPerDay"))
+			{
+				if (!Read(*Value, Result.PreviousMessagesPerDay, Error))
+				{
+					Error = "previousMessagesPerDay: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("reportsCount"))
 			{
 				if (!Read(*Value, Result.ReportsCount, Error))
@@ -4681,9 +7347,109 @@ namespace Haiven
 			{
 				Json.Set("messagesPerDay", Write(*Value.MessagesPerDay));
 			}
+			if (Value.PreviousMessagesPerDay)
+			{
+				Json.Set("previousMessagesPerDay", Write(*Value.PreviousMessagesPerDay));
+			}
 			if (Value.ReportsCount)
 			{
 				Json.Set("reportsCount", Write(*Value.ReportsCount));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, UploadedPart& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			UploadedPart Result;
+			if (const FJson* Value = Json.Find("etag"))
+			{
+				if (!Read(*Value, Result.Etag, Error))
+				{
+					Error = "etag: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("partNumber"))
+			{
+				if (!Read(*Value, Result.PartNumber, Error))
+				{
+					Error = "partNumber: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const UploadedPart& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Etag)
+			{
+				Json.Set("etag", Write(*Value.Etag));
+			}
+			if (Value.PartNumber)
+			{
+				Json.Set("partNumber", Write(*Value.PartNumber));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, CompletedUpload& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CompletedUpload Result;
+			if (const FJson* Value = Json.Find("mediaId"))
+			{
+				if (!Read(*Value, Result.MediaId, Error))
+				{
+					Error = "mediaId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("parts"))
+			{
+				if (!Read(*Value, Result.Parts, Error))
+				{
+					Error = "parts: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("uploadId"))
+			{
+				if (!Read(*Value, Result.UploadId, Error))
+				{
+					Error = "uploadId: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CompletedUpload& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.MediaId)
+			{
+				Json.Set("mediaId", Write(*Value.MediaId));
+			}
+			if (Value.Parts)
+			{
+				Json.Set("parts", Write(*Value.Parts));
+			}
+			if (Value.UploadId)
+			{
+				Json.Set("uploadId", Write(*Value.UploadId));
 			}
 			return Json;
 		}
@@ -4701,6 +7467,14 @@ namespace Haiven
 				if (!Read(*Value, Result.MediaIDs, Error))
 				{
 					Error = "mediaIDs: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("uploads"))
+			{
+				if (!Read(*Value, Result.Uploads, Error))
+				{
+					Error = "uploads: " + Error;
 					return false;
 				}
 			}
@@ -4722,6 +7496,10 @@ namespace Haiven
 			if (Value.MediaIDs)
 			{
 				Json.Set("mediaIDs", Write(*Value.MediaIDs));
+			}
+			if (Value.Uploads)
+			{
+				Json.Set("uploads", Write(*Value.Uploads));
 			}
 			if (Value.VideoThumbnails)
 			{
@@ -4982,6 +7760,72 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, ConsumeItemResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			ConsumeItemResponse Result;
+			if (const FJson* Value = Json.Find("eventId"))
+			{
+				if (!Read(*Value, Result.EventId, Error))
+				{
+					Error = "eventId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("itemRef"))
+			{
+				if (!Read(*Value, Result.ItemRef, Error))
+				{
+					Error = "itemRef: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("remaining"))
+			{
+				if (!Read(*Value, Result.Remaining, Error))
+				{
+					Error = "remaining: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("revision"))
+			{
+				if (!Read(*Value, Result.Revision, Error))
+				{
+					Error = "revision: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const ConsumeItemResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.EventId)
+			{
+				Json.Set("eventId", Write(*Value.EventId));
+			}
+			if (Value.ItemRef)
+			{
+				Json.Set("itemRef", Write(*Value.ItemRef));
+			}
+			if (Value.Remaining)
+			{
+				Json.Set("remaining", Write(*Value.Remaining));
+			}
+			if (Value.Revision)
+			{
+				Json.Set("revision", Write(*Value.Revision));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, StoreArtItemResponse& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5198,6 +8042,22 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("partSize"))
+			{
+				if (!Read(*Value, Result.PartSize, Error))
+				{
+					Error = "partSize: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("partUrls"))
+			{
+				if (!Read(*Value, Result.PartUrls, Error))
+				{
+					Error = "partUrls: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("presignedUrl"))
 			{
 				if (!Read(*Value, Result.PresignedUrl, Error))
@@ -5238,6 +8098,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("uploadId"))
+			{
+				if (!Read(*Value, Result.UploadId, Error))
+				{
+					Error = "uploadId: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
@@ -5265,6 +8133,14 @@ namespace Haiven
 			{
 				Json.Set("id", Write(*Value.Id));
 			}
+			if (Value.PartSize)
+			{
+				Json.Set("partSize", Write(*Value.PartSize));
+			}
+			if (Value.PartUrls)
+			{
+				Json.Set("partUrls", Write(*Value.PartUrls));
+			}
 			if (Value.PresignedUrl)
 			{
 				Json.Set("presignedUrl", Write(*Value.PresignedUrl));
@@ -5284,6 +8160,10 @@ namespace Haiven
 			if (Value.ThumbnailPresignedUrl)
 			{
 				Json.Set("thumbnailPresignedUrl", Write(*Value.ThumbnailPresignedUrl));
+			}
+			if (Value.UploadId)
+			{
+				Json.Set("uploadId", Write(*Value.UploadId));
 			}
 			return Json;
 		}
@@ -5572,6 +8452,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("fileSize"))
+			{
+				if (!Read(*Value, Result.FileSize, Error))
+				{
+					Error = "fileSize: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -5622,6 +8510,10 @@ namespace Haiven
 			if (Value.FileExt)
 			{
 				Json.Set("fileExt", Write(*Value.FileExt));
+			}
+			if (Value.FileSize)
+			{
+				Json.Set("fileSize", Write(*Value.FileSize));
 			}
 			if (Value.Id)
 			{
@@ -6226,6 +9118,22 @@ namespace Haiven
 				return false;
 			}
 			CreateCommunityRequest Result;
+			if (const FJson* Value = Json.Find("appId"))
+			{
+				if (!Read(*Value, Result.AppId, Error))
+				{
+					Error = "appId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("joinPolicy"))
+			{
+				if (!Read(*Value, Result.JoinPolicy, Error))
+				{
+					Error = "joinPolicy: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("name"))
 			{
 				if (!Read(*Value, Result.Name, Error))
@@ -6234,6 +9142,19 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("visibility"))
+			{
+				if (!Read(*Value, Result.Visibility, Error))
+				{
+					Error = "visibility: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "visibility: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
@@ -6241,10 +9162,19 @@ namespace Haiven
 		inline FJson Write(const CreateCommunityRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
+			if (Value.AppId)
+			{
+				Json.Set("appId", Write(*Value.AppId));
+			}
+			if (Value.JoinPolicy)
+			{
+				Json.Set("joinPolicy", Write(*Value.JoinPolicy));
+			}
 			if (Value.Name)
 			{
 				Json.Set("name", Write(*Value.Name));
 			}
+			Json.Set("visibility", Write(Value.Visibility));
 			return Json;
 		}
 
@@ -6384,6 +9314,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("icon"))
+			{
+				if (!Read(*Value, Result.Icon, Error))
+				{
+					Error = "icon: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("name"))
 			{
 				if (!Read(*Value, Result.Name, Error))
@@ -6402,6 +9340,10 @@ namespace Haiven
 			if (Value.Color)
 			{
 				Json.Set("color", Write(*Value.Color));
+			}
+			if (Value.Icon)
+			{
+				Json.Set("icon", Write(*Value.Icon));
 			}
 			if (Value.Name)
 			{
@@ -6629,6 +9571,100 @@ namespace Haiven
 			{
 				Json.Set("presignedUrl", Write(*Value.PresignedUrl));
 			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, CreateItemRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CreateItemRequest Result;
+			if (const FJson* Value = Json.Find("assetRef"))
+			{
+				if (!Read(*Value, Result.AssetRef, Error))
+				{
+					Error = "assetRef: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("consumable"))
+			{
+				if (!Read(*Value, Result.Consumable, Error))
+				{
+					Error = "consumable: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("consumeAccess"))
+			{
+				if (!Read(*Value, Result.ConsumeAccess, Error))
+				{
+					Error = "consumeAccess: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "displayName: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("grantAccess"))
+			{
+				if (!Read(*Value, Result.GrantAccess, Error))
+				{
+					Error = "grantAccess: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("ref"))
+			{
+				if (!Read(*Value, Result.Ref, Error))
+				{
+					Error = "ref: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "ref: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CreateItemRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.AssetRef)
+			{
+				Json.Set("assetRef", Write(*Value.AssetRef));
+			}
+			if (Value.Consumable)
+			{
+				Json.Set("consumable", Write(*Value.Consumable));
+			}
+			if (Value.ConsumeAccess)
+			{
+				Json.Set("consumeAccess", Write(*Value.ConsumeAccess));
+			}
+			Json.Set("displayName", Write(Value.DisplayName));
+			if (Value.GrantAccess)
+			{
+				Json.Set("grantAccess", Write(*Value.GrantAccess));
+			}
+			Json.Set("ref", Write(Value.Ref));
 			return Json;
 		}
 
@@ -6918,6 +9954,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("icon"))
+			{
+				if (!Read(*Value, Result.Icon, Error))
+				{
+					Error = "icon: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("name"))
 			{
 				if (!Read(*Value, Result.Name, Error))
@@ -6944,6 +9988,10 @@ namespace Haiven
 			if (Value.Color)
 			{
 				Json.Set("color", Write(*Value.Color));
+			}
+			if (Value.Icon)
+			{
+				Json.Set("icon", Write(*Value.Icon));
 			}
 			if (Value.Name)
 			{
@@ -7742,6 +10790,66 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, CustomEmoji& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			CustomEmoji Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("imageUrl"))
+			{
+				if (!Read(*Value, Result.ImageUrl, Error))
+				{
+					Error = "imageUrl: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "imageUrl: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "name: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const CustomEmoji& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("id", Write(Value.Id));
+			Json.Set("imageUrl", Write(Value.ImageUrl));
+			Json.Set("name", Write(Value.Name));
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, DMMember& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7850,6 +10958,84 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, DMListing& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			DMListing Result;
+			if (const FJson* Value = Json.Find("channelId"))
+			{
+				if (!Read(*Value, Result.ChannelId, Error))
+				{
+					Error = "channelId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("friend"))
+			{
+				if (!Read(*Value, Result.Friend, Error))
+				{
+					Error = "friend: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("hasUnread"))
+			{
+				if (!Read(*Value, Result.HasUnread, Error))
+				{
+					Error = "hasUnread: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("lastMessageAt"))
+			{
+				if (!Read(*Value, Result.LastMessageAt, Error))
+				{
+					Error = "lastMessageAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("readOnly"))
+			{
+				if (!Read(*Value, Result.ReadOnly, Error))
+				{
+					Error = "readOnly: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const DMListing& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.ChannelId)
+			{
+				Json.Set("channelId", Write(*Value.ChannelId));
+			}
+			if (Value.Friend)
+			{
+				Json.Set("friend", Write(*Value.Friend));
+			}
+			if (Value.HasUnread)
+			{
+				Json.Set("hasUnread", Write(*Value.HasUnread));
+			}
+			if (Value.LastMessageAt)
+			{
+				Json.Set("lastMessageAt", Write(*Value.LastMessageAt));
+			}
+			if (Value.ReadOnly)
+			{
+				Json.Set("readOnly", Write(*Value.ReadOnly));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, Definition& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7900,6 +11086,84 @@ namespace Haiven
 			if (Value.Scope)
 			{
 				Json.Set("scope", Write(*Value.Scope));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, DemoTemplateErrorResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			DemoTemplateErrorResponse Result;
+			if (const FJson* Value = Json.Find("code"))
+			{
+				if (!Read(*Value, Result.Code, Error))
+				{
+					Error = "code: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("message"))
+			{
+				if (!Read(*Value, Result.Message, Error))
+				{
+					Error = "message: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("reason"))
+			{
+				if (!Read(*Value, Result.Reason, Error))
+				{
+					Error = "reason: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("requestId"))
+			{
+				if (!Read(*Value, Result.RequestId, Error))
+				{
+					Error = "requestId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("status"))
+			{
+				if (!Read(*Value, Result.Status, Error))
+				{
+					Error = "status: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const DemoTemplateErrorResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Code)
+			{
+				Json.Set("code", Write(*Value.Code));
+			}
+			if (Value.Message)
+			{
+				Json.Set("message", Write(*Value.Message));
+			}
+			if (Value.Reason)
+			{
+				Json.Set("reason", Write(*Value.Reason));
+			}
+			if (Value.RequestId)
+			{
+				Json.Set("requestId", Write(*Value.RequestId));
+			}
+			if (Value.Status)
+			{
+				Json.Set("status", Write(*Value.Status));
 			}
 			return Json;
 		}
@@ -8144,6 +11408,144 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, EngineSnapshot& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			EngineSnapshot Result;
+			if (const FJson* Value = Json.Find("adapter"))
+			{
+				if (!Read(*Value, Result.Adapter, Error))
+				{
+					Error = "adapter: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("category"))
+			{
+				if (!Read(*Value, Result.Category, Error))
+				{
+					Error = "category: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("confidence"))
+			{
+				if (!Read(*Value, Result.Confidence, Error))
+				{
+					Error = "confidence: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("matchedIndicators"))
+			{
+				if (!Read(*Value, Result.MatchedIndicators, Error))
+				{
+					Error = "matchedIndicators: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("mode"))
+			{
+				if (!Read(*Value, Result.Mode, Error))
+				{
+					Error = "mode: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("rationale"))
+			{
+				if (!Read(*Value, Result.Rationale, Error))
+				{
+					Error = "rationale: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("severity"))
+			{
+				if (!Read(*Value, Result.Severity, Error))
+				{
+					Error = "severity: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("signalSummary"))
+			{
+				if (!Read(*Value, Result.SignalSummary, Error))
+				{
+					Error = "signalSummary: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("version"))
+			{
+				if (!Read(*Value, Result.Version, Error))
+				{
+					Error = "version: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const EngineSnapshot& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Adapter)
+			{
+				Json.Set("adapter", Write(*Value.Adapter));
+			}
+			if (Value.Category)
+			{
+				Json.Set("category", Write(*Value.Category));
+			}
+			if (Value.Confidence)
+			{
+				Json.Set("confidence", Write(*Value.Confidence));
+			}
+			if (Value.MatchedIndicators)
+			{
+				Json.Set("matchedIndicators", Write(*Value.MatchedIndicators));
+			}
+			if (Value.Mode)
+			{
+				Json.Set("mode", Write(*Value.Mode));
+			}
+			if (Value.Name)
+			{
+				Json.Set("name", Write(*Value.Name));
+			}
+			if (Value.Rationale)
+			{
+				Json.Set("rationale", Write(*Value.Rationale));
+			}
+			if (Value.Severity)
+			{
+				Json.Set("severity", Write(*Value.Severity));
+			}
+			if (Value.SignalSummary)
+			{
+				Json.Set("signalSummary", Write(*Value.SignalSummary));
+			}
+			if (Value.Version)
+			{
+				Json.Set("version", Write(*Value.Version));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, EntityInfo& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8181,6 +11583,14 @@ namespace Haiven
 				if (!Read(*Value, Result.Id, Error))
 				{
 					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("isOfficial"))
+			{
+				if (!Read(*Value, Result.IsOfficial, Error))
+				{
+					Error = "isOfficial: " + Error;
 					return false;
 				}
 			}
@@ -8231,6 +11641,10 @@ namespace Haiven
 			{
 				Json.Set("id", Write(*Value.Id));
 			}
+			if (Value.IsOfficial)
+			{
+				Json.Set("isOfficial", Write(*Value.IsOfficial));
+			}
 			if (Value.MemberCount)
 			{
 				Json.Set("memberCount", Write(*Value.MemberCount));
@@ -8270,6 +11684,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("reason"))
+			{
+				if (!Read(*Value, Result.Reason, Error))
+				{
+					Error = "reason: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("requestId"))
 			{
 				if (!Read(*Value, Result.RequestId, Error))
@@ -8300,6 +11722,10 @@ namespace Haiven
 			if (Value.Message)
 			{
 				Json.Set("message", Write(*Value.Message));
+			}
+			if (Value.Reason)
+			{
+				Json.Set("reason", Write(*Value.Reason));
 			}
 			if (Value.RequestId)
 			{
@@ -8854,6 +12280,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("releaseKind"))
+			{
+				if (!Read(*Value, Result.ReleaseKind, Error))
+				{
+					Error = "releaseKind: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("shortDescription"))
 			{
 				if (!Read(*Value, Result.ShortDescription, Error))
@@ -8908,6 +12342,10 @@ namespace Haiven
 			if (Value.ReleaseDate)
 			{
 				Json.Set("releaseDate", Write(*Value.ReleaseDate));
+			}
+			if (Value.ReleaseKind)
+			{
+				Json.Set("releaseKind", Write(*Value.ReleaseKind));
 			}
 			if (Value.ShortDescription)
 			{
@@ -8970,6 +12408,14 @@ namespace Haiven
 				return false;
 			}
 			FederatedResultResponse Result;
+			if (const FJson* Value = Json.Find("accessToken"))
+			{
+				if (!Read(*Value, Result.AccessToken, Error))
+				{
+					Error = "accessToken: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("continuationToken"))
 			{
 				if (!Read(*Value, Result.ContinuationToken, Error))
@@ -9002,6 +12448,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("refreshToken"))
+			{
+				if (!Read(*Value, Result.RefreshToken, Error))
+				{
+					Error = "refreshToken: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
@@ -9009,6 +12463,10 @@ namespace Haiven
 		inline FJson Write(const FederatedResultResponse& Value)
 		{
 			FJson Json = FJson::MakeObject();
+			if (Value.AccessToken)
+			{
+				Json.Set("accessToken", Write(*Value.AccessToken));
+			}
 			if (Value.ContinuationToken)
 			{
 				Json.Set("continuationToken", Write(*Value.ContinuationToken));
@@ -9024,6 +12482,94 @@ namespace Haiven
 			if (Value.Provider)
 			{
 				Json.Set("provider", Write(*Value.Provider));
+			}
+			if (Value.RefreshToken)
+			{
+				Json.Set("refreshToken", Write(*Value.RefreshToken));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, FeedbackRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			FeedbackRequest Result;
+			if (const FJson* Value = Json.Find("label"))
+			{
+				if (!Read(*Value, Result.Label, Error))
+				{
+					Error = "label: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const FeedbackRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Label)
+			{
+				Json.Set("label", Write(*Value.Label));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, FeedbackResult& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			FeedbackResult Result;
+			if (const FJson* Value = Json.Find("label"))
+			{
+				if (!Read(*Value, Result.Label, Error))
+				{
+					Error = "label: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("runId"))
+			{
+				if (!Read(*Value, Result.RunId, Error))
+				{
+					Error = "runId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("saved"))
+			{
+				if (!Read(*Value, Result.Saved, Error))
+				{
+					Error = "saved: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const FeedbackResult& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Label)
+			{
+				Json.Set("label", Write(*Value.Label));
+			}
+			if (Value.RunId)
+			{
+				Json.Set("runId", Write(*Value.RunId));
+			}
+			if (Value.Saved)
+			{
+				Json.Set("saved", Write(*Value.Saved));
 			}
 			return Json;
 		}
@@ -9066,6 +12612,114 @@ namespace Haiven
 			if (Value.RawContent)
 			{
 				Json.Set("rawContent", Write(*Value.RawContent));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Reactor& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Reactor Result;
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Reactor& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.DisplayName)
+			{
+				Json.Set("displayName", Write(*Value.DisplayName));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Reaction& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Reaction Result;
+			if (const FJson* Value = Json.Find("count"))
+			{
+				if (!Read(*Value, Result.Count, Error))
+				{
+					Error = "count: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("emoji"))
+			{
+				if (!Read(*Value, Result.Emoji, Error))
+				{
+					Error = "emoji: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("me"))
+			{
+				if (!Read(*Value, Result.Me, Error))
+				{
+					Error = "me: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("users"))
+			{
+				if (!Read(*Value, Result.Users, Error))
+				{
+					Error = "users: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Reaction& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Count)
+			{
+				Json.Set("count", Write(*Value.Count));
+			}
+			if (Value.Emoji)
+			{
+				Json.Set("emoji", Write(*Value.Emoji));
+			}
+			if (Value.Me)
+			{
+				Json.Set("me", Write(*Value.Me));
+			}
+			if (Value.Users)
+			{
+				Json.Set("users", Write(*Value.Users));
 			}
 			return Json;
 		}
@@ -9118,6 +12772,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("customEmoji"))
+			{
+				if (!Read(*Value, Result.CustomEmoji, Error))
+				{
+					Error = "customEmoji: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -9135,6 +12797,14 @@ namespace Haiven
 				if (!Read(*Value, Result.ParentMessageId, Error))
 				{
 					Error = "parentMessageId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("reactions"))
+			{
+				if (!Read(*Value, Result.Reactions, Error))
+				{
+					Error = "reactions: " + Error;
 					return false;
 				}
 			}
@@ -9189,6 +12859,10 @@ namespace Haiven
 			{
 				Json.Set("createdAt", Write(*Value.CreatedAt));
 			}
+			if (Value.CustomEmoji)
+			{
+				Json.Set("customEmoji", Write(*Value.CustomEmoji));
+			}
 			if (Value.Id)
 			{
 				Json.Set("id", Write(*Value.Id));
@@ -9200,6 +12874,10 @@ namespace Haiven
 			if (Value.ParentMessageId)
 			{
 				Json.Set("parentMessageId", Write(*Value.ParentMessageId));
+			}
+			if (Value.Reactions)
+			{
+				Json.Set("reactions", Write(*Value.Reactions));
 			}
 			if (Value.ReplyCount)
 			{
@@ -9293,6 +12971,156 @@ namespace Haiven
 		inline FJson Write(const ForgotPasswordRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
+			if (Value.Username)
+			{
+				Json.Set("username", Write(*Value.Username));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, FriendListing& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			FriendListing Result;
+			if (const FJson* Value = Json.Find("avatarFrame"))
+			{
+				if (!Read(*Value, Result.AvatarFrame, Error))
+				{
+					Error = "avatarFrame: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("createdAt"))
+			{
+				if (!Read(*Value, Result.CreatedAt, Error))
+				{
+					Error = "createdAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("favorite"))
+			{
+				if (!Read(*Value, Result.Favorite, Error))
+				{
+					Error = "favorite: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("friendId"))
+			{
+				if (!Read(*Value, Result.FriendId, Error))
+				{
+					Error = "friendId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("lastSeenAt"))
+			{
+				if (!Read(*Value, Result.LastSeenAt, Error))
+				{
+					Error = "lastSeenAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("presence"))
+			{
+				if (!Read(*Value, Result.Presence, Error))
+				{
+					Error = "presence: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("profileImageUrl"))
+			{
+				if (!Read(*Value, Result.ProfileImageUrl, Error))
+				{
+					Error = "profileImageUrl: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("sortOrder"))
+			{
+				if (!Read(*Value, Result.SortOrder, Error))
+				{
+					Error = "sortOrder: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("username"))
+			{
+				if (!Read(*Value, Result.Username, Error))
+				{
+					Error = "username: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const FriendListing& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.AvatarFrame)
+			{
+				Json.Set("avatarFrame", Write(*Value.AvatarFrame));
+			}
+			if (Value.CreatedAt)
+			{
+				Json.Set("createdAt", Write(*Value.CreatedAt));
+			}
+			if (Value.DisplayName)
+			{
+				Json.Set("displayName", Write(*Value.DisplayName));
+			}
+			if (Value.Favorite)
+			{
+				Json.Set("favorite", Write(*Value.Favorite));
+			}
+			if (Value.FriendId)
+			{
+				Json.Set("friendId", Write(*Value.FriendId));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.LastSeenAt)
+			{
+				Json.Set("lastSeenAt", Write(*Value.LastSeenAt));
+			}
+			if (Value.Presence)
+			{
+				Json.Set("presence", Write(*Value.Presence));
+			}
+			if (Value.ProfileImageUrl)
+			{
+				Json.Set("profileImageUrl", Write(*Value.ProfileImageUrl));
+			}
+			if (Value.SortOrder)
+			{
+				Json.Set("sortOrder", Write(*Value.SortOrder));
+			}
 			if (Value.Username)
 			{
 				Json.Set("username", Write(*Value.Username));
@@ -9546,14 +13374,6 @@ namespace Haiven
 					return false;
 				}
 			}
-			if (const FJson* Value = Json.Find("gameId"))
-			{
-				if (!Read(*Value, Result.GameId, Error))
-				{
-					Error = "gameId: " + Error;
-					return false;
-				}
-			}
 			if (const FJson* Value = Json.Find("gameTitle"))
 			{
 				if (!Read(*Value, Result.GameTitle, Error))
@@ -9586,6 +13406,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("signedOutAt"))
+			{
+				if (!Read(*Value, Result.SignedOutAt, Error))
+				{
+					Error = "signedOutAt: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
@@ -9600,10 +13428,6 @@ namespace Haiven
 			if (Value.ExpiresAt)
 			{
 				Json.Set("expiresAt", Write(*Value.ExpiresAt));
-			}
-			if (Value.GameId)
-			{
-				Json.Set("gameId", Write(*Value.GameId));
 			}
 			if (Value.GameTitle)
 			{
@@ -9620,6 +13444,10 @@ namespace Haiven
 			if (Value.RevokedAt)
 			{
 				Json.Set("revokedAt", Write(*Value.RevokedAt));
+			}
+			if (Value.SignedOutAt)
+			{
+				Json.Set("signedOutAt", Write(*Value.SignedOutAt));
 			}
 			return Json;
 		}
@@ -9696,6 +13524,68 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, GeneratedSettings& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			GeneratedSettings Result;
+			if (const FJson* Value = Json.Find("missing"))
+			{
+				if (!Read(*Value, Result.Missing, Error))
+				{
+					Error = "missing: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("path"))
+			{
+				if (!Read(*Value, Result.Path, Error))
+				{
+					Error = "path: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("schemaVersion"))
+			{
+				if (!Read(*Value, Result.SchemaVersion, Error))
+				{
+					Error = "schemaVersion: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("values"))
+			{
+				Result.Values = Value->Dump();
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const GeneratedSettings& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Missing)
+			{
+				Json.Set("missing", Write(*Value.Missing));
+			}
+			if (Value.Path)
+			{
+				Json.Set("path", Write(*Value.Path));
+			}
+			if (Value.SchemaVersion)
+			{
+				Json.Set("schemaVersion", Write(*Value.SchemaVersion));
+			}
+			if (Value.Values)
+			{
+				Json.Set("values", Detail::WriteRaw(*Value.Values));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, GetBuildPlatformsByIDResponse& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -9738,6 +13628,72 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, GrantItemResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			GrantItemResponse Result;
+			if (const FJson* Value = Json.Find("eventId"))
+			{
+				if (!Read(*Value, Result.EventId, Error))
+				{
+					Error = "eventId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("itemRef"))
+			{
+				if (!Read(*Value, Result.ItemRef, Error))
+				{
+					Error = "itemRef: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("quantity"))
+			{
+				if (!Read(*Value, Result.Quantity, Error))
+				{
+					Error = "quantity: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("revision"))
+			{
+				if (!Read(*Value, Result.Revision, Error))
+				{
+					Error = "revision: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const GrantItemResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.EventId)
+			{
+				Json.Set("eventId", Write(*Value.EventId));
+			}
+			if (Value.ItemRef)
+			{
+				Json.Set("itemRef", Write(*Value.ItemRef));
+			}
+			if (Value.Quantity)
+			{
+				Json.Set("quantity", Write(*Value.Quantity));
+			}
+			if (Value.Revision)
+			{
+				Json.Set("revision", Write(*Value.Revision));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, GroupResponse& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -9767,6 +13723,14 @@ namespace Haiven
 				if (!Read(*Value, Result.CreatedAt, Error))
 				{
 					Error = "createdAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("icon"))
+			{
+				if (!Read(*Value, Result.Icon, Error))
+				{
+					Error = "icon: " + Error;
 					return false;
 				}
 			}
@@ -9812,6 +13776,10 @@ namespace Haiven
 			if (Value.CreatedAt)
 			{
 				Json.Set("createdAt", Write(*Value.CreatedAt));
+			}
+			if (Value.Icon)
+			{
+				Json.Set("icon", Write(*Value.Icon));
 			}
 			if (Value.Id)
 			{
@@ -10196,6 +14164,582 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, InstallRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InstallRequest Result;
+			if (const FJson* Value = Json.Find("appName"))
+			{
+				if (!Read(*Value, Result.AppName, Error))
+				{
+					Error = "appName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("environment"))
+			{
+				if (!Read(*Value, Result.Environment, Error))
+				{
+					Error = "environment: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("manifestDigest"))
+			{
+				if (!Read(*Value, Result.ManifestDigest, Error))
+				{
+					Error = "manifestDigest: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("sdkRelease"))
+			{
+				if (!Read(*Value, Result.SdkRelease, Error))
+				{
+					Error = "sdkRelease: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InstallRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.AppName)
+			{
+				Json.Set("appName", Write(*Value.AppName));
+			}
+			if (Value.Environment)
+			{
+				Json.Set("environment", Write(*Value.Environment));
+			}
+			if (Value.ManifestDigest)
+			{
+				Json.Set("manifestDigest", Write(*Value.ManifestDigest));
+			}
+			if (Value.SdkRelease)
+			{
+				Json.Set("sdkRelease", Write(*Value.SdkRelease));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, InstalledApp& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InstalledApp Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("status"))
+			{
+				if (!Read(*Value, Result.Status, Error))
+				{
+					Error = "status: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InstalledApp& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.Name)
+			{
+				Json.Set("name", Write(*Value.Name));
+			}
+			if (Value.Status)
+			{
+				Json.Set("status", Write(*Value.Status));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, InstalledCommunity& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InstalledCommunity Result;
+			if (const FJson* Value = Json.Find("channelId"))
+			{
+				if (!Read(*Value, Result.ChannelId, Error))
+				{
+					Error = "channelId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InstalledCommunity& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.ChannelId)
+			{
+				Json.Set("channelId", Write(*Value.ChannelId));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, InstalledIntegration& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InstalledIntegration Result;
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("environment"))
+			{
+				if (!Read(*Value, Result.Environment, Error))
+				{
+					Error = "environment: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("loginConfigured"))
+			{
+				if (!Read(*Value, Result.LoginConfigured, Error))
+				{
+					Error = "loginConfigured: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("redirectUris"))
+			{
+				if (!Read(*Value, Result.RedirectUris, Error))
+				{
+					Error = "redirectUris: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InstalledIntegration& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.DisplayName)
+			{
+				Json.Set("displayName", Write(*Value.DisplayName));
+			}
+			if (Value.Environment)
+			{
+				Json.Set("environment", Write(*Value.Environment));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.LoginConfigured)
+			{
+				Json.Set("loginConfigured", Write(*Value.LoginConfigured));
+			}
+			if (Value.RedirectUris)
+			{
+				Json.Set("redirectUris", Write(*Value.RedirectUris));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, InstalledReward& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InstalledReward Result;
+			if (const FJson* Value = Json.Find("active"))
+			{
+				if (!Read(*Value, Result.Active, Error))
+				{
+					Error = "active: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("rewardRef"))
+			{
+				if (!Read(*Value, Result.RewardRef, Error))
+				{
+					Error = "rewardRef: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InstalledReward& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Active)
+			{
+				Json.Set("active", Write(*Value.Active));
+			}
+			if (Value.DisplayName)
+			{
+				Json.Set("displayName", Write(*Value.DisplayName));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.RewardRef)
+			{
+				Json.Set("rewardRef", Write(*Value.RewardRef));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, InstalledTemplate& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InstalledTemplate Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("manifestDigest"))
+			{
+				if (!Read(*Value, Result.ManifestDigest, Error))
+				{
+					Error = "manifestDigest: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("sdkRelease"))
+			{
+				if (!Read(*Value, Result.SdkRelease, Error))
+				{
+					Error = "sdkRelease: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InstalledTemplate& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.ManifestDigest)
+			{
+				Json.Set("manifestDigest", Write(*Value.ManifestDigest));
+			}
+			if (Value.SdkRelease)
+			{
+				Json.Set("sdkRelease", Write(*Value.SdkRelease));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, InstallResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InstallResponse Result;
+			if (const FJson* Value = Json.Find("app"))
+			{
+				if (!Read(*Value, Result.App, Error))
+				{
+					Error = "app: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("community"))
+			{
+				if (!Read(*Value, Result.Community, Error))
+				{
+					Error = "community: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("integration"))
+			{
+				if (!Read(*Value, Result.Integration, Error))
+				{
+					Error = "integration: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("rewards"))
+			{
+				if (!Read(*Value, Result.Rewards, Error))
+				{
+					Error = "rewards: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("settings"))
+			{
+				if (!Read(*Value, Result.Settings, Error))
+				{
+					Error = "settings: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("template"))
+			{
+				if (!Read(*Value, Result.Template, Error))
+				{
+					Error = "template: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InstallResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.App)
+			{
+				Json.Set("app", Write(*Value.App));
+			}
+			if (Value.Community)
+			{
+				Json.Set("community", Write(*Value.Community));
+			}
+			if (Value.Integration)
+			{
+				Json.Set("integration", Write(*Value.Integration));
+			}
+			if (Value.Rewards)
+			{
+				Json.Set("rewards", Write(*Value.Rewards));
+			}
+			if (Value.Settings)
+			{
+				Json.Set("settings", Write(*Value.Settings));
+			}
+			if (Value.Template)
+			{
+				Json.Set("template", Write(*Value.Template));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, InstalledTemplateResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InstalledTemplateResponse Result;
+			if (const FJson* Value = Json.Find("app"))
+			{
+				if (!Read(*Value, Result.App, Error))
+				{
+					Error = "app: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("community"))
+			{
+				if (!Read(*Value, Result.Community, Error))
+				{
+					Error = "community: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("installedAt"))
+			{
+				if (!Read(*Value, Result.InstalledAt, Error))
+				{
+					Error = "installedAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("integration"))
+			{
+				if (!Read(*Value, Result.Integration, Error))
+				{
+					Error = "integration: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("pinnedRelease"))
+			{
+				if (!Read(*Value, Result.PinnedRelease, Error))
+				{
+					Error = "pinnedRelease: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("rewards"))
+			{
+				if (!Read(*Value, Result.Rewards, Error))
+				{
+					Error = "rewards: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("settings"))
+			{
+				if (!Read(*Value, Result.Settings, Error))
+				{
+					Error = "settings: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("syncedAt"))
+			{
+				if (!Read(*Value, Result.SyncedAt, Error))
+				{
+					Error = "syncedAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("template"))
+			{
+				if (!Read(*Value, Result.Template, Error))
+				{
+					Error = "template: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InstalledTemplateResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.App)
+			{
+				Json.Set("app", Write(*Value.App));
+			}
+			if (Value.Community)
+			{
+				Json.Set("community", Write(*Value.Community));
+			}
+			if (Value.InstalledAt)
+			{
+				Json.Set("installedAt", Write(*Value.InstalledAt));
+			}
+			if (Value.Integration)
+			{
+				Json.Set("integration", Write(*Value.Integration));
+			}
+			if (Value.PinnedRelease)
+			{
+				Json.Set("pinnedRelease", Write(*Value.PinnedRelease));
+			}
+			if (Value.Rewards)
+			{
+				Json.Set("rewards", Write(*Value.Rewards));
+			}
+			if (Value.Settings)
+			{
+				Json.Set("settings", Write(*Value.Settings));
+			}
+			if (Value.SyncedAt)
+			{
+				Json.Set("syncedAt", Write(*Value.SyncedAt));
+			}
+			if (Value.Template)
+			{
+				Json.Set("template", Write(*Value.Template));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, SDKHealthResponse& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -10209,6 +14753,14 @@ namespace Haiven
 				if (!Read(*Value, Result.Events24h, Error))
 				{
 					Error = "events24h: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("lastConnectedAt"))
+			{
+				if (!Read(*Value, Result.LastConnectedAt, Error))
+				{
+					Error = "lastConnectedAt: " + Error;
 					return false;
 				}
 			}
@@ -10270,6 +14822,10 @@ namespace Haiven
 			if (Value.Events24h)
 			{
 				Json.Set("events24h", Write(*Value.Events24h));
+			}
+			if (Value.LastConnectedAt)
+			{
+				Json.Set("lastConnectedAt", Write(*Value.LastConnectedAt));
 			}
 			if (Value.LastSeenAt)
 			{
@@ -10462,11 +15018,27 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("operatorManaged"))
+			{
+				if (!Read(*Value, Result.OperatorManaged, Error))
+				{
+					Error = "operatorManaged: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("redirectUris"))
 			{
 				if (!Read(*Value, Result.RedirectUris, Error))
 				{
 					Error = "redirectUris: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("webOrigins"))
+			{
+				if (!Read(*Value, Result.WebOrigins, Error))
+				{
+					Error = "webOrigins: " + Error;
 					return false;
 				}
 			}
@@ -10501,9 +15073,17 @@ namespace Haiven
 			{
 				Json.Set("loginConfigured", Write(*Value.LoginConfigured));
 			}
+			if (Value.OperatorManaged)
+			{
+				Json.Set("operatorManaged", Write(*Value.OperatorManaged));
+			}
 			if (Value.RedirectUris)
 			{
 				Json.Set("redirectUris", Write(*Value.RedirectUris));
+			}
+			if (Value.WebOrigins)
+			{
+				Json.Set("webOrigins", Write(*Value.WebOrigins));
 			}
 			return Json;
 		}
@@ -10784,6 +15364,150 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, InventoryItemResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InventoryItemResponse Result;
+			if (const FJson* Value = Json.Find("consumable"))
+			{
+				if (!Read(*Value, Result.Consumable, Error))
+				{
+					Error = "consumable: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("consumeAccess"))
+			{
+				if (!Read(*Value, Result.ConsumeAccess, Error))
+				{
+					Error = "consumeAccess: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("kind"))
+			{
+				if (!Read(*Value, Result.Kind, Error))
+				{
+					Error = "kind: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("quantity"))
+			{
+				if (!Read(*Value, Result.Quantity, Error))
+				{
+					Error = "quantity: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("ref"))
+			{
+				if (!Read(*Value, Result.Ref, Error))
+				{
+					Error = "ref: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("source"))
+			{
+				if (!Read(*Value, Result.Source, Error))
+				{
+					Error = "source: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InventoryItemResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Consumable)
+			{
+				Json.Set("consumable", Write(*Value.Consumable));
+			}
+			if (Value.ConsumeAccess)
+			{
+				Json.Set("consumeAccess", Write(*Value.ConsumeAccess));
+			}
+			if (Value.Kind)
+			{
+				Json.Set("kind", Write(*Value.Kind));
+			}
+			if (Value.Quantity)
+			{
+				Json.Set("quantity", Write(*Value.Quantity));
+			}
+			if (Value.Ref)
+			{
+				Json.Set("ref", Write(*Value.Ref));
+			}
+			if (Value.Source)
+			{
+				Json.Set("source", Write(*Value.Source));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, InventoryResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			InventoryResponse Result;
+			if (const FJson* Value = Json.Find("items"))
+			{
+				if (!Read(*Value, Result.Items, Error))
+				{
+					Error = "items: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("revision"))
+			{
+				if (!Read(*Value, Result.Revision, Error))
+				{
+					Error = "revision: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("snapshot"))
+			{
+				if (!Read(*Value, Result.Snapshot, Error))
+				{
+					Error = "snapshot: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const InventoryResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Items)
+			{
+				Json.Set("items", Write(*Value.Items));
+			}
+			if (Value.Revision)
+			{
+				Json.Set("revision", Write(*Value.Revision));
+			}
+			if (Value.Snapshot)
+			{
+				Json.Set("snapshot", Write(*Value.Snapshot));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, InviteRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -10948,6 +15672,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("issuedByPlatform"))
+			{
+				if (!Read(*Value, Result.IssuedByPlatform, Error))
+				{
+					Error = "issuedByPlatform: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("studio"))
 			{
 				if (!Read(*Value, Result.Studio, Error))
@@ -11010,6 +15742,10 @@ namespace Haiven
 			if (Value.ExpiresAt)
 			{
 				Json.Set("expiresAt", Write(*Value.ExpiresAt));
+			}
+			if (Value.IssuedByPlatform)
+			{
+				Json.Set("issuedByPlatform", Write(*Value.IssuedByPlatform));
 			}
 			if (Value.Studio)
 			{
@@ -11194,6 +15930,206 @@ namespace Haiven
 			if (Value.RevokedBy)
 			{
 				Json.Set("revokedBy", Write(*Value.RevokedBy));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, ItemQuantityRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			ItemQuantityRequest Result;
+			if (const FJson* Value = Json.Find("quantity"))
+			{
+				if (!Read(*Value, Result.Quantity, Error))
+				{
+					Error = "quantity: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "quantity: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const ItemQuantityRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("quantity", Write(Value.Quantity));
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, ItemResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			ItemResponse Result;
+			if (const FJson* Value = Json.Find("assetRef"))
+			{
+				if (!Read(*Value, Result.AssetRef, Error))
+				{
+					Error = "assetRef: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("consumable"))
+			{
+				if (!Read(*Value, Result.Consumable, Error))
+				{
+					Error = "consumable: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("consumeAccess"))
+			{
+				if (!Read(*Value, Result.ConsumeAccess, Error))
+				{
+					Error = "consumeAccess: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("createdAt"))
+			{
+				if (!Read(*Value, Result.CreatedAt, Error))
+				{
+					Error = "createdAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("grantAccess"))
+			{
+				if (!Read(*Value, Result.GrantAccess, Error))
+				{
+					Error = "grantAccess: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("kind"))
+			{
+				if (!Read(*Value, Result.Kind, Error))
+				{
+					Error = "kind: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("ref"))
+			{
+				if (!Read(*Value, Result.Ref, Error))
+				{
+					Error = "ref: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("updatedAt"))
+			{
+				if (!Read(*Value, Result.UpdatedAt, Error))
+				{
+					Error = "updatedAt: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const ItemResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.AssetRef)
+			{
+				Json.Set("assetRef", Write(*Value.AssetRef));
+			}
+			if (Value.Consumable)
+			{
+				Json.Set("consumable", Write(*Value.Consumable));
+			}
+			if (Value.ConsumeAccess)
+			{
+				Json.Set("consumeAccess", Write(*Value.ConsumeAccess));
+			}
+			if (Value.CreatedAt)
+			{
+				Json.Set("createdAt", Write(*Value.CreatedAt));
+			}
+			if (Value.DisplayName)
+			{
+				Json.Set("displayName", Write(*Value.DisplayName));
+			}
+			if (Value.GrantAccess)
+			{
+				Json.Set("grantAccess", Write(*Value.GrantAccess));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.Kind)
+			{
+				Json.Set("kind", Write(*Value.Kind));
+			}
+			if (Value.Ref)
+			{
+				Json.Set("ref", Write(*Value.Ref));
+			}
+			if (Value.UpdatedAt)
+			{
+				Json.Set("updatedAt", Write(*Value.UpdatedAt));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, ItemsResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			ItemsResponse Result;
+			if (const FJson* Value = Json.Find("items"))
+			{
+				if (!Read(*Value, Result.Items, Error))
+				{
+					Error = "items: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const ItemsResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Items)
+			{
+				Json.Set("items", Write(*Value.Items));
 			}
 			return Json;
 		}
@@ -11408,131 +16344,19 @@ namespace Haiven
 			return Json;
 		}
 
-		inline bool Read(const FJson& Json, ListAppsByStudioRow& Out, std::string& Error)
+		inline bool Read(const FJson& Json, KeysResponse& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
 			{
 				Error = "expected an object";
 				return false;
 			}
-			ListAppsByStudioRow Result;
-			if (const FJson* Value = Json.Find("autoPublish"))
+			KeysResponse Result;
+			if (const FJson* Value = Json.Find("keySet"))
 			{
-				if (!Read(*Value, Result.AutoPublish, Error))
+				if (!Read(*Value, Result.KeySet, Error))
 				{
-					Error = "autoPublish: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("createdAt"))
-			{
-				if (!Read(*Value, Result.CreatedAt, Error))
-				{
-					Error = "createdAt: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("id"))
-			{
-				if (!Read(*Value, Result.Id, Error))
-				{
-					Error = "id: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("isEarlyAccess"))
-			{
-				if (!Read(*Value, Result.IsEarlyAccess, Error))
-				{
-					Error = "isEarlyAccess: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("longDescription"))
-			{
-				if (!Read(*Value, Result.LongDescription, Error))
-				{
-					Error = "longDescription: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("name"))
-			{
-				if (!Read(*Value, Result.Name, Error))
-				{
-					Error = "name: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("publicId"))
-			{
-				if (!Read(*Value, Result.PublicId, Error))
-				{
-					Error = "publicId: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("publishedAt"))
-			{
-				if (!Read(*Value, Result.PublishedAt, Error))
-				{
-					Error = "publishedAt: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("publishers"))
-			{
-				if (!Read(*Value, Result.Publishers, Error))
-				{
-					Error = "publishers: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("releaseDate"))
-			{
-				if (!Read(*Value, Result.ReleaseDate, Error))
-				{
-					Error = "releaseDate: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("sdkEnabled"))
-			{
-				if (!Read(*Value, Result.SdkEnabled, Error))
-				{
-					Error = "sdkEnabled: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("shortDescription"))
-			{
-				if (!Read(*Value, Result.ShortDescription, Error))
-				{
-					Error = "shortDescription: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("status"))
-			{
-				if (!Read(*Value, Result.Status, Error))
-				{
-					Error = "status: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("steamId"))
-			{
-				if (!Read(*Value, Result.SteamId, Error))
-				{
-					Error = "steamId: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("updatedAt"))
-			{
-				if (!Read(*Value, Result.UpdatedAt, Error))
-				{
-					Error = "updatedAt: " + Error;
+					Error = "keySet: " + Error;
 					return false;
 				}
 			}
@@ -11540,146 +16364,12 @@ namespace Haiven
 			return true;
 		}
 
-		inline FJson Write(const ListAppsByStudioRow& Value)
+		inline FJson Write(const KeysResponse& Value)
 		{
 			FJson Json = FJson::MakeObject();
-			if (Value.AutoPublish)
+			if (Value.KeySet)
 			{
-				Json.Set("autoPublish", Write(*Value.AutoPublish));
-			}
-			if (Value.CreatedAt)
-			{
-				Json.Set("createdAt", Write(*Value.CreatedAt));
-			}
-			if (Value.Id)
-			{
-				Json.Set("id", Write(*Value.Id));
-			}
-			if (Value.IsEarlyAccess)
-			{
-				Json.Set("isEarlyAccess", Write(*Value.IsEarlyAccess));
-			}
-			if (Value.LongDescription)
-			{
-				Json.Set("longDescription", Write(*Value.LongDescription));
-			}
-			if (Value.Name)
-			{
-				Json.Set("name", Write(*Value.Name));
-			}
-			if (Value.PublicId)
-			{
-				Json.Set("publicId", Write(*Value.PublicId));
-			}
-			if (Value.PublishedAt)
-			{
-				Json.Set("publishedAt", Write(*Value.PublishedAt));
-			}
-			if (Value.Publishers)
-			{
-				Json.Set("publishers", Write(*Value.Publishers));
-			}
-			if (Value.ReleaseDate)
-			{
-				Json.Set("releaseDate", Write(*Value.ReleaseDate));
-			}
-			if (Value.SdkEnabled)
-			{
-				Json.Set("sdkEnabled", Write(*Value.SdkEnabled));
-			}
-			if (Value.ShortDescription)
-			{
-				Json.Set("shortDescription", Write(*Value.ShortDescription));
-			}
-			if (Value.Status)
-			{
-				Json.Set("status", Write(*Value.Status));
-			}
-			if (Value.SteamId)
-			{
-				Json.Set("steamId", Write(*Value.SteamId));
-			}
-			if (Value.UpdatedAt)
-			{
-				Json.Set("updatedAt", Write(*Value.UpdatedAt));
-			}
-			return Json;
-		}
-
-		inline bool Read(const FJson& Json, ListCommunityChannelsRow& Out, std::string& Error)
-		{
-			if (!Json.IsObject())
-			{
-				Error = "expected an object";
-				return false;
-			}
-			ListCommunityChannelsRow Result;
-			if (const FJson* Value = Json.Find("category"))
-			{
-				if (!Read(*Value, Result.Category, Error))
-				{
-					Error = "category: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("channelType"))
-			{
-				if (!Read(*Value, Result.ChannelType, Error))
-				{
-					Error = "channelType: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("id"))
-			{
-				if (!Read(*Value, Result.Id, Error))
-				{
-					Error = "id: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("name"))
-			{
-				if (!Read(*Value, Result.Name, Error))
-				{
-					Error = "name: " + Error;
-					return false;
-				}
-			}
-			if (const FJson* Value = Json.Find("position"))
-			{
-				if (!Read(*Value, Result.Position, Error))
-				{
-					Error = "position: " + Error;
-					return false;
-				}
-			}
-			Out = std::move(Result);
-			return true;
-		}
-
-		inline FJson Write(const ListCommunityChannelsRow& Value)
-		{
-			FJson Json = FJson::MakeObject();
-			if (Value.Category)
-			{
-				Json.Set("category", Write(*Value.Category));
-			}
-			if (Value.ChannelType)
-			{
-				Json.Set("channelType", Write(*Value.ChannelType));
-			}
-			if (Value.Id)
-			{
-				Json.Set("id", Write(*Value.Id));
-			}
-			if (Value.Name)
-			{
-				Json.Set("name", Write(*Value.Name));
-			}
-			if (Value.Position)
-			{
-				Json.Set("position", Write(*Value.Position));
+				Json.Set("keySet", Write(*Value.KeySet));
 			}
 			return Json;
 		}
@@ -11746,6 +16436,90 @@ namespace Haiven
 			if (Value.LinkType)
 			{
 				Json.Set("linkType", Write(*Value.LinkType));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, Pack& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Pack Result;
+			if (const FJson* Value = Json.Find("emoji"))
+			{
+				if (!Read(*Value, Result.Emoji, Error))
+				{
+					Error = "emoji: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const Pack& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Emoji)
+			{
+				Json.Set("emoji", Write(*Value.Emoji));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.Name)
+			{
+				Json.Set("name", Write(*Value.Name));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, ListResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			ListResponse Result;
+			if (const FJson* Value = Json.Find("packs"))
+			{
+				if (!Read(*Value, Result.Packs, Error))
+				{
+					Error = "packs: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const ListResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Packs)
+			{
+				Json.Set("packs", Write(*Value.Packs));
 			}
 			return Json;
 		}
@@ -12394,6 +17168,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("customEmoji"))
+			{
+				if (!Read(*Value, Result.CustomEmoji, Error))
+				{
+					Error = "customEmoji: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -12448,6 +17230,10 @@ namespace Haiven
 			if (Value.CreatedAt)
 			{
 				Json.Set("createdAt", Write(*Value.CreatedAt));
+			}
+			if (Value.CustomEmoji)
+			{
+				Json.Set("customEmoji", Write(*Value.CustomEmoji));
 			}
 			if (Value.Id)
 			{
@@ -12904,6 +17690,36 @@ namespace Haiven
 			if (Value.PushNotifications)
 			{
 				Json.Set("push_notifications", Write(*Value.PushNotifications));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, OfficialCommunityRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			OfficialCommunityRequest Result;
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const OfficialCommunityRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Name)
+			{
+				Json.Set("name", Write(*Value.Name));
 			}
 			return Json;
 		}
@@ -13548,6 +18364,22 @@ namespace Haiven
 				return false;
 			}
 			PublicCommunitiesListResponse Result;
+			if (const FJson* Value = Json.Find("activeNowCount"))
+			{
+				if (!Read(*Value, Result.ActiveNowCount, Error))
+				{
+					Error = "activeNowCount: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("appId"))
+			{
+				if (!Read(*Value, Result.AppId, Error))
+				{
+					Error = "appId: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("coverUrl"))
 			{
 				if (!Read(*Value, Result.CoverUrl, Error))
@@ -13580,6 +18412,38 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("isOfficial"))
+			{
+				if (!Read(*Value, Result.IsOfficial, Error))
+				{
+					Error = "isOfficial: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("joinPolicy"))
+			{
+				if (!Read(*Value, Result.JoinPolicy, Error))
+				{
+					Error = "joinPolicy: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("joinRequested"))
+			{
+				if (!Read(*Value, Result.JoinRequested, Error))
+				{
+					Error = "joinRequested: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("lastActiveAt"))
+			{
+				if (!Read(*Value, Result.LastActiveAt, Error))
+				{
+					Error = "lastActiveAt: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("memberCount"))
 			{
 				if (!Read(*Value, Result.MemberCount, Error))
@@ -13603,6 +18467,14 @@ namespace Haiven
 		inline FJson Write(const PublicCommunitiesListResponse& Value)
 		{
 			FJson Json = FJson::MakeObject();
+			if (Value.ActiveNowCount)
+			{
+				Json.Set("activeNowCount", Write(*Value.ActiveNowCount));
+			}
+			if (Value.AppId)
+			{
+				Json.Set("appId", Write(*Value.AppId));
+			}
 			if (Value.CoverUrl)
 			{
 				Json.Set("coverUrl", Write(*Value.CoverUrl));
@@ -13618,6 +18490,22 @@ namespace Haiven
 			if (Value.Id)
 			{
 				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.IsOfficial)
+			{
+				Json.Set("isOfficial", Write(*Value.IsOfficial));
+			}
+			if (Value.JoinPolicy)
+			{
+				Json.Set("joinPolicy", Write(*Value.JoinPolicy));
+			}
+			if (Value.JoinRequested)
+			{
+				Json.Set("joinRequested", Write(*Value.JoinRequested));
+			}
+			if (Value.LastActiveAt)
+			{
+				Json.Set("lastActiveAt", Write(*Value.LastActiveAt));
 			}
 			if (Value.MemberCount)
 			{
@@ -13720,6 +18608,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("releaseKind"))
+			{
+				if (!Read(*Value, Result.ReleaseKind, Error))
+				{
+					Error = "releaseKind: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("shortDescription"))
 			{
 				if (!Read(*Value, Result.ShortDescription, Error))
@@ -13770,6 +18666,10 @@ namespace Haiven
 			if (Value.ReleaseDate)
 			{
 				Json.Set("releaseDate", Write(*Value.ReleaseDate));
+			}
+			if (Value.ReleaseKind)
+			{
+				Json.Set("releaseKind", Write(*Value.ReleaseKind));
 			}
 			if (Value.ShortDescription)
 			{
@@ -14230,6 +19130,90 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, RenewAppMediaPartsRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			RenewAppMediaPartsRequest Result;
+			if (const FJson* Value = Json.Find("mediaId"))
+			{
+				if (!Read(*Value, Result.MediaId, Error))
+				{
+					Error = "mediaId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("partNumbers"))
+			{
+				if (!Read(*Value, Result.PartNumbers, Error))
+				{
+					Error = "partNumbers: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("uploadId"))
+			{
+				if (!Read(*Value, Result.UploadId, Error))
+				{
+					Error = "uploadId: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const RenewAppMediaPartsRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.MediaId)
+			{
+				Json.Set("mediaId", Write(*Value.MediaId));
+			}
+			if (Value.PartNumbers)
+			{
+				Json.Set("partNumbers", Write(*Value.PartNumbers));
+			}
+			if (Value.UploadId)
+			{
+				Json.Set("uploadId", Write(*Value.UploadId));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, RenewAppMediaPartsResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			RenewAppMediaPartsResponse Result;
+			if (const FJson* Value = Json.Find("partUrls"))
+			{
+				if (!Read(*Value, Result.PartUrls, Error))
+				{
+					Error = "partUrls: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const RenewAppMediaPartsResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.PartUrls)
+			{
+				Json.Set("partUrls", Write(*Value.PartUrls));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, ReportRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -14300,6 +19284,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "context: missing";
+				return false;
+			}
 			if (const FJson* Value = Json.Find("provenance"))
 			{
 				if (!Read(*Value, Result.Provenance, Error))
@@ -14308,6 +19297,11 @@ namespace Haiven
 					return false;
 				}
 			}
+			else
+			{
+				Error = "provenance: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
@@ -14315,14 +19309,8 @@ namespace Haiven
 		inline FJson Write(const TelemetryAnnotation& Value)
 		{
 			FJson Json = FJson::MakeObject();
-			if (Value.Context)
-			{
-				Json.Set("context", Write(*Value.Context));
-			}
-			if (Value.Provenance)
-			{
-				Json.Set("provenance", Write(*Value.Provenance));
-			}
+			Json.Set("context", Write(Value.Context));
+			Json.Set("provenance", Write(Value.Provenance));
 			return Json;
 		}
 
@@ -15182,6 +20170,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("icon"))
+			{
+				if (!Read(*Value, Result.Icon, Error))
+				{
+					Error = "icon: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -15252,6 +20248,10 @@ namespace Haiven
 			if (Value.CreatedAt)
 			{
 				Json.Set("createdAt", Write(*Value.CreatedAt));
+			}
+			if (Value.Icon)
+			{
+				Json.Set("icon", Write(*Value.Icon));
 			}
 			if (Value.Id)
 			{
@@ -15492,6 +20492,180 @@ namespace Haiven
 			if (Value.Visibility)
 			{
 				Json.Set("visibility", Write(*Value.Visibility));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, RunResult& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			RunResult Result;
+			if (const FJson* Value = Json.Find("action"))
+			{
+				if (!Read(*Value, Result.Action, Error))
+				{
+					Error = "action: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("confidence"))
+			{
+				if (!Read(*Value, Result.Confidence, Error))
+				{
+					Error = "confidence: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("detailsAvailable"))
+			{
+				if (!Read(*Value, Result.DetailsAvailable, Error))
+				{
+					Error = "detailsAvailable: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("durationMs"))
+			{
+				if (!Read(*Value, Result.DurationMs, Error))
+				{
+					Error = "durationMs: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("engines"))
+			{
+				if (!Read(*Value, Result.Engines, Error))
+				{
+					Error = "engines: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("errorCode"))
+			{
+				if (!Read(*Value, Result.ErrorCode, Error))
+				{
+					Error = "errorCode: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("fusedSeverity"))
+			{
+				if (!Read(*Value, Result.FusedSeverity, Error))
+				{
+					Error = "fusedSeverity: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("matchedRuleId"))
+			{
+				if (!Read(*Value, Result.MatchedRuleId, Error))
+				{
+					Error = "matchedRuleId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("policySeverity"))
+			{
+				if (!Read(*Value, Result.PolicySeverity, Error))
+				{
+					Error = "policySeverity: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("reasonCodes"))
+			{
+				if (!Read(*Value, Result.ReasonCodes, Error))
+				{
+					Error = "reasonCodes: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("reviewRequired"))
+			{
+				if (!Read(*Value, Result.ReviewRequired, Error))
+				{
+					Error = "reviewRequired: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("status"))
+			{
+				if (!Read(*Value, Result.Status, Error))
+				{
+					Error = "status: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const RunResult& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Action)
+			{
+				Json.Set("action", Write(*Value.Action));
+			}
+			if (Value.Confidence)
+			{
+				Json.Set("confidence", Write(*Value.Confidence));
+			}
+			if (Value.DetailsAvailable)
+			{
+				Json.Set("detailsAvailable", Write(*Value.DetailsAvailable));
+			}
+			if (Value.DurationMs)
+			{
+				Json.Set("durationMs", Write(*Value.DurationMs));
+			}
+			if (Value.Engines)
+			{
+				Json.Set("engines", Write(*Value.Engines));
+			}
+			if (Value.ErrorCode)
+			{
+				Json.Set("errorCode", Write(*Value.ErrorCode));
+			}
+			if (Value.FusedSeverity)
+			{
+				Json.Set("fusedSeverity", Write(*Value.FusedSeverity));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.MatchedRuleId)
+			{
+				Json.Set("matchedRuleId", Write(*Value.MatchedRuleId));
+			}
+			if (Value.PolicySeverity)
+			{
+				Json.Set("policySeverity", Write(*Value.PolicySeverity));
+			}
+			if (Value.ReasonCodes)
+			{
+				Json.Set("reasonCodes", Write(*Value.ReasonCodes));
+			}
+			if (Value.ReviewRequired)
+			{
+				Json.Set("reviewRequired", Write(*Value.ReviewRequired));
+			}
+			if (Value.Status)
+			{
+				Json.Set("status", Write(*Value.Status));
 			}
 			return Json;
 		}
@@ -16066,6 +21240,60 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, SetStatusRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			SetStatusRequest Result;
+			if (const FJson* Value = Json.Find("emoji"))
+			{
+				if (!Read(*Value, Result.Emoji, Error))
+				{
+					Error = "emoji: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("expiresAt"))
+			{
+				if (!Read(*Value, Result.ExpiresAt, Error))
+				{
+					Error = "expiresAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("text"))
+			{
+				if (!Read(*Value, Result.Text, Error))
+				{
+					Error = "text: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const SetStatusRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Emoji)
+			{
+				Json.Set("emoji", Write(*Value.Emoji));
+			}
+			if (Value.ExpiresAt)
+			{
+				Json.Set("expiresAt", Write(*Value.ExpiresAt));
+			}
+			if (Value.Text)
+			{
+				Json.Set("text", Write(*Value.Text));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, SetUpPasswordRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -16104,6 +21332,36 @@ namespace Haiven
 			if (Value.Password)
 			{
 				Json.Set("password", Write(*Value.Password));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, SetWebOriginsRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			SetWebOriginsRequest Result;
+			if (const FJson* Value = Json.Find("webOrigins"))
+			{
+				if (!Read(*Value, Result.WebOrigins, Error))
+				{
+					Error = "webOrigins: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const SetWebOriginsRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.WebOrigins)
+			{
+				Json.Set("webOrigins", Write(*Value.WebOrigins));
 			}
 			return Json;
 		}
@@ -16404,6 +21662,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("jurisdictionConfirmed"))
+			{
+				if (!Read(*Value, Result.JurisdictionConfirmed, Error))
+				{
+					Error = "jurisdictionConfirmed: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("marketingOptIn"))
 			{
 				if (!Read(*Value, Result.MarketingOptIn, Error))
@@ -16474,6 +21740,10 @@ namespace Haiven
 			if (Value.Jurisdiction)
 			{
 				Json.Set("jurisdiction", Write(*Value.Jurisdiction));
+			}
+			if (Value.JurisdictionConfirmed)
+			{
+				Json.Set("jurisdictionConfirmed", Write(*Value.JurisdictionConfirmed));
 			}
 			if (Value.MarketingOptIn)
 			{
@@ -16698,6 +21968,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("following"))
+			{
+				if (!Read(*Value, Result.Following, Error))
+				{
+					Error = "following: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("id"))
 			{
 				if (!Read(*Value, Result.Id, Error))
@@ -16770,6 +22048,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("releaseKind"))
+			{
+				if (!Read(*Value, Result.ReleaseKind, Error))
+				{
+					Error = "releaseKind: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("shortDescription"))
 			{
 				if (!Read(*Value, Result.ShortDescription, Error))
@@ -16818,6 +22104,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("wishlisted"))
+			{
+				if (!Read(*Value, Result.Wishlisted, Error))
+				{
+					Error = "wishlisted: " + Error;
+					return false;
+				}
+			}
 			Out = std::move(Result);
 			return true;
 		}
@@ -16836,6 +22130,10 @@ namespace Haiven
 			if (Value.Featured)
 			{
 				Json.Set("featured", Write(*Value.Featured));
+			}
+			if (Value.Following)
+			{
+				Json.Set("following", Write(*Value.Following));
 			}
 			if (Value.Id)
 			{
@@ -16873,6 +22171,10 @@ namespace Haiven
 			{
 				Json.Set("releaseDate", Write(*Value.ReleaseDate));
 			}
+			if (Value.ReleaseKind)
+			{
+				Json.Set("releaseKind", Write(*Value.ReleaseKind));
+			}
 			if (Value.ShortDescription)
 			{
 				Json.Set("shortDescription", Write(*Value.ShortDescription));
@@ -16896,6 +22198,10 @@ namespace Haiven
 			if (Value.Unlisted)
 			{
 				Json.Set("unlisted", Write(*Value.Unlisted));
+			}
+			if (Value.Wishlisted)
+			{
+				Json.Set("wishlisted", Write(*Value.Wishlisted));
 			}
 			return Json;
 		}
@@ -17077,6 +22383,284 @@ namespace Haiven
 			{
 				Json.Set("version", Write(*Value.Version));
 			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, StudioAppResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			StudioAppResponse Result;
+			if (const FJson* Value = Json.Find("autoPublish"))
+			{
+				if (!Read(*Value, Result.AutoPublish, Error))
+				{
+					Error = "autoPublish: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("createdAt"))
+			{
+				if (!Read(*Value, Result.CreatedAt, Error))
+				{
+					Error = "createdAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("isEarlyAccess"))
+			{
+				if (!Read(*Value, Result.IsEarlyAccess, Error))
+				{
+					Error = "isEarlyAccess: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("longDescription"))
+			{
+				if (!Read(*Value, Result.LongDescription, Error))
+				{
+					Error = "longDescription: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("publicId"))
+			{
+				if (!Read(*Value, Result.PublicId, Error))
+				{
+					Error = "publicId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("publishedAt"))
+			{
+				if (!Read(*Value, Result.PublishedAt, Error))
+				{
+					Error = "publishedAt: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("publishers"))
+			{
+				if (!Read(*Value, Result.Publishers, Error))
+				{
+					Error = "publishers: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("releaseDate"))
+			{
+				if (!Read(*Value, Result.ReleaseDate, Error))
+				{
+					Error = "releaseDate: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("releaseKind"))
+			{
+				if (!Read(*Value, Result.ReleaseKind, Error))
+				{
+					Error = "releaseKind: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("sdkEnabled"))
+			{
+				if (!Read(*Value, Result.SdkEnabled, Error))
+				{
+					Error = "sdkEnabled: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("shortDescription"))
+			{
+				if (!Read(*Value, Result.ShortDescription, Error))
+				{
+					Error = "shortDescription: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("status"))
+			{
+				if (!Read(*Value, Result.Status, Error))
+				{
+					Error = "status: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("steamId"))
+			{
+				if (!Read(*Value, Result.SteamId, Error))
+				{
+					Error = "steamId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("templateId"))
+			{
+				if (!Read(*Value, Result.TemplateId, Error))
+				{
+					Error = "templateId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("updatedAt"))
+			{
+				if (!Read(*Value, Result.UpdatedAt, Error))
+				{
+					Error = "updatedAt: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const StudioAppResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.AutoPublish)
+			{
+				Json.Set("autoPublish", Write(*Value.AutoPublish));
+			}
+			if (Value.CreatedAt)
+			{
+				Json.Set("createdAt", Write(*Value.CreatedAt));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.IsEarlyAccess)
+			{
+				Json.Set("isEarlyAccess", Write(*Value.IsEarlyAccess));
+			}
+			if (Value.LongDescription)
+			{
+				Json.Set("longDescription", Write(*Value.LongDescription));
+			}
+			if (Value.Name)
+			{
+				Json.Set("name", Write(*Value.Name));
+			}
+			if (Value.PublicId)
+			{
+				Json.Set("publicId", Write(*Value.PublicId));
+			}
+			if (Value.PublishedAt)
+			{
+				Json.Set("publishedAt", Write(*Value.PublishedAt));
+			}
+			if (Value.Publishers)
+			{
+				Json.Set("publishers", Write(*Value.Publishers));
+			}
+			if (Value.ReleaseDate)
+			{
+				Json.Set("releaseDate", Write(*Value.ReleaseDate));
+			}
+			if (Value.ReleaseKind)
+			{
+				Json.Set("releaseKind", Write(*Value.ReleaseKind));
+			}
+			if (Value.SdkEnabled)
+			{
+				Json.Set("sdkEnabled", Write(*Value.SdkEnabled));
+			}
+			if (Value.ShortDescription)
+			{
+				Json.Set("shortDescription", Write(*Value.ShortDescription));
+			}
+			if (Value.Status)
+			{
+				Json.Set("status", Write(*Value.Status));
+			}
+			if (Value.SteamId)
+			{
+				Json.Set("steamId", Write(*Value.SteamId));
+			}
+			if (Value.TemplateId)
+			{
+				Json.Set("templateId", Write(*Value.TemplateId));
+			}
+			if (Value.UpdatedAt)
+			{
+				Json.Set("updatedAt", Write(*Value.UpdatedAt));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, StudioCommunityRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			StudioCommunityRequest Result;
+			if (const FJson* Value = Json.Find("joinPolicy"))
+			{
+				if (!Read(*Value, Result.JoinPolicy, Error))
+				{
+					Error = "joinPolicy: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("name"))
+			{
+				if (!Read(*Value, Result.Name, Error))
+				{
+					Error = "name: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("visibility"))
+			{
+				if (!Read(*Value, Result.Visibility, Error))
+				{
+					Error = "visibility: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "visibility: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const StudioCommunityRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.JoinPolicy)
+			{
+				Json.Set("joinPolicy", Write(*Value.JoinPolicy));
+			}
+			if (Value.Name)
+			{
+				Json.Set("name", Write(*Value.Name));
+			}
+			Json.Set("visibility", Write(Value.Visibility));
 			return Json;
 		}
 
@@ -17422,6 +23006,48 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, SubmitRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			SubmitRequest Result;
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("message"))
+			{
+				if (!Read(*Value, Result.Message, Error))
+				{
+					Error = "message: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const SubmitRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.Message)
+			{
+				Json.Set("message", Write(*Value.Message));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, SubscriptionState& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -17484,6 +23110,432 @@ namespace Haiven
 			if (Value.Status)
 			{
 				Json.Set("status", Write(*Value.Status));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, SyncItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			SyncItem Result;
+			if (const FJson* Value = Json.Find("kind"))
+			{
+				if (!Read(*Value, Result.Kind, Error))
+				{
+					Error = "kind: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("reason"))
+			{
+				if (!Read(*Value, Result.Reason, Error))
+				{
+					Error = "reason: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("ref"))
+			{
+				if (!Read(*Value, Result.Ref, Error))
+				{
+					Error = "ref: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const SyncItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Kind)
+			{
+				Json.Set("kind", Write(*Value.Kind));
+			}
+			if (Value.Reason)
+			{
+				Json.Set("reason", Write(*Value.Reason));
+			}
+			if (Value.Ref)
+			{
+				Json.Set("ref", Write(*Value.Ref));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, SyncReport& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			SyncReport Result;
+			if (const FJson* Value = Json.Find("created"))
+			{
+				if (!Read(*Value, Result.Created, Error))
+				{
+					Error = "created: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("dropped"))
+			{
+				if (!Read(*Value, Result.Dropped, Error))
+				{
+					Error = "dropped: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("kept"))
+			{
+				if (!Read(*Value, Result.Kept, Error))
+				{
+					Error = "kept: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("skipped"))
+			{
+				if (!Read(*Value, Result.Skipped, Error))
+				{
+					Error = "skipped: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const SyncReport& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Created)
+			{
+				Json.Set("created", Write(*Value.Created));
+			}
+			if (Value.Dropped)
+			{
+				Json.Set("dropped", Write(*Value.Dropped));
+			}
+			if (Value.Kept)
+			{
+				Json.Set("kept", Write(*Value.Kept));
+			}
+			if (Value.Skipped)
+			{
+				Json.Set("skipped", Write(*Value.Skipped));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, SyncRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			SyncRequest Result;
+			if (const FJson* Value = Json.Find("manifestDigest"))
+			{
+				if (!Read(*Value, Result.ManifestDigest, Error))
+				{
+					Error = "manifestDigest: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("sdkRelease"))
+			{
+				if (!Read(*Value, Result.SdkRelease, Error))
+				{
+					Error = "sdkRelease: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const SyncRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.ManifestDigest)
+			{
+				Json.Set("manifestDigest", Write(*Value.ManifestDigest));
+			}
+			if (Value.SdkRelease)
+			{
+				Json.Set("sdkRelease", Write(*Value.SdkRelease));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, SyncResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			SyncResponse Result;
+			if (const FJson* Value = Json.Find("report"))
+			{
+				if (!Read(*Value, Result.Report, Error))
+				{
+					Error = "report: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("settings"))
+			{
+				if (!Read(*Value, Result.Settings, Error))
+				{
+					Error = "settings: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("template"))
+			{
+				if (!Read(*Value, Result.Template, Error))
+				{
+					Error = "template: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const SyncResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Report)
+			{
+				Json.Set("report", Write(*Value.Report));
+			}
+			if (Value.Settings)
+			{
+				Json.Set("settings", Write(*Value.Settings));
+			}
+			if (Value.Template)
+			{
+				Json.Set("template", Write(*Value.Template));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, TemplateAppReviewErrorResponse& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			TemplateAppReviewErrorResponse Result;
+			if (const FJson* Value = Json.Find("code"))
+			{
+				if (!Read(*Value, Result.Code, Error))
+				{
+					Error = "code: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("message"))
+			{
+				if (!Read(*Value, Result.Message, Error))
+				{
+					Error = "message: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("reason"))
+			{
+				if (!Read(*Value, Result.Reason, Error))
+				{
+					Error = "reason: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("requestId"))
+			{
+				if (!Read(*Value, Result.RequestId, Error))
+				{
+					Error = "requestId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("status"))
+			{
+				if (!Read(*Value, Result.Status, Error))
+				{
+					Error = "status: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const TemplateAppReviewErrorResponse& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.Code)
+			{
+				Json.Set("code", Write(*Value.Code));
+			}
+			if (Value.Message)
+			{
+				Json.Set("message", Write(*Value.Message));
+			}
+			if (Value.Reason)
+			{
+				Json.Set("reason", Write(*Value.Reason));
+			}
+			if (Value.RequestId)
+			{
+				Json.Set("requestId", Write(*Value.RequestId));
+			}
+			if (Value.Status)
+			{
+				Json.Set("status", Write(*Value.Status));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, TemplateSummary& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			TemplateSummary Result;
+			if (const FJson* Value = Json.Find("appDefaultName"))
+			{
+				if (!Read(*Value, Result.AppDefaultName, Error))
+				{
+					Error = "appDefaultName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("engine"))
+			{
+				if (!Read(*Value, Result.Engine, Error))
+				{
+					Error = "engine: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("id"))
+			{
+				if (!Read(*Value, Result.Id, Error))
+				{
+					Error = "id: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("installedAppId"))
+			{
+				if (!Read(*Value, Result.InstalledAppId, Error))
+				{
+					Error = "installedAppId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("manifestDigest"))
+			{
+				if (!Read(*Value, Result.ManifestDigest, Error))
+				{
+					Error = "manifestDigest: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const TemplateSummary& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.AppDefaultName)
+			{
+				Json.Set("appDefaultName", Write(*Value.AppDefaultName));
+			}
+			if (Value.DisplayName)
+			{
+				Json.Set("displayName", Write(*Value.DisplayName));
+			}
+			if (Value.Engine)
+			{
+				Json.Set("engine", Write(*Value.Engine));
+			}
+			if (Value.Id)
+			{
+				Json.Set("id", Write(*Value.Id));
+			}
+			if (Value.InstalledAppId)
+			{
+				Json.Set("installedAppId", Write(*Value.InstalledAppId));
+			}
+			if (Value.ManifestDigest)
+			{
+				Json.Set("manifestDigest", Write(*Value.ManifestDigest));
+			}
+			return Json;
+		}
+
+		inline bool Read(const FJson& Json, TemplateList& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			TemplateList Result;
+			if (const FJson* Value = Json.Find("sdkRelease"))
+			{
+				if (!Read(*Value, Result.SdkRelease, Error))
+				{
+					Error = "sdkRelease: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("templates"))
+			{
+				if (!Read(*Value, Result.Templates, Error))
+				{
+					Error = "templates: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const TemplateList& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.SdkRelease)
+			{
+				Json.Set("sdkRelease", Write(*Value.SdkRelease));
+			}
+			if (Value.Templates)
+			{
+				Json.Set("templates", Write(*Value.Templates));
 			}
 			return Json;
 		}
@@ -17616,6 +23668,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("releaseKind"))
+			{
+				if (!Read(*Value, Result.ReleaseKind, Error))
+				{
+					Error = "releaseKind: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("shortDescription"))
 			{
 				if (!Read(*Value, Result.ShortDescription, Error))
@@ -17662,6 +23722,10 @@ namespace Haiven
 			if (Value.ReleaseDate)
 			{
 				Json.Set("releaseDate", Write(*Value.ReleaseDate));
+			}
+			if (Value.ReleaseKind)
+			{
+				Json.Set("releaseKind", Write(*Value.ReleaseKind));
 			}
 			if (Value.ShortDescription)
 			{
@@ -17738,6 +23802,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("releaseKind"))
+			{
+				if (!Read(*Value, Result.ReleaseKind, Error))
+				{
+					Error = "releaseKind: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("shortDescription"))
 			{
 				if (!Read(*Value, Result.ShortDescription, Error))
@@ -17796,6 +23868,10 @@ namespace Haiven
 			if (Value.ReleaseDate)
 			{
 				Json.Set("releaseDate", Write(*Value.ReleaseDate));
+			}
+			if (Value.ReleaseKind)
+			{
+				Json.Set("releaseKind", Write(*Value.ReleaseKind));
 			}
 			if (Value.ShortDescription)
 			{
@@ -17964,11 +24040,35 @@ namespace Haiven
 				return false;
 			}
 			UpdateCommunityRequest Result;
+			if (const FJson* Value = Json.Find("appId"))
+			{
+				if (!Read(*Value, Result.AppId, Error))
+				{
+					Error = "appId: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("joinPolicy"))
+			{
+				if (!Read(*Value, Result.JoinPolicy, Error))
+				{
+					Error = "joinPolicy: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("name"))
 			{
 				if (!Read(*Value, Result.Name, Error))
 				{
 					Error = "name: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("visibility"))
+			{
+				if (!Read(*Value, Result.Visibility, Error))
+				{
+					Error = "visibility: " + Error;
 					return false;
 				}
 			}
@@ -17979,9 +24079,21 @@ namespace Haiven
 		inline FJson Write(const UpdateCommunityRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
+			if (Value.AppId)
+			{
+				Json.Set("appId", Write(*Value.AppId));
+			}
+			if (Value.JoinPolicy)
+			{
+				Json.Set("joinPolicy", Write(*Value.JoinPolicy));
+			}
 			if (Value.Name)
 			{
 				Json.Set("name", Write(*Value.Name));
+			}
+			if (Value.Visibility)
+			{
+				Json.Set("visibility", Write(*Value.Visibility));
 			}
 			return Json;
 		}
@@ -18118,6 +24230,72 @@ namespace Haiven
 			return Json;
 		}
 
+		inline bool Read(const FJson& Json, UpdateItemRequest& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			UpdateItemRequest Result;
+			if (const FJson* Value = Json.Find("assetRef"))
+			{
+				if (!Read(*Value, Result.AssetRef, Error))
+				{
+					Error = "assetRef: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("consumeAccess"))
+			{
+				if (!Read(*Value, Result.ConsumeAccess, Error))
+				{
+					Error = "consumeAccess: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("displayName"))
+			{
+				if (!Read(*Value, Result.DisplayName, Error))
+				{
+					Error = "displayName: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("grantAccess"))
+			{
+				if (!Read(*Value, Result.GrantAccess, Error))
+				{
+					Error = "grantAccess: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		inline FJson Write(const UpdateItemRequest& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.AssetRef)
+			{
+				Json.Set("assetRef", Write(*Value.AssetRef));
+			}
+			if (Value.ConsumeAccess)
+			{
+				Json.Set("consumeAccess", Write(*Value.ConsumeAccess));
+			}
+			if (Value.DisplayName)
+			{
+				Json.Set("displayName", Write(*Value.DisplayName));
+			}
+			if (Value.GrantAccess)
+			{
+				Json.Set("grantAccess", Write(*Value.GrantAccess));
+			}
+			return Json;
+		}
+
 		inline bool Read(const FJson& Json, UpdateRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -18230,6 +24408,14 @@ namespace Haiven
 					return false;
 				}
 			}
+			if (const FJson* Value = Json.Find("icon"))
+			{
+				if (!Read(*Value, Result.Icon, Error))
+				{
+					Error = "icon: " + Error;
+					return false;
+				}
+			}
 			if (const FJson* Value = Json.Find("name"))
 			{
 				if (!Read(*Value, Result.Name, Error))
@@ -18256,6 +24442,10 @@ namespace Haiven
 			if (Value.Color)
 			{
 				Json.Set("color", Write(*Value.Color));
+			}
+			if (Value.Icon)
+			{
+				Json.Set("icon", Write(*Value.Icon));
 			}
 			if (Value.Name)
 			{

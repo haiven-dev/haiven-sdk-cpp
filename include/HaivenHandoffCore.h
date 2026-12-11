@@ -86,11 +86,20 @@ namespace Haiven
 			virtual void Clear() = 0;
 		};
 
+		/// The finite events that end an opaque game credential and require a new handoff.
 		enum class ECredentialEndReason
 		{
+			/// The credential's own metadata expiry passed.
 			Expired,
+			/// An authenticated REST request answered `401`.
 			RestUnauthorized,
+			/// The realtime socket sent `auth.expired` for this credential.
 			WebSocketExpired,
+			/// The realtime socket closed with `1008 credential_revoked`.
+			CredentialRevoked,
+			/// A handshake was refused with `1008 unauthorized`, including the
+			/// fresh-socket retry after a refused same-socket re-auth.
+			CredentialRefused,
 		};
 
 		/// SHA-256 of `Bytes` (FIPS 180-4).
@@ -170,8 +179,16 @@ namespace Haiven
 			/// Erases the credential in memory and in the credential store.
 			void ClearCredential();
 
-			/// Clears a bearer ended by metadata expiry, REST 401, or auth.expired,
-			/// then starts a new handoff. No web refresh route is involved.
+			/// The SdkErrorCode for the last `Begin`, `ConsumeCallback` or
+			/// `StoreExchangeResponse` that failed, such as `state_mismatch` or
+			/// `login_timeout`; empty after a success, or for a failure no SDK code
+			/// describes. Look its guidance up on the `sdk` surface.
+			const std::string& GetLastErrorCode() const { return LastErrorCode; }
+
+			/// Clears a bearer ended by metadata expiry, REST 401, auth.expired, a
+			/// `1008 credential_revoked` close, or a handshake refused with
+			/// `1008 unauthorized`, then starts a new handoff. No web refresh
+			/// route is involved.
 			bool Restart(
 				ECredentialEndReason Reason,
 				const FConfig& Config,
@@ -193,6 +210,7 @@ namespace Haiven
 			FCredential Credential;
 			bool bHasCredential = false;
 			ICredentialStore* Store = nullptr;
+			std::string LastErrorCode;
 
 			void ResetCredential();
 		};
@@ -532,21 +550,25 @@ namespace Haiven
 			std::string& OutError)
 		{
 			using namespace HandoffDetail;
+			LastErrorCode.clear();
 			FParsedUrl Entry;
 			FParsedUrl Exchange;
 			FParsedUrl Redirect;
 			if (!ParseAbsoluteUrl(Config.EntryUrl, Entry) || !IsSecureWebUrl(Entry))
 			{
+				LastErrorCode = "config_invalid_base_url";
 				OutError = "The handoff entry URL must use HTTPS (loopback HTTP is allowed for development).";
 				return false;
 			}
 			if (!ParseAbsoluteUrl(Config.ExchangeUrl, Exchange) || !IsSecureWebUrl(Exchange))
 			{
+				LastErrorCode = "config_invalid_base_url";
 				OutError = "The handoff exchange URL must use HTTPS (loopback HTTP is allowed for development).";
 				return false;
 			}
 			if (!ParseAbsoluteUrl(Config.RedirectUrl, Redirect) || Config.IntegrationId.empty())
 			{
+				if (Config.IntegrationId.empty()) LastErrorCode = "config_missing_integration_id";
 				OutError = "An integration id and absolute fragment-free redirect URL are required.";
 				return false;
 			}
@@ -573,8 +595,10 @@ namespace Haiven
 			std::string& OutError)
 		{
 			using namespace HandoffDetail;
+			LastErrorCode.clear();
 			if (ActiveState.empty())
 			{
+				LastErrorCode = "state_mismatch";
 				OutError = "The handoff state is unknown, expired, cancelled, or already consumed.";
 				return false;
 			}
@@ -603,6 +627,7 @@ namespace Haiven
 			const std::string* State = Callback.Find("state");
 			if (State == nullptr || *State != ActiveState)
 			{
+				LastErrorCode = "state_mismatch";
 				OutError = "The handoff callback state is missing or does not match.";
 				return false;
 			}
@@ -615,6 +640,7 @@ namespace Haiven
 			if (const std::string* Error = Callback.Find("error"); Error != nullptr && !Error->empty())
 			{
 				SecureReset(VerifierToConsume);
+				if (*Error == "access_denied") LastErrorCode = "login_cancelled";
 				OutError = "The handoff callback failed: " + *Error;
 				return false;
 			}
@@ -628,6 +654,7 @@ namespace Haiven
 			if (Now - CreatedAt > ActiveConfig.TransactionLifetime)
 			{
 				SecureReset(VerifierToConsume);
+				LastErrorCode = "login_timeout";
 				OutError = "The handoff transaction has expired.";
 				return false;
 			}
@@ -652,15 +679,18 @@ namespace Haiven
 			FCredential& OutCredential,
 			std::string& OutError)
 		{
+			LastErrorCode.clear();
 			FJson Object;
 			std::string ParseError;
 			if (!FJson::Parse(Json, Object, ParseError) || !Object.IsObject())
 			{
+				LastErrorCode = "invalid_credential";
 				OutError = "The handoff exchange returned invalid JSON.";
 				return false;
 			}
 			if (Object.Has("refresh_token"))
 			{
+				LastErrorCode = "invalid_credential";
 				OutError = "The handoff exchange returned a forbidden refresh credential.";
 				return false;
 			}
@@ -680,6 +710,7 @@ namespace Haiven
 						|| !(ExpiresIn->Number >= 0.0) || ExpiresIn->Number > 3.2e9
 						|| ExpiresIn->Number != std::floor(ExpiresIn->Number))))
 			{
+				LastErrorCode = "invalid_credential";
 				OutError = "The handoff exchange returned an invalid credential.";
 				return false;
 			}
@@ -752,6 +783,8 @@ namespace Haiven
 			case ECredentialEndReason::Expired:
 			case ECredentialEndReason::RestUnauthorized:
 			case ECredentialEndReason::WebSocketExpired:
+			case ECredentialEndReason::CredentialRevoked:
+			case ECredentialEndReason::CredentialRefused:
 				break;
 			default:
 				OutError = "The handoff credential end reason is invalid.";
