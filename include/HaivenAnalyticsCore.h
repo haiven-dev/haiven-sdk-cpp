@@ -33,6 +33,23 @@ namespace Haiven
 		std::string Reason;
 	};
 
+	/**
+	 * The telemetry consent mode. The host sets it after applying its own notice,
+	 * consent, age-gating, region and platform rules; the SDK never infers it. A
+	 * value outside the three named modes is treated as Disabled.
+	 *
+	 * - Disabled: nothing is queued or sent. The default.
+	 * - Essential: only `sdk.health` and `game.launch`, which need no consent
+	 *   prompt, with no analytics session id and no player attribution.
+	 * - Extended: every event type. Set it only after the player opts in.
+	 */
+	enum class ETelemetryConsent
+	{
+		Disabled,
+		Essential,
+		Extended,
+	};
+
 	struct FAnalyticsBatcherOptions
 	{
 		std::size_t BatchSize = 100;
@@ -41,6 +58,14 @@ namespace Haiven
 		std::uint64_t FlushIntervalMilliseconds = 1000;
 		std::uint64_t InitialRetryDelayMilliseconds = 1000;
 		std::uint64_t MaxRetryDelayMilliseconds = 30000;
+		/** The consent mode the batcher starts in; change it later with SetConsent. */
+		ETelemetryConsent Consent = ETelemetryConsent::Disabled;
+		/**
+		 * When false, Essential queues nothing, as if the host had no anonymous
+		 * sender. The default is true: a host that picks the sender from
+		 * IsCurrentBatchAnonymous can still queue Essential events.
+		 */
+		bool bHasAnonymousSender = true;
 
 		bool Validate(std::string& Error) const
 		{
@@ -76,6 +101,11 @@ namespace Haiven
 	 * to HandleReply. The exact serialized batch remains stable across every retry.
 	 * Invalid configuration and input are reported as finite state/results; this core
 	 * does not require C++ exceptions.
+	 *
+	 * Nothing is queued until the consent mode is Essential or Extended. An event
+	 * accepted under Essential carries no analytics session id and stays anonymous
+	 * if consent is raised before the batch is taken. IsCurrentBatchAnonymous tells
+	 * the host to send the in-flight batch without a player bearer.
 	 */
 	class FAnalyticsBatcherCore
 	{
@@ -93,6 +123,8 @@ namespace Haiven
 			, AnalyticsSessionId(std::move(InAnalyticsSessionId))
 			, NextEventId(std::move(InNextEventId))
 			, UtcNow(std::move(InUtcNow))
+			, Consent(Recognised(InOptions.Consent))
+			, bHasAnonymousSender(InOptions.bHasAnonymousSender)
 		{
 			if (!Options.Validate(ConfigurationError)) return;
 			if (AnalyticsSessionId.empty())
@@ -101,11 +133,16 @@ namespace Haiven
 				ConfigurationError = "haiven: analytics id and clock sources are required";
 		}
 
+		/**
+		 * Queues a copy of the event. Returns false, with no diagnostic, when the
+		 * current consent mode does not allow its type: that is withheld, not dropped.
+		 */
 		bool TryEnqueue(RestTypes::AnalyticsEvent Event, std::optional<FAnalyticsDiagnostic>& Diagnostic)
 		{
 			Diagnostic.reset();
 			if (!IsValid()) return Reject(Diagnostic, {}, ConfigurationError);
 			if (bDisposed) return Reject(Diagnostic, {}, "analytics batcher is disposed");
+			if (!Permits(Consent, Event.Type) || !AnonymousSenderAllows(Consent)) return false;
 			if (!Event.Type || !IsEventType(*Event.Type))
 				return Reject(Diagnostic, EventIdList(Event), "analytics event type is not in the published contract");
 
@@ -116,7 +153,10 @@ namespace Haiven
 			if (!Event.EventId || Event.EventId->empty()) Event.EventId = NextEventId();
 			if (!Event.EventId || Event.EventId->empty())
 				return Reject(Diagnostic, {}, "analytics event id source returned an empty value");
-			if (!Event.AnalyticsSessionId || Event.AnalyticsSessionId->empty()) Event.AnalyticsSessionId = AnalyticsSessionId;
+			if (Consent != ETelemetryConsent::Extended)
+				Event.AnalyticsSessionId.reset();
+			else if (!Event.AnalyticsSessionId || Event.AnalyticsSessionId->empty())
+				Event.AnalyticsSessionId = AnalyticsSessionId;
 			if (!Event.OccurredAt || Event.OccurredAt->empty()) Event.OccurredAt = UtcNow();
 			if (!Event.OccurredAt || Event.OccurredAt->empty())
 				return Reject(Diagnostic, EventIdList(Event), "analytics clock source returned an empty value");
@@ -126,7 +166,7 @@ namespace Haiven
 				Diagnostic = MakeDiagnostic(EAnalyticsDiagnosticKind::QueueFull, EventIdList(Event), "analytics queue is full");
 				return false;
 			}
-			Queue.push_back(std::move(Event));
+			Queue.push_back(FQueuedEvent{std::move(Event), Consent == ETelemetryConsent::Essential});
 			return true;
 		}
 
@@ -141,19 +181,66 @@ namespace Haiven
 			if (!IsValid() || bDisposed) return std::nullopt;
 			if (!InFlight.empty()) return CurrentRequest;
 			if (Queue.empty()) return std::nullopt;
-			const std::size_t Count = std::min(Options.BatchSize, Queue.size());
-			InFlight.reserve(Count);
-			for (std::size_t Index = 0; Index < Count; ++Index)
+			const bool bAnonymous = RequiresAnonymous(Queue.front());
+			InFlight.reserve(std::min(Options.BatchSize, Queue.size()));
+			while (InFlight.size() < Options.BatchSize && !Queue.empty() && RequiresAnonymous(Queue.front()) == bAnonymous)
 			{
-				InFlight.push_back(std::move(Queue.front()));
+				InFlight.push_back(std::move(Queue.front().Event));
 				Queue.pop_front();
 			}
 			RestTypes::IngestAnalyticsRequest Body;
 			Body.Context = Context;
 			Body.Events = InFlight;
 			CurrentRequest = Rest::PostSdkAnalyticsEvents(ContractsJson::ToJson(Body));
+			bCurrentBatchAnonymous = bAnonymous;
 			SendAttempts = 1;
 			return CurrentRequest;
+		}
+
+		/**
+		 * True when the host must send the in-flight batch without a player bearer.
+		 * An event accepted under Essential stays anonymous across a later raise.
+		 * The host keeps this choice for every retry of the batch.
+		 */
+		bool IsCurrentBatchAnonymous() const { return !InFlight.empty() && bCurrentBatchAnonymous; }
+
+		ETelemetryConsent GetConsent() const { return Consent; }
+
+		/**
+		 * Records a new consent mode from the host. It applies to unsent events at
+		 * once: Disabled deletes every one, and Essential deletes every one it does
+		 * not allow and removes the analytics session id from the rest. Any lowering
+		 * also drops the in-flight batch, so it is never retried; a reply for it that
+		 * arrives later is answered with a BatchDropped result and changes nothing.
+		 * HandleReply cannot tell which batch a reply belongs to, so that holds only
+		 * while no newer batch is in flight: do not call BeginBatch again until the
+		 * abandoned request's reply arrives. Raising the mode never restores a deleted event. Returns one BatchDropped
+		 * diagnostic naming the deleted events, if there were any.
+		 */
+		std::vector<FAnalyticsDiagnostic> SetConsent(ETelemetryConsent InConsent)
+		{
+			const ETelemetryConsent Next = Recognised(InConsent);
+			const bool bLowered = static_cast<int>(Next) < static_cast<int>(Consent);
+			Consent = Next;
+			if (!bLowered || bDisposed) return {};
+			std::vector<std::string> Ids = CurrentEventIds();
+			DroppedEvents += InFlight.size();
+			ClearInFlight();
+			std::deque<FQueuedEvent> Kept;
+			for (auto& Queued : Queue)
+			{
+				if (!Permits(Next, Queued.Event.Type) || !AnonymousSenderAllows(Next))
+				{
+					Ids.push_back(EventId(Queued.Event));
+					++DroppedEvents;
+					continue;
+				}
+				if (Next != ETelemetryConsent::Extended) Queued.Event.AnalyticsSessionId.reset();
+				Kept.push_back(std::move(Queued));
+			}
+			Queue = std::move(Kept);
+			if (Ids.empty()) return {};
+			return {MakeDiagnostic(EAnalyticsDiagnosticKind::BatchDropped, std::move(Ids), "telemetry consent withdrawn")};
 		}
 
 		FAnalyticsDispatchResult HandleReply(int Status, const std::string& Body, const std::string& TransportError = {})
@@ -203,7 +290,7 @@ namespace Haiven
 			if (bDisposed) return {};
 			bDisposed = true;
 			std::vector<std::string> Ids = CurrentEventIds();
-			for (const auto& Event : Queue) Ids.push_back(EventId(Event));
+			for (const auto& Queued : Queue) Ids.push_back(EventId(Queued.Event));
 			DroppedEvents += Ids.size();
 			Queue.clear();
 			ClearInFlight();
@@ -222,7 +309,54 @@ namespace Haiven
 		bool IsDisposed() const { return bDisposed; }
 		const FAnalyticsBatcherOptions& GetOptions() const { return Options; }
 
+		/**
+		 * Drops the in-flight batch without a send. The host uses this when an
+		 * anonymous batch has no anonymous sender, so it is never handed to the
+		 * signed-in callback.
+		 */
+		std::vector<FAnalyticsDiagnostic> DropCurrentBatch(const std::string& Reason)
+		{
+			if (InFlight.empty()) return {};
+			std::vector<std::string> Ids = CurrentEventIds();
+			DroppedEvents += InFlight.size();
+			ClearInFlight();
+			return {MakeDiagnostic(EAnalyticsDiagnosticKind::BatchDropped, std::move(Ids), Reason)};
+		}
+
 	private:
+		struct FQueuedEvent
+		{
+			RestTypes::AnalyticsEvent Event;
+			/** Set only when the event is accepted under Essential. A later raise does not clear it. */
+			bool bAcceptedAnonymous = false;
+		};
+
+		static ETelemetryConsent Recognised(ETelemetryConsent Value)
+		{
+			return Value == ETelemetryConsent::Essential || Value == ETelemetryConsent::Extended
+				? Value
+				: ETelemetryConsent::Disabled;
+		}
+
+		bool AnonymousSenderAllows(ETelemetryConsent Mode) const
+		{
+			return Mode != ETelemetryConsent::Essential || bHasAnonymousSender;
+		}
+
+		/** Essential-accepted events stay anonymous. Every other event is anonymous only while consent is not Extended. */
+		bool RequiresAnonymous(const FQueuedEvent& Queued) const
+		{
+			return Queued.bAcceptedAnonymous || Consent != ETelemetryConsent::Extended;
+		}
+
+		// sdk.health and game.launch are the only Essential client events.
+		static bool Permits(ETelemetryConsent Mode, const std::optional<std::string>& Type)
+		{
+			if (Mode == ETelemetryConsent::Extended) return true;
+			return Mode == ETelemetryConsent::Essential && Type
+				&& (*Type == "sdk.health" || *Type == "game.launch");
+		}
+
 		static bool IsEventType(const std::string& Type)
 		{
 			return Type == "game.launch" || Type == "session.start" || Type == "session.end"
@@ -367,6 +501,7 @@ namespace Haiven
 			InFlight.clear();
 			CurrentRequest.reset();
 			SendAttempts = 0;
+			bCurrentBatchAnonymous = false;
 		}
 
 		RestTypes::AnalyticsContext Context;
@@ -374,8 +509,11 @@ namespace Haiven
 		std::string AnalyticsSessionId;
 		FValueSource NextEventId;
 		FValueSource UtcNow;
+		ETelemetryConsent Consent = ETelemetryConsent::Disabled;
+		bool bHasAnonymousSender = true;
+		bool bCurrentBatchAnonymous = false;
 		std::string ConfigurationError;
-		std::deque<RestTypes::AnalyticsEvent> Queue;
+		std::deque<FQueuedEvent> Queue;
 		std::vector<RestTypes::AnalyticsEvent> InFlight;
 		std::optional<Rest::FRestRequest> CurrentRequest;
 		int SendAttempts = 0;

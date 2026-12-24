@@ -10,6 +10,7 @@
 #include <iostream>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace
@@ -58,10 +59,170 @@ int main()
 		Inventory.IntegrationId = "legacy-environment";
 		Check("a decoded snapshot uses the wire ID even with a legacy environment ID",
 			ToJson(Inventory).find(R"("gameId":100427)") != std::string::npos);
+		Inventory.AppId = 100428;
+		bool bConflictingDecodedIdRejected = false;
+		try
+		{
+			ToJson(Inventory);
+		}
+		catch (const std::invalid_argument& Problem)
+		{
+			bConflictingDecodedIdRejected = std::string(Problem.what()).find("appId") != std::string::npos;
+		}
+		Check("a decoded snapshot rejects a contradictory App ID", bConflictingDecodedIdRejected);
 		const std::string NullGameId =
 			R"({"iss":"haiven","aud":"game","sub":"u1","gameId":null,"integrationId":"100427-k3f9x2m7q4wd","credentialId":"c1","iat":1,"refreshAfterSeconds":60,"domain":"inventory","schemaVersion":0,"revision":"a","offlineUse":"read_only","consumableUseUntil":120,"items":[]})";
 		Check("an inventory snapshot still rejects a null wire ID",
 			!FromJson(NullGameId, Inventory, Error) && Error.find("gameId") != std::string::npos);
+
+		const auto CheckSnapshotReadAliases = [](auto Snapshot, const std::string& LegacyJson, std::int64_t Id)
+		{
+			std::string ReadError;
+			const std::string MatchingJson = "{\"appId\":" + std::to_string(Id) + "," + LegacyJson.substr(1);
+			const std::string ConflictingJson = "{\"appId\":" + std::to_string(Id + 1) + "," + LegacyJson.substr(1);
+			Check("a snapshot without appId keeps the legacy wire ID",
+				FromJson(LegacyJson, Snapshot, ReadError) && !Snapshot.AppId && SameJson(ToJson(Snapshot), LegacyJson));
+			Check("a snapshot reads matching App ID aliases", FromJson(MatchingJson, Snapshot, ReadError));
+			Check("a snapshot round-trips matching App ID aliases", SameJson(ToJson(Snapshot), MatchingJson));
+			Check("a snapshot rejects conflicting wire App IDs",
+				!FromJson(ConflictingJson, Snapshot, ReadError) && ReadError == "appId: must match gameId");
+			for (const char* InvalidId : {"null", "\"100427\"", "true", "100427.5", "9223372036854775808"})
+			{
+				const std::string InvalidJson = std::string("{\"appId\":") + InvalidId + "," + LegacyJson.substr(1);
+				Check("a snapshot rejects a present non-integer appId",
+					!FromJson(InvalidJson, Snapshot, ReadError) && ReadError.find("appId:") == 0);
+			}
+			const auto GameIdField = "\"gameId\":" + std::to_string(Id) + ",";
+			std::string MissingGameId = MatchingJson;
+			MissingGameId.erase(MissingGameId.find(GameIdField), GameIdField.size());
+			Check("a snapshot accepts appId when gameId is absent",
+				FromJson(MissingGameId, Snapshot, ReadError) && Snapshot.AppId == Id
+				&& SameJson(ToJson(Snapshot), MatchingJson));
+			const auto AppIdField = "\"appId\":" + std::to_string(Id) + ",";
+			std::string MissingBoth = MissingGameId;
+			MissingBoth.erase(MissingBoth.find(AppIdField), AppIdField.size());
+			Check("a snapshot requires at least one wire ID",
+				!FromJson(MissingBoth, Snapshot, ReadError) && ReadError.find("gameId:") == 0);
+			std::string InvalidGameId = MatchingJson;
+			InvalidGameId.replace(InvalidGameId.find(GameIdField), GameIdField.size(), "\"gameId\":null,");
+			Check("a snapshot still rejects a null gameId with a present appId",
+				!FromJson(InvalidGameId, Snapshot, ReadError) && ReadError.find("gameId:") == 0);
+			Check("a failed snapshot read preserves the output",
+				Snapshot.AppId == Id && SameJson(ToJson(Snapshot), MatchingJson));
+
+			const auto SnapshotWithAliases = [&](const std::string& AppId, const std::string& GameId)
+			{
+				std::string Wire = MatchingJson;
+				Wire.replace(Wire.find(GameIdField), GameIdField.size(), "\"gameId\":" + GameId + ",");
+				const auto AppIdField = "\"appId\":" + std::to_string(Id) + ",";
+				Wire.replace(Wire.find(AppIdField), AppIdField.size(), "\"appId\":" + AppId + ",");
+				return Wire;
+			};
+			for (const auto& Pair : std::vector<std::pair<std::string, std::string>>{
+				{"9007199254740993.5", "9007199254740994"},
+				{"100427.000000000001", "100427"},
+				{"1e-999", "0"},
+				{"1e-9999999999999999999999999", "0"},
+				{"-9223372036854775808.5", "-9223372036854775808"},
+				{"9.223372036854775808e18", "9223372036854775807"},
+				{"-9.223372036854775809e18", "-9223372036854775808"}})
+			{
+				Check("a non-integer appId cannot round to the matching gameId",
+					!FromJson(SnapshotWithAliases(Pair.first, Pair.second), Snapshot, ReadError)
+					&& ReadError.find("appId:") == 0);
+				Check("a non-integer gameId cannot round to the matching appId",
+					!FromJson(SnapshotWithAliases(Pair.second, Pair.first), Snapshot, ReadError)
+					&& ReadError.find("gameId:") == 0);
+			}
+			for (const auto& Malformed : {"+1", "01", "1.", ".0", "1e", "1e+", "1e99999999999999999999999"})
+			{
+				Check("a malformed or overflowing appId is refused",
+					!FromJson(SnapshotWithAliases(Malformed, "1"), Snapshot, ReadError));
+				Check("a malformed or overflowing gameId is refused",
+					!FromJson(SnapshotWithAliases("1", Malformed), Snapshot, ReadError));
+			}
+			for (const auto& Pair : std::vector<std::pair<std::string, std::string>>{
+				{"100427.0", "100427"},
+				{"1e3", "1000"},
+				{"9007199254740993.0", "9007199254740993"},
+				{"9.007199254740993E+15", "9007199254740993"},
+				{"92233720368547758070e-1", "9223372036854775807"},
+				{"-9.223372036854775808e18", "-9223372036854775808"},
+				{"9007199254740993" + std::string(100, '0') + "e-100", "9007199254740993"},
+				{"1000e-3", "1"},
+				{"0.001e3", "1"},
+				{"0.000e9999999999999999999999999", "0"},
+				{"-0.0e-9999999999999999999999999", "0"}})
+			{
+				for (bool Swap : {false, true})
+				{
+					Check("mathematically integral decimal and exponent aliases decode",
+						FromJson(SnapshotWithAliases(Swap ? Pair.second : Pair.first,
+							Swap ? Pair.first : Pair.second), Snapshot, ReadError));
+					Haiven::FJson Echo;
+					Check("mathematically integral aliases encode valid JSON", Haiven::FJson::Parse(ToJson(Snapshot), Echo, ReadError));
+					const auto* App = Echo.Find("appId");
+					const auto* Game = Echo.Find("gameId");
+					Check("mathematically integral aliases round-trip exactly",
+						App && Game && App->Literal == Pair.second && Game->Literal == Pair.second);
+				}
+				std::string LegacyWithForm = LegacyJson;
+				LegacyWithForm.replace(LegacyWithForm.find(GameIdField), GameIdField.size(), "\"gameId\":" + Pair.first + ",");
+				Check("a legacy snapshot can read an integral decimal or exponent gameId",
+					FromJson(LegacyWithForm, Snapshot, ReadError) && !Snapshot.AppId);
+				Haiven::FJson LegacyEcho;
+				Check("legacy integral aliases encode valid JSON", Haiven::FJson::Parse(ToJson(Snapshot), LegacyEcho, ReadError));
+				const auto* Game = LegacyEcho.Find("gameId");
+				Check("legacy integral gameId round-trips exactly without an appId",
+					Game && Game->Literal == Pair.second && !LegacyEcho.Has("appId"));
+			}
+			Check("a mathematically integral appId must still match gameId",
+				!FromJson(SnapshotWithAliases("100427.0", "100428"), Snapshot, ReadError)
+				&& ReadError == "appId: must match gameId");
+			for (const std::string Boundary : {"-9223372036854775808", "9223372036854775807"})
+			{
+				Check("matching signed 64-bit bounds decode",
+					FromJson(SnapshotWithAliases(Boundary, Boundary), Snapshot, ReadError));
+				Haiven::FJson Echo;
+				Check("signed 64-bit bounds encode valid JSON", Haiven::FJson::Parse(ToJson(Snapshot), Echo, ReadError));
+				const auto* App = Echo.Find("appId");
+				const auto* Game = Echo.Find("gameId");
+				Check("matching signed 64-bit bounds round-trip exactly",
+					App && Game && App->Literal == Boundary && Game->Literal == Boundary);
+			}
+		};
+		CheckSnapshotReadAliases(Haiven::Contracts::V0::OfflineEntitlementsSnapshot{}, EntitlementsJson, 9007199254740993LL);
+		CheckSnapshotReadAliases(Haiven::Contracts::V0::OfflineInventorySnapshot{}, InventoryJson, 100427);
+	}
+
+	// Only numbers parsed from wire text need lexical provenance. Code that creates
+	// a numeric JSON value from an already integral double can still decode it.
+	{
+		Haiven::FJson Value;
+		Value.Kind = Haiven::FJson::EKind::Number;
+		Value.Number = 100427.0;
+		std::int64_t Id = 0;
+		Check("a programmatically built integer-valued double decodes",
+			Haiven::ContractsJson::Read(Value, Id, Error) && Id == 100427);
+		const auto Exact = Haiven::ContractsJson::Write(std::int64_t{9007199254740993LL});
+		Check("a programmatically built exact integer decodes",
+			Haiven::ContractsJson::Read(Exact, Id, Error) && Id == 9007199254740993LL);
+		Haiven::FJson Parsed;
+		Check("an exponent remains valid for a general JSON number",
+			Haiven::FJson::Parse("100427e0", Parsed, Error) && Parsed.Equals(Value) && Parsed.Dump() == "100427");
+		double Number = 0.0;
+		Check("an exponent can still decode as a double",
+			Haiven::ContractsJson::Read(Parsed, Number, Error) && Number == 100427.0);
+		Check("an underflowing wire number keeps its token even when the double is zero",
+			Haiven::FJson::Parse("1e-999", Parsed, Error) && Parsed.Number == 0.0 && Parsed.NumberToken == "1e-999");
+		Check("the underflowing token does not decode as an integer",
+			!Haiven::ContractsJson::Read(Parsed, Id, Error));
+		Check("an overflowing wire number is refused",
+			!Haiven::FJson::Parse("1e999", Parsed, Error));
+		for (const std::string Malformed : {"+1", "01", "1.", ".0", "1e", "1e+"})
+			Check("malformed wire numbers are refused", !Haiven::FJson::Parse(Malformed, Parsed, Error));
+		Check("parsing an integer resets the non-integer syntax provenance",
+			Haiven::FJson::Parse("100427", Parsed, Error) && Haiven::ContractsJson::Read(Parsed, Id, Error) && Id == 100427);
 	}
 
 	{
@@ -70,6 +231,23 @@ int main()
 			Snapshot.IntegrationId = "100427-k3f9x2m7q4wd";
 			Check("a new snapshot writes the App ID from its environment ID",
 				ToJson(Snapshot).find(R"("gameId":100427)") != std::string::npos);
+			Snapshot.AppId = 100427;
+			const auto MatchingJson = ToJson(Snapshot);
+			Check("a new snapshot writes matching App ID aliases",
+				MatchingJson.find(R"("appId":100427)") != std::string::npos &&
+				MatchingJson.find(R"("gameId":100427)") != std::string::npos);
+			Snapshot.AppId = 100428;
+			bool bConflictingIdRejected = false;
+			try
+			{
+				ToJson(Snapshot);
+			}
+			catch (const std::invalid_argument& Problem)
+			{
+				bConflictingIdRejected = std::string(Problem.what()).find("appId") != std::string::npos;
+			}
+			Check("a new snapshot rejects a contradictory App ID", bConflictingIdRejected);
+			Snapshot.AppId.reset();
 			for (const char* InvalidId : {"", "100427-k3f9x2m7q4wd\n"})
 			{
 				Snapshot.IntegrationId = InvalidId;

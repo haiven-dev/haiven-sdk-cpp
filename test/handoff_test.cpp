@@ -11,6 +11,8 @@
 #include <iostream>
 #include <iterator>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace
@@ -110,6 +112,62 @@ namespace
 			!Core.Begin(Short, std::vector<std::uint8_t>(31, 1), Entropy(32), Now, Url, State, Error));
 		Short.TransactionLifetime = FTicks::zero();
 		Check("a zero lifetime is refused", !Core.Begin(Short, Entropy(0), Entropy(32), Now, Url, State, Error));
+	}
+
+	void EnvironmentIdAlias()
+	{
+		static_assert(std::is_aggregate_v<FConfig>);
+		static_assert(std::is_same_v<decltype(&FConfig::IntegrationId), std::string FConfig::*>);
+		static_assert(std::is_same_v<decltype(std::declval<FConfig&>().EnvironmentId()), std::string&>);
+		static_assert(std::is_same_v<decltype(std::declval<const FConfig&>().EnvironmentId()), const std::string&>);
+
+		FCore Core;
+		std::string Url, State, Error;
+		const auto Original = Config();
+		FConfig Legacy{Original.EntryUrl, Original.ExchangeUrl, Original.IntegrationId, Original.RedirectUrl,
+			Original.InstructionsId, Original.ScreenHint, Original.TransactionLifetime};
+		const auto& [Entry, Exchange, Id, Redirect, Instructions, Hint, Lifetime] = Legacy;
+		Check("legacy handoff structured binding retains field order", Entry == Original.EntryUrl && Exchange == Original.ExchangeUrl
+			&& Id == Original.IntegrationId && Redirect == Original.RedirectUrl && Instructions == Original.InstructionsId
+			&& Hint == Original.ScreenHint && Lifetime == Original.TransactionLifetime);
+		Check("legacy positional handoff begins", Core.Begin(Legacy, Entropy(0), Entropy(32), Now, Url, State, Error));
+#if defined(__cpp_designated_initializers) && __cpp_designated_initializers >= 201707L
+		FConfig Designated{.EntryUrl = Original.EntryUrl, .ExchangeUrl = Original.ExchangeUrl,
+			.IntegrationId = Original.IntegrationId, .RedirectUrl = Original.RedirectUrl, .InstructionsId = Original.InstructionsId,
+			.ScreenHint = Original.ScreenHint, .TransactionLifetime = Original.TransactionLifetime};
+		Check("legacy designated handoff begins", Core.Begin(Designated, Entropy(0), Entropy(32), Now, Url, State, Error));
+#endif
+		Legacy.IntegrationId = "legacy-override";
+		Check("legacy writes are visible through the environment accessor", Legacy.EnvironmentId() == "legacy-override");
+		Check("legacy override is sent", Core.Begin(Legacy, Entropy(0), Entropy(32), Now, Url, State, Error)
+			&& Contains(Url, "integration_id=legacy-override"));
+		Legacy.EnvironmentId() = "environment-override";
+		Check("environment accessor writes are visible through the legacy field", Legacy.IntegrationId == "environment-override");
+		Check("environment override is sent", Core.Begin(Legacy, Entropy(0), Entropy(32), Now, Url, State, Error)
+			&& Contains(Url, "integration_id=environment-override"));
+		FExchange Redeem;
+		Check("the callback keeps the selected id", Core.ConsumeCallback(
+			"haiven://login/complete?tenant=one&state=" + State + "&code=one-time", Now, Redeem, Error)
+			&& Redeem.IntegrationId == "environment-override");
+
+		FConfig Copied = Legacy;
+		Copied.IntegrationId = "copy-override";
+		FConfig Assigned;
+		Assigned = Copied;
+		Assigned.EnvironmentId() = "assigned-override";
+		Check("handoff copies and assignments own their id", Copied.EnvironmentId() == "copy-override"
+			&& Assigned.IntegrationId == "assigned-override" && Legacy.EnvironmentId() == "environment-override");
+
+		FConfig Blank = Config();
+		Blank.IntegrationId = " \t";
+		Check("whitespace integration id is refused", !Core.Begin(Blank, Entropy(0), Entropy(32), Now, Url, State, Error)
+			&& Core.GetLastErrorCode() == "config_missing_integration_id" && Contains(Error, "required"));
+		Blank.EnvironmentId().clear();
+		Check("empty id is refused", !Core.Begin(Blank, Entropy(0), Entropy(32), Now, Url, State, Error)
+			&& Core.GetLastErrorCode() == "config_missing_integration_id");
+		Blank.EntryUrl = "http://id.haiven.gg/login";
+		Check("entry URL is validated before an absent id", !Core.Begin(Blank, Entropy(0), Entropy(32), Now, Url, State, Error)
+			&& Core.GetLastErrorCode() == "config_invalid_base_url");
 	}
 
 	void CallbackGuardsAndForm()
@@ -328,6 +386,7 @@ namespace
 int main()
 {
 	PkceAndAuthorizationUrl();
+	EnvironmentIdAlias();
 	CallbackGuardsAndForm();
 	ReplayExpiryCancellation();
 	CredentialLifetime();

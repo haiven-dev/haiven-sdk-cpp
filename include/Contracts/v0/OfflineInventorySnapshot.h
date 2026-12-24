@@ -48,6 +48,9 @@ namespace Haiven::Contracts::V0
 		/// The player's account id.
 		std::string Sub;
 
+		/// The public App ID of the game the snapshot is for. Absent on a snapshot signed before this name was added.
+		std::optional<std::int64_t> AppId;
+
 		/// The integration of the game credential the snapshot was signed for.
 		std::string IntegrationId;
 

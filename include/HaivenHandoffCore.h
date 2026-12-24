@@ -40,11 +40,15 @@ namespace Haiven
 		{
 			std::string EntryUrl;
 			std::string ExchangeUrl;
+			/// The public environment id. EnvironmentId() aliases this field.
 			std::string IntegrationId;
 			std::string RedirectUrl;
 			std::string InstructionsId;
 			std::string ScreenHint;
 			FTicks TransactionLifetime = std::chrono::minutes(15);
+			/// The public environment id, using the existing member's storage.
+			std::string& EnvironmentId() noexcept { return IntegrationId; }
+			const std::string& EnvironmentId() const noexcept { return IntegrationId; }
 		};
 
 		/// What redeeming a callback produces: the form a host POSTs to `ExchangeUrl`.
@@ -360,7 +364,7 @@ namespace Haiven
 			{
 				FParsedUrl Entry;
 				ParseAbsoluteUrl(Config.EntryUrl, Entry);
-				Entry.Set("integration_id", Config.IntegrationId);
+				Entry.Set("integration_id", Config.EnvironmentId());
 				Entry.Set("completion", "redirect");
 				Entry.Set("redirect_uri", Config.RedirectUrl);
 				Entry.Set("state", State);
@@ -566,9 +570,10 @@ namespace Haiven
 				OutError = "The handoff exchange URL must use HTTPS (loopback HTTP is allowed for development).";
 				return false;
 			}
-			if (!ParseAbsoluteUrl(Config.RedirectUrl, Redirect) || Config.IntegrationId.empty())
+			const bool bMissingId = Config.EnvironmentId().find_first_not_of(" \t\r\n") == std::string::npos;
+			if (!ParseAbsoluteUrl(Config.RedirectUrl, Redirect) || bMissingId)
 			{
-				if (Config.IntegrationId.empty()) LastErrorCode = "config_missing_integration_id";
+				if (bMissingId) LastErrorCode = "config_missing_integration_id";
 				OutError = "An integration id and absolute fragment-free redirect URL are required.";
 				return false;
 			}
@@ -662,7 +667,7 @@ namespace Haiven
 			OutExchange.ExchangeUrl = ActiveConfig.ExchangeUrl;
 			OutExchange.Code = *Code;
 			OutExchange.CodeVerifier = std::move(VerifierToConsume);
-			OutExchange.IntegrationId = ActiveConfig.IntegrationId;
+			OutExchange.IntegrationId = ActiveConfig.EnvironmentId();
 			OutExchange.RedirectUrl = ActiveConfig.RedirectUrl;
 			return true;
 		}

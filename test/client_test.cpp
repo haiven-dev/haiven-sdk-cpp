@@ -238,7 +238,7 @@ namespace
 		Check("the method and body are sent", Sent.Method == "POST" && Sent.Body == "{}");
 		Check("the bearer is sent", Header(Sent, "Authorization") && *Header(Sent, "Authorization") == "Bearer bearer-1");
 		Check("the app id is sent", Header(Sent, "X-Haiven-App-ID") && *Header(Sent, "X-Haiven-App-ID") == "app-1");
-		Check("the SDK names itself", Header(Sent, "X-Haiven-SDK") && *Header(Sent, "X-Haiven-SDK") == "cpp/0.1.0-preview.2");  // x-release-please-version
+		Check("the SDK names itself", Header(Sent, "X-Haiven-SDK") && *Header(Sent, "X-Haiven-SDK") == "cpp/0.1.0-preview.3");  // x-release-please-version
 		Check("the content type is sent", Header(Sent, "Content-Type") && *Header(Sent, "Content-Type") == "application/json");
 
 		const Haiven::Rest::FRestRequest GameRoute = Haiven::Rest::GetGamesAccess();
@@ -247,6 +247,13 @@ namespace
 		Client.Send(GameRoute, [&](const Haiven::FHttpResponse& Response) { Got = Response; });
 		Check("a game route without an environment id is refused without a request",
 			Http.Requests.size() == 1 && !Got.Error.empty());
+		Haiven::FError Refusal;
+		Client.Send(GameRoute,
+			[&](const Haiven::FHttpResponse&) { Check("a coded refusal bypasses the HTTP callback", false); },
+			[&](const Haiven::FError& Error) { Refusal = Error; });
+		Check("a game route refusal carries the environment id code and guidance",
+			Http.Requests.size() == 1 && Refusal.Code == "config_invalid_environment_id"
+			&& Refusal.bRecognised && Refusal.Guidance.id == "config.environment-id-invalid");
 		Haiven::FClientOptions Configured = Options;
 		Configured.EnvironmentId = "100427-k3f9x2m7q4wd";
 		Haiven::FRestClient Game(Http, Configured, [&] { return Token; });

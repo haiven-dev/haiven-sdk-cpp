@@ -191,11 +191,11 @@ int main()
 		PlayerBClaimId != PlayerAClaimId && Claims.Pending("game-1", "scarf") == std::optional<std::string>(PlayerBClaimId));
 
 	const Haiven::Rest::FRestRequest Grant = Haiven::FRewardClaims::GrantRequest("u-1", "hat", "g-1");
-	Check("a server grant posts to /integrations/rewards/claims", Grant.Path == "/integrations/rewards/claims"
+	Check("a server grant posts to /environments/rewards/claims", Grant.Path == "/environments/rewards/claims"
 		&& Has(Grant.Body, R"("userId":"u-1")") && Has(Grant.Body, R"("claimId":"g-1")"));
 	const Haiven::Rest::FRestRequest Confirm = Haiven::FRewardClaims::ConfirmRequest("claim 1");
 	Check("a confirmation encodes the claim id into its path", Confirm.Method == "POST"
-		&& Confirm.Path == "/integrations/rewards/claims/claim%201/confirm" && Confirm.Body.empty());
+		&& Confirm.Path == "/environments/rewards/claims/claim%201/confirm" && Confirm.Body.empty());
 
 	int SavedIds = 0;
 	Haiven::FRewardClaims Deferred([&SavedIds] { return "saved-" + std::to_string(++SavedIds); });

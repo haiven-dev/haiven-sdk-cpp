@@ -67,6 +67,7 @@ class MessageType {
 	static const MessageType kSessionMemberLeft;
 	static const MessageType kSessionUpdated;
 	static const MessageType kSessionClosed;
+	static const MessageType kSessionChatDeclared;
 	static const MessageType kP2pSignal;
 	static const MessageType kP2pSignalReceived;
 	static const MessageType kP2pSignalAck;
@@ -139,6 +140,7 @@ inline const MessageType MessageType::kSessionMemberJoined{"session.member.joine
 inline const MessageType MessageType::kSessionMemberLeft{"session.member.left"};
 inline const MessageType MessageType::kSessionUpdated{"session.updated"};
 inline const MessageType MessageType::kSessionClosed{"session.closed"};
+inline const MessageType MessageType::kSessionChatDeclared{"session.chat.declared"};
 inline const MessageType MessageType::kP2pSignal{"p2p.signal"};
 inline const MessageType MessageType::kP2pSignalReceived{"p2p.signal.received"};
 inline const MessageType MessageType::kP2pSignalAck{"p2p.signal.ack"};
@@ -194,6 +196,7 @@ inline const std::unordered_set<std::string>& MessageType::registered() {
 		"session.member.left",
 		"session.updated",
 		"session.closed",
+		"session.chat.declared",
 		"p2p.signal",
 		"p2p.signal.received",
 		"p2p.signal.ack",

@@ -15,9 +15,11 @@
 
 #pragma once
 
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <iomanip>
+#include <limits>
 #include <locale>
 #include <sstream>
 #include <string>
@@ -55,6 +57,11 @@ namespace Haiven
 		/// and read once; a map would buy nothing and lose the ordering that
 		/// makes a serialized frame comparable by eye in a failure message.
 		std::vector<std::pair<std::string, FJson>> Members;
+
+		/// The original text of other parsed numbers. Exact integer codecs need
+		/// this even when Number has rounded to an integer. Dump still uses Number
+		/// for these forms, preserving the general JSON codec's behavior.
+		std::string NumberToken;
 
 		static FJson MakeString(std::string Value)
 		{
@@ -178,6 +185,78 @@ namespace Haiven
 {
 	namespace JsonDetail
 	{
+		/// Decode a JSON number as a mathematical integer without floating-point
+		/// rounding. Keep at most 19 significant digits and bound the exponent by
+		/// the token length, since larger exponents cannot yield a nonzero int64.
+		inline bool ParseInt64Token(const std::string& Text, std::int64_t& Out)
+		{
+			if (Text.empty() || Text.size() > static_cast<std::uint64_t>((std::numeric_limits<std::int64_t>::max)() / 2 - 20)) return false;
+			const auto IsDigit = [](char C) { return C >= '0' && C <= '9'; };
+			const auto ReadInteger = [&Out](const std::string& Integer)
+			{
+				const char* End = Integer.data() + Integer.size();
+				std::int64_t Value = 0;
+				const auto Parsed = std::from_chars(Integer.data(), End, Value);
+				if (Parsed.ec != std::errc() || Parsed.ptr != End) return false;
+				Out = Value;
+				return true;
+			};
+			const bool Negative = Text[0] == '-';
+			std::size_t At = Negative ? 1 : 0;
+			const std::size_t Start = At;
+			while (At < Text.size() && IsDigit(Text[At])) ++At;
+			if (At == Start || (At - Start > 1 && Text[Start] == '0')) return false;
+			if (At == Text.size()) return ReadInteger(Text);
+			const auto IntegerDigits = static_cast<std::int64_t>(At - Start);
+			if (At < Text.size() && Text[At] == '.')
+			{
+				const std::size_t Fraction = ++At;
+				while (At < Text.size() && IsDigit(Text[At])) ++At;
+				if (At == Fraction) return false;
+			}
+			const std::size_t MantissaEnd = At;
+			std::int64_t Exponent = 0;
+			if (At < Text.size() && (Text[At] == 'e' || Text[At] == 'E'))
+			{
+				++At;
+				const bool NegativeExponent = At < Text.size() && Text[At] == '-';
+				if (At < Text.size() && (Text[At] == '-' || Text[At] == '+')) ++At;
+				const std::size_t ExponentStart = At;
+				const auto Limit = static_cast<std::int64_t>(Text.size()) + 20;
+				while (At < Text.size() && IsDigit(Text[At]))
+				{
+					const int Digit = Text[At++] - '0';
+					Exponent = Exponent > (Limit - Digit) / 10 ? Limit : Exponent * 10 + Digit;
+				}
+				if (At == ExponentStart) return false;
+				if (NegativeExponent) Exponent = -Exponent;
+			}
+			if (At != Text.size()) return false;
+
+			std::string Significant;
+			std::int64_t First = -1, Last = -1, Position = 0;
+			for (std::size_t Index = Start; Index < MantissaEnd; ++Index)
+			{
+				const char Digit = Text[Index];
+				if (Digit == '.') continue;
+				if (Digit != '0')
+				{
+					if (First < 0) First = Position;
+					Last = Position;
+				}
+				if (First >= 0 && Significant.size() < 19) Significant.push_back(Digit);
+				++Position;
+			}
+			if (First < 0) { Out = 0; return true; }
+			// The exponent moves the decimal point. Any nonzero digit to its right
+			// makes this a fraction, even if the floating-point value is integral.
+			const std::int64_t Decimal = IntegerDigits + Exponent;
+			if (Decimal <= Last || Decimal - First > 19) return false;
+			Significant.resize(static_cast<std::size_t>(Decimal - First), '0');
+			if (Negative) Significant.insert(Significant.begin(), '-');
+			return ReadInteger(Significant);
+		}
+
 		struct FReader
 		{
 			/// Deep enough for any frame or corpus document; shallow enough that a
@@ -355,29 +434,26 @@ namespace Haiven
 			bool ReadNumber(FJson& Out)
 			{
 				const std::size_t Start = At;
-				if (At < Text.size() && (Text[At] == '-' || Text[At] == '+')) ++At;
-				bool bAnyDigits = false;
-				while (At < Text.size() && Text[At] >= '0' && Text[At] <= '9')
-				{
-					++At;
-					bAnyDigits = true;
-				}
+				const auto IsDigit = [](char C) { return C >= '0' && C <= '9'; };
+				if (At < Text.size() && Text[At] == '-') ++At;
+				if (At == Text.size() || !IsDigit(Text[At])) return Fail("expected a value");
+				const std::size_t IntegerStart = At++;
+				if (At < Text.size() && Text[IntegerStart] == '0' && IsDigit(Text[At])) return Fail("leading zero");
+				while (At < Text.size() && IsDigit(Text[At])) ++At;
 				if (At < Text.size() && Text[At] == '.')
 				{
-					++At;
-					while (At < Text.size() && Text[At] >= '0' && Text[At] <= '9')
-					{
-						++At;
-						bAnyDigits = true;
-					}
+					const std::size_t FractionStart = ++At;
+					while (At < Text.size() && IsDigit(Text[At])) ++At;
+					if (At == FractionStart) return Fail("missing fraction digits");
 				}
-				if (bAnyDigits && At < Text.size() && (Text[At] == 'e' || Text[At] == 'E'))
+				if (At < Text.size() && (Text[At] == 'e' || Text[At] == 'E'))
 				{
 					++At;
 					if (At < Text.size() && (Text[At] == '-' || Text[At] == '+')) ++At;
-					while (At < Text.size() && Text[At] >= '0' && Text[At] <= '9') ++At;
+					const std::size_t ExponentStart = At;
+					while (At < Text.size() && IsDigit(Text[At])) ++At;
+					if (At == ExponentStart) return Fail("missing exponent digits");
 				}
-				if (!bAnyDigits) return Fail("expected a value");
 				// The classic locale, because `std::stod` honours whatever `setlocale`
 				// the game called, and a decimal comma would misread `1.5`. A stream
 				// also reports overflow as a failure instead of throwing.
@@ -385,15 +461,25 @@ namespace Haiven
 				Stream.imbue(std::locale::classic());
 				double Value = 0.0;
 				Stream >> Value;
-				if (Stream.fail()) return Fail("number out of range");
+				// Some standard libraries report underflow as a stream failure.
+				// Keep the valid number's original token even when its double
+				// approximation is subnormal or zero; exact integer reads still
+				// reject a nonzero fractional value. Overflow remains a failure.
+				if (Stream.fail() && !(Stream.eof() && std::abs(Value) < (std::numeric_limits<double>::min)()))
+					return Fail("number out of range");
 				Out.Kind = FJson::EKind::Number;
 				Out.Number = Value;
 				Out.Literal.clear();
-				const std::string Raw = Text.substr(Start, At - Start);
+				Out.NumberToken.clear();
+				std::string Raw = Text.substr(Start, At - Start);
 				const std::size_t Digits = (!Raw.empty() && Raw[0] == '-') ? 1 : 0;
 				if (Raw.size() > Digits && Raw.find_first_not_of("0123456789", Digits) == std::string::npos)
 				{
-					Out.Literal = Raw;
+					Out.Literal = std::move(Raw);
+				}
+				else
+				{
+					Out.NumberToken = std::move(Raw);
 				}
 				return true;
 			}

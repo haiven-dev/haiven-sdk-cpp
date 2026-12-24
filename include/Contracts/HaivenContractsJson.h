@@ -56,17 +56,15 @@ namespace Haiven
 
 		inline bool Read(const FJson& Json, std::int64_t& Out, std::string& Error)
 		{
-			// From the exact text when the reader kept it: past 2^53 a double has
-			// already rounded the value.
-			if (Json.Kind == FJson::EKind::Number && !Json.Literal.empty())
+			// Decode the exact mathematical value of parsed wire numbers.
+			const auto& Text = Json.Literal.empty() ? Json.NumberToken : Json.Literal;
+			if (Json.Kind == FJson::EKind::Number && !Text.empty())
 			{
-				const char* First = Json.Literal.data();
-				const char* Last = First + Json.Literal.size();
-				const std::from_chars_result Parsed = std::from_chars(First, Last, Out);
-				if (Parsed.ec == std::errc() && Parsed.ptr == Last) return true;
-				Error = "expected a 64-bit integer";
+				if (JsonDetail::ParseInt64Token(Text, Out)) return true;
+				Error = Json.Literal.empty() ? "expected an integer" : "expected a 64-bit integer";
 				return false;
 			}
+			// The double fallback is for numeric values constructed by callers.
 			// 2^63 is exactly representable, so the upper bound is exclusive.
 			if (Json.Kind != FJson::EKind::Number || std::floor(Json.Number) != Json.Number
 				|| Json.Number < -9223372036854775808.0 || Json.Number >= 9223372036854775808.0)
@@ -158,223 +156,461 @@ namespace Haiven
 				static decltype(auto) GameId(T& Value) { return (Value.GameId); }
 			};
 		}
+		/// Reads a AccountIdentityLinkFailed from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinkFailed& Out, std::string& Error);
+		/// Writes a AccountIdentityLinkFailed as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::AccountIdentityLinkFailed& Value);
+		/// Reads a AccountIdentityLinked from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinked& Out, std::string& Error);
+		/// Writes a AccountIdentityLinked as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::AccountIdentityLinked& Value);
+		/// Reads a AgegateUpdated from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AgegateUpdated& Out, std::string& Error);
+		/// Writes a AgegateUpdated as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::AgegateUpdated& Value);
+		/// Reads a ChatChannelRemoved from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatChannelRemoved& Out, std::string& Error);
+		/// Writes a ChatChannelRemoved as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatChannelRemoved& Value);
+		/// Reads a ChatChannel from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatChannel& Out, std::string& Error);
+		/// Writes a ChatChannel as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatChannel& Value);
+		/// Reads a ChatCommunityDeleted from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityDeleted& Out, std::string& Error);
+		/// Writes a ChatCommunityDeleted as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityDeleted& Value);
+		/// Reads a ChatCommunityMemberUser from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityMemberUser& Out, std::string& Error);
+		/// Writes a ChatCommunityMemberUser as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityMemberUser& Value);
+		/// Reads a ChatCommunityMember from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityMember& Out, std::string& Error);
+		/// Writes a ChatCommunityMember as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityMember& Value);
+		/// Reads a ChatCommunityUpdate from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityUpdate& Out, std::string& Error);
+		/// Writes a ChatCommunityUpdate as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityUpdate& Value);
+		/// Reads a ChatDmFriendUser from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDmFriendUser& Out, std::string& Error);
+		/// Writes a ChatDmFriendUser as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatDmFriendUser& Value);
+		/// Reads a ChatDmFriend from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDmFriend& Out, std::string& Error);
+		/// Writes a ChatDmFriend as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatDmFriend& Value);
+		/// Reads a ChatDm from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDm& Out, std::string& Error);
+		/// Writes a ChatDm as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatDm& Value);
+		/// Reads a ChatEditRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatEditRequest& Out, std::string& Error);
+		/// Writes a ChatEditRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatEditRequest& Value);
+		/// Reads a ChatMessageModerated from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageModerated& Out, std::string& Error);
+		/// Writes a ChatMessageModerated as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageModerated& Value);
+		/// Reads a ChatMessageReactionUser from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReactionUser& Out, std::string& Error);
+		/// Writes a ChatMessageReactionUser as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReactionUser& Value);
+		/// Reads a ChatMessageReactionEmoji from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReactionEmoji& Out, std::string& Error);
+		/// Writes a ChatMessageReactionEmoji as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReactionEmoji& Value);
+		/// Reads a ChatMessageReaction from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReaction& Out, std::string& Error);
+		/// Writes a ChatMessageReaction as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReaction& Value);
+		/// Reads a ChatMessageSubmissionMessageCustomEmojiItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem& Out, std::string& Error);
+		/// Writes a ChatMessageSubmissionMessageCustomEmojiItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem& Value);
+		/// Reads a ChatMessageSubmissionMessageAuthor from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessageAuthor& Out, std::string& Error);
+		/// Writes a ChatMessageSubmissionMessageAuthor as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessageAuthor& Value);
+		/// Reads a ChatMessageSubmissionMessage from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessage& Out, std::string& Error);
+		/// Writes a ChatMessageSubmissionMessage as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessage& Value);
+		/// Reads a ChatMessageSubmission from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmission& Out, std::string& Error);
+		/// Writes a ChatMessageSubmission as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmission& Value);
+		/// Reads a ChatMessageCustomEmojiItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageCustomEmojiItem& Out, std::string& Error);
+		/// Writes a ChatMessageCustomEmojiItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageCustomEmojiItem& Value);
+		/// Reads a ChatMessageAuthor from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageAuthor& Out, std::string& Error);
+		/// Writes a ChatMessageAuthor as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageAuthor& Value);
+		/// Reads a ChatMessage from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessage& Out, std::string& Error);
+		/// Writes a ChatMessage as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessage& Value);
+		/// Reads a ChatSendRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatSendRequest& Out, std::string& Error);
+		/// Writes a ChatSendRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatSendRequest& Value);
+		/// Reads a ChatTyping from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatTyping& Out, std::string& Error);
+		/// Writes a ChatTyping as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatTyping& Value);
+		/// Reads a ContentSafetyInput from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ContentSafetyInput& Out, std::string& Error);
+		/// Writes a ContentSafetyInput as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ContentSafetyInput& Value);
+		/// Reads a DepotBuildLaunch from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::DepotBuildLaunch& Out, std::string& Error);
+		/// Writes a DepotBuildLaunch as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::DepotBuildLaunch& Value);
+		/// Reads a DepotBuild from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::DepotBuild& Out, std::string& Error);
+		/// Writes a DepotBuild as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::DepotBuild& Value);
+		/// Reads a EntitlementsUpdated from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::EntitlementsUpdated& Out, std::string& Error);
+		/// Writes a EntitlementsUpdated as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::EntitlementsUpdated& Value);
+		/// Reads a ErrorGuidanceMapItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceMapItem& Out, std::string& Error);
+		/// Writes a ErrorGuidanceMapItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceMapItem& Value);
+		/// Reads a ErrorGuidanceRecordsItemTombstone from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceRecordsItemTombstone& Out, std::string& Error);
+		/// Writes a ErrorGuidanceRecordsItemTombstone as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceRecordsItemTombstone& Value);
+		/// Reads a ErrorGuidanceRecordsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceRecordsItem& Out, std::string& Error);
+		/// Writes a ErrorGuidanceRecordsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceRecordsItem& Value);
+		/// Reads a ErrorGuidanceCategoriesItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceCategoriesItem& Out, std::string& Error);
+		/// Writes a ErrorGuidanceCategoriesItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceCategoriesItem& Value);
+		/// Reads a ErrorGuidance from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidance& Out, std::string& Error);
+		/// Writes a ErrorGuidance as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidance& Value);
+		/// Reads a FriendRelationshipPresenceStatusEmoji from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji& Out, std::string& Error);
+		/// Writes a FriendRelationshipPresenceStatusEmoji as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji& Value);
+		/// Reads a FriendRelationshipPresenceStatus from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceStatus& Out, std::string& Error);
+		/// Writes a FriendRelationshipPresenceStatus as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceStatus& Value);
+		/// Reads a FriendRelationshipPresenceAvailability from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceAvailability& Out, std::string& Error);
+		/// Writes a FriendRelationshipPresenceAvailability as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceAvailability& Value);
+		/// Reads a FriendRelationshipPresence from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresence& Out, std::string& Error);
+		/// Writes a FriendRelationshipPresence as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresence& Value);
+		/// Reads a FriendRelationship from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationship& Out, std::string& Error);
+		/// Writes a FriendRelationship as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationship& Value);
+		/// Reads a FriendRemoved from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRemoved& Out, std::string& Error);
+		/// Writes a FriendRemoved as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRemoved& Value);
+		/// Reads a FriendRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRequest& Out, std::string& Error);
+		/// Writes a FriendRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRequest& Value);
+		/// Reads a LocalSafetyAssessment from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::LocalSafetyAssessment& Out, std::string& Error);
+		/// Writes a LocalSafetyAssessment as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::LocalSafetyAssessment& Value);
+		/// Reads a Motd from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Motd& Out, std::string& Error);
+		/// Writes a Motd as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::Motd& Value);
+		/// Reads a NotificationDelete from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationDelete& Out, std::string& Error);
+		/// Writes a NotificationDelete as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationDelete& Value);
+		/// Reads a NotificationGetRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationGetRequest& Out, std::string& Error);
+		/// Writes a NotificationGetRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationGetRequest& Value);
+		/// Reads a NotificationListItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationListItem& Out, std::string& Error);
+		/// Writes a NotificationListItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationListItem& Value);
+		/// Reads a NotificationReadRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationReadRequest& Out, std::string& Error);
+		/// Writes a NotificationReadRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationReadRequest& Value);
+		/// Reads a NotificationUpdateRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationUpdateRequest& Out, std::string& Error);
+		/// Writes a NotificationUpdateRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationUpdateRequest& Value);
+		/// Reads a Notification from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Notification& Out, std::string& Error);
+		/// Writes a Notification as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::Notification& Value);
+		/// Reads a OfflineEntitlementsSnapshotEntitlementsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineEntitlementsSnapshotEntitlementsItem& Out, std::string& Error);
+		/// Writes a OfflineEntitlementsSnapshotEntitlementsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineEntitlementsSnapshotEntitlementsItem& Value);
+		/// Reads a OfflineEntitlementsSnapshot from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineEntitlementsSnapshot& Out, std::string& Error);
+		/// Writes a OfflineEntitlementsSnapshot as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineEntitlementsSnapshot& Value);
+		/// Reads a OfflineInventorySnapshotItemsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineInventorySnapshotItemsItem& Out, std::string& Error);
+		/// Writes a OfflineInventorySnapshotItemsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineInventorySnapshotItemsItem& Value);
+		/// Reads a OfflineInventorySnapshot from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineInventorySnapshot& Out, std::string& Error);
+		/// Writes a OfflineInventorySnapshot as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineInventorySnapshot& Value);
+		/// Reads a OfflineKeySetKeysItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineKeySetKeysItem& Out, std::string& Error);
+		/// Writes a OfflineKeySetKeysItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineKeySetKeysItem& Value);
+		/// Reads a OfflineKeySet from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineKeySet& Out, std::string& Error);
+		/// Writes a OfflineKeySet as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineKeySet& Value);
+		/// Reads a P2pIceServersReplyIceServersItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pIceServersReplyIceServersItem& Out, std::string& Error);
+		/// Writes a P2pIceServersReplyIceServersItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pIceServersReplyIceServersItem& Value);
+		/// Reads a P2pIceServersReply from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pIceServersReply& Out, std::string& Error);
+		/// Writes a P2pIceServersReply as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pIceServersReply& Value);
+		/// Reads a P2pSignalAckEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalAckEvent& Out, std::string& Error);
+		/// Writes a P2pSignalAckEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pSignalAckEvent& Value);
+		/// Reads a P2pSignalAck from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalAck& Out, std::string& Error);
+		/// Writes a P2pSignalAck as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pSignalAck& Value);
+		/// Reads a P2pSignalReceived from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalReceived& Out, std::string& Error);
+		/// Writes a P2pSignalReceived as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pSignalReceived& Value);
+		/// Reads a P2pSignal from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignal& Out, std::string& Error);
+		/// Writes a P2pSignal as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pSignal& Value);
+		/// Reads a PresenceStatusEmoji from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceStatusEmoji& Out, std::string& Error);
+		/// Writes a PresenceStatusEmoji as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::PresenceStatusEmoji& Value);
+		/// Reads a PresenceStatus from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceStatus& Out, std::string& Error);
+		/// Writes a PresenceStatus as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::PresenceStatus& Value);
+		/// Reads a PresenceAvailability from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceAvailability& Out, std::string& Error);
+		/// Writes a PresenceAvailability as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::PresenceAvailability& Value);
+		/// Reads a Presence from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Presence& Out, std::string& Error);
+		/// Writes a Presence as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::Presence& Value);
+		/// Reads a SafetyBundleManifest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SafetyBundleManifest& Out, std::string& Error);
+		/// Writes a SafetyBundleManifest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SafetyBundleManifest& Value);
+		/// Reads a SessionChatDeclared from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionChatDeclared& Out, std::string& Error);
+		/// Writes a SessionChatDeclared as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::SessionChatDeclared& Value);
+		/// Reads a SessionClosed from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionClosed& Out, std::string& Error);
+		/// Writes a SessionClosed as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionClosed& Value);
+		/// Reads a SessionMemberJoined from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionMemberJoined& Out, std::string& Error);
+		/// Writes a SessionMemberJoined as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionMemberJoined& Value);
+		/// Reads a SessionMemberLeft from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionMemberLeft& Out, std::string& Error);
+		/// Writes a SessionMemberLeft as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionMemberLeft& Value);
+		/// Reads a SessionPeerConnected from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionPeerConnected& Out, std::string& Error);
+		/// Writes a SessionPeerConnected as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionPeerConnected& Value);
+		/// Reads a SessionResumeReply from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionResumeReply& Out, std::string& Error);
+		/// Writes a SessionResumeReply as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionResumeReply& Value);
+		/// Reads a SessionResumeRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionResumeRequest& Out, std::string& Error);
+		/// Writes a SessionResumeRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionResumeRequest& Value);
+		/// Reads a SessionUpdated from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionUpdated& Out, std::string& Error);
+		/// Writes a SessionUpdated as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionUpdated& Value);
+		/// Reads a SetupManifestEnginesItemStepsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemStepsItem& Out, std::string& Error);
+		/// Writes a SetupManifestEnginesItemStepsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemStepsItem& Value);
+		/// Reads a SetupManifestEnginesItemInstall from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemInstall& Out, std::string& Error);
+		/// Writes a SetupManifestEnginesItemInstall as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemInstall& Value);
+		/// Reads a SetupManifestEnginesItemConfigFile from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemConfigFile& Out, std::string& Error);
+		/// Writes a SetupManifestEnginesItemConfigFile as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemConfigFile& Value);
+		/// Reads a SetupManifestEnginesItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItem& Out, std::string& Error);
+		/// Writes a SetupManifestEnginesItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItem& Value);
+		/// Reads a SetupManifestConfigKeysItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestConfigKeysItem& Out, std::string& Error);
+		/// Writes a SetupManifestConfigKeysItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestConfigKeysItem& Value);
+		/// Reads a SetupManifestEnvironmentsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnvironmentsItem& Out, std::string& Error);
+		/// Writes a SetupManifestEnvironmentsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnvironmentsItem& Value);
+		/// Reads a SetupManifestUrlTemplates from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestUrlTemplates& Out, std::string& Error);
+		/// Writes a SetupManifestUrlTemplates as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestUrlTemplates& Value);
+		/// Reads a SetupManifest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifest& Out, std::string& Error);
+		/// Writes a SetupManifest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifest& Value);
+		/// Reads a SignedDepotBuildSignaturesItem from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SignedDepotBuildSignaturesItem& Out, std::string& Error);
+		/// Writes a SignedDepotBuildSignaturesItem as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::SignedDepotBuildSignaturesItem& Value);
+		/// Reads a SignedDepotBuild from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SignedDepotBuild& Out, std::string& Error);
+		/// Writes a SignedDepotBuild as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::SignedDepotBuild& Value);
+		/// Reads a WsAuthExpiredDroppedTypesItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthExpiredDroppedTypesItem& Out, std::string& Error);
+		/// Writes a WsAuthExpiredDroppedTypesItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsAuthExpiredDroppedTypesItem& Value);
+		/// Reads a WsAuthExpiredDropped from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthExpiredDropped& Out, std::string& Error);
+		/// Writes a WsAuthExpiredDropped as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsAuthExpiredDropped& Value);
+		/// Reads a WsAuthRequestSdk from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthRequestSdk& Out, std::string& Error);
+		/// Writes a WsAuthRequestSdk as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsAuthRequestSdk& Value);
+		/// Reads a WsAuthRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthRequest& Out, std::string& Error);
+		/// Writes a WsAuthRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsAuthRequest& Value);
+		/// Reads a WsChatChannelEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatChannelEvent& Out, std::string& Error);
+		/// Writes a WsChatChannelEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatChannelEvent& Value);
+		/// Reads a WsChatDmEventFriend from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatDmEventFriend& Out, std::string& Error);
+		/// Writes a WsChatDmEventFriend as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatDmEventFriend& Value);
+		/// Reads a WsChatDmEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatDmEvent& Out, std::string& Error);
+		/// Writes a WsChatDmEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatDmEvent& Value);
+		/// Reads a WsChatEditRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatEditRequest& Out, std::string& Error);
+		/// Writes a WsChatEditRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatEditRequest& Value);
+		/// Reads a WsChatMemberEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatMemberEvent& Out, std::string& Error);
+		/// Writes a WsChatMemberEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatMemberEvent& Value);
+		/// Reads a WsChatMessageEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatMessageEvent& Out, std::string& Error);
+		/// Writes a WsChatMessageEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatMessageEvent& Value);
+		/// Reads a WsChatSendRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatSendRequest& Out, std::string& Error);
+		/// Writes a WsChatSendRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatSendRequest& Value);
+		/// Reads a WsChatServerEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatServerEvent& Out, std::string& Error);
+		/// Writes a WsChatServerEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatServerEvent& Value);
+		/// Reads a WsChatTypingEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatTypingEvent& Out, std::string& Error);
+		/// Writes a WsChatTypingEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatTypingEvent& Value);
+		/// Reads a WsChatTypingRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatTypingRequest& Out, std::string& Error);
+		/// Writes a WsChatTypingRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatTypingRequest& Value);
+		/// Reads a WsClientFrame from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsClientFrame& Out, std::string& Error);
+		/// Writes a WsClientFrame as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsClientFrame& Value);
+		/// Reads a WsDroppedFramesTypesItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsDroppedFramesTypesItem& Out, std::string& Error);
+		/// Writes a WsDroppedFramesTypesItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsDroppedFramesTypesItem& Value);
+		/// Reads a WsDroppedFrames from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsDroppedFrames& Out, std::string& Error);
+		/// Writes a WsDroppedFrames as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsDroppedFrames& Value);
+		/// Reads a WsHandshakeSdk from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshakeSdk& Out, std::string& Error);
+		/// Writes a WsHandshakeSdk as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsHandshakeSdk& Value);
+		/// Reads a WsHandshakeContract from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshakeContract& Out, std::string& Error);
+		/// Writes a WsHandshakeContract as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsHandshakeContract& Value);
+		/// Reads a WsHandshake from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshake& Out, std::string& Error);
+		/// Writes a WsHandshake as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsHandshake& Value);
+		/// Reads a WsNotificationGetRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationGetRequest& Out, std::string& Error);
+		/// Writes a WsNotificationGetRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsNotificationGetRequest& Value);
+		/// Reads a WsNotificationReadRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationReadRequest& Out, std::string& Error);
+		/// Writes a WsNotificationReadRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsNotificationReadRequest& Value);
+		/// Reads a WsNotificationUpdateRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationUpdateRequest& Out, std::string& Error);
+		/// Writes a WsNotificationUpdateRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsNotificationUpdateRequest& Value);
+		/// Reads a WsNotification from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotification& Out, std::string& Error);
+		/// Writes a WsNotification as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsNotification& Value);
+		/// Reads a WsPresenceEventStatus from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEventStatus& Out, std::string& Error);
+		/// Writes a WsPresenceEventStatus as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEventStatus& Value);
+		/// Reads a WsPresenceEventAvailability from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEventAvailability& Out, std::string& Error);
+		/// Writes a WsPresenceEventAvailability as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEventAvailability& Value);
+		/// Reads a WsPresenceEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEvent& Out, std::string& Error);
+		/// Writes a WsPresenceEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEvent& Value);
+		/// Reads a WsServerEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsServerEvent& Out, std::string& Error);
+		/// Writes a WsServerEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsServerEvent& Value);
+		/// Reads a WsServerReply from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsServerReply& Out, std::string& Error);
+		/// Writes a WsServerReply as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsServerReply& Value);
 
 		// The container templates, declared together first: each reads its elements
@@ -481,6 +717,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a AccountIdentityLinkFailed from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinkFailed& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -519,6 +756,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a AccountIdentityLinkFailed as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::AccountIdentityLinkFailed& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -527,6 +765,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a AccountIdentityLinked from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AccountIdentityLinked& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -565,6 +804,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a AccountIdentityLinked as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::AccountIdentityLinked& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -573,6 +813,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a AgegateUpdated from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::AgegateUpdated& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -635,6 +876,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a AgegateUpdated as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::AgegateUpdated& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -655,6 +897,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatChannelRemoved from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatChannelRemoved& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -693,6 +936,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatChannelRemoved as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatChannelRemoved& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -701,6 +945,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatChannel from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatChannel& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -799,6 +1044,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatChannel as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatChannel& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -815,6 +1061,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatCommunityDeleted from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityDeleted& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -840,6 +1087,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatCommunityDeleted as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityDeleted& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -847,6 +1095,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatCommunityMemberUser from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityMemberUser& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -919,6 +1168,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatCommunityMemberUser as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityMemberUser& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -940,6 +1190,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatCommunityMember from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityMember& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -999,6 +1250,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatCommunityMember as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityMember& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1012,6 +1264,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatCommunityUpdate from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatCommunityUpdate& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1072,10 +1325,24 @@ namespace Haiven
 				Error = "coverUrl: missing";
 				return false;
 			}
+			if (const FJson* Value = Json.Find("ownerUserId"))
+			{
+				if (!Read(*Value, Result.OwnerUserId, Error))
+				{
+					Error = "ownerUserId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "ownerUserId: missing";
+				return false;
+			}
 			Out = std::move(Result);
 			return true;
 		}
 
+		/// Writes a ChatCommunityUpdate as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatCommunityUpdate& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1083,9 +1350,18 @@ namespace Haiven
 			Json.Set("name", Write(Value.Name));
 			Json.Set("iconUrl", Write(Value.IconUrl));
 			Json.Set("coverUrl", Write(Value.CoverUrl));
+			if (Value.OwnerUserId)
+			{
+				Json.Set("ownerUserId", Write(*Value.OwnerUserId));
+			}
+			else
+			{
+				Json.Set("ownerUserId", FJson());
+			}
 			return Json;
 		}
 
+		/// Reads a ChatDmFriendUser from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDmFriendUser& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1158,6 +1434,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatDmFriendUser as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatDmFriendUser& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1179,6 +1456,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatDmFriend from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDmFriend& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1225,6 +1503,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatDmFriend as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatDmFriend& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1237,6 +1516,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatDm from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatDm& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1288,6 +1568,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatDm as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatDm& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1297,6 +1578,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatEditRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatEditRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1335,6 +1617,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatEditRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatEditRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1343,6 +1626,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageModerated from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageModerated& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1410,6 +1694,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageModerated as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageModerated& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1427,6 +1712,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageReactionUser from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReactionUser& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1465,6 +1751,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageReactionUser as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReactionUser& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1473,6 +1760,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageReactionEmoji from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReactionEmoji& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1524,6 +1812,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageReactionEmoji as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReactionEmoji& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1547,6 +1836,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageReaction from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageReaction& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1624,6 +1914,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageReaction as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageReaction& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1635,6 +1926,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageSubmissionMessageCustomEmojiItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1686,6 +1978,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageSubmissionMessageCustomEmojiItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessageCustomEmojiItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1695,6 +1988,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageSubmissionMessageAuthor from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessageAuthor& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1767,6 +2061,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageSubmissionMessageAuthor as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessageAuthor& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1788,6 +2083,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageSubmissionMessage from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmissionMessage& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1890,6 +2186,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageSubmissionMessage as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmissionMessage& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1930,6 +2227,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageSubmission from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageSubmission& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -1968,6 +2266,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageSubmission as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageSubmission& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -1976,6 +2275,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageCustomEmojiItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageCustomEmojiItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2027,6 +2327,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageCustomEmojiItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageCustomEmojiItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2036,6 +2337,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessageAuthor from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessageAuthor& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2108,6 +2410,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessageAuthor as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessageAuthor& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2129,6 +2432,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatMessage from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatMessage& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2231,6 +2535,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatMessage as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatMessage& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2271,6 +2576,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatSendRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatSendRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2325,6 +2631,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatSendRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatSendRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2341,6 +2648,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ChatTyping from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ChatTyping& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2387,6 +2695,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ChatTyping as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ChatTyping& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2399,6 +2708,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ContentSafetyInput from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ContentSafetyInput& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2468,6 +2778,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ContentSafetyInput as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ContentSafetyInput& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2482,6 +2793,169 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a DepotBuildLaunch from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::DepotBuildLaunch& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::DepotBuildLaunch Result;
+			if (const FJson* Value = Json.Find("executable"))
+			{
+				if (!Read(*Value, Result.Executable, Error))
+				{
+					Error = "executable: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "executable: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("arguments"))
+			{
+				if (!Read(*Value, Result.Arguments, Error))
+				{
+					Error = "arguments: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "arguments: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("working_folder"))
+			{
+				if (!Read(*Value, Result.WorkingFolder, Error))
+				{
+					Error = "working_folder: " + Error;
+					return false;
+				}
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		/// Writes a DepotBuildLaunch as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::DepotBuildLaunch& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("executable", Write(Value.Executable));
+			Json.Set("arguments", Write(Value.Arguments));
+			if (Value.WorkingFolder)
+			{
+				Json.Set("working_folder", Write(*Value.WorkingFolder));
+			}
+			return Json;
+		}
+
+		/// Reads a DepotBuild from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::DepotBuild& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::DepotBuild Result;
+			if (const FJson* Value = Json.Find("schema_name"))
+			{
+				Result.SchemaName = Value->Dump();
+			}
+			else
+			{
+				Error = "schema_name: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("schema_version"))
+			{
+				Result.SchemaVersion = Value->Dump();
+			}
+			else
+			{
+				Error = "schema_version: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("game_id"))
+			{
+				if (!Read(*Value, Result.GameId, Error))
+				{
+					Error = "game_id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "game_id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("depot"))
+			{
+				if (!Read(*Value, Result.Depot, Error))
+				{
+					Error = "depot: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "depot: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("manifest_id"))
+			{
+				if (!Read(*Value, Result.ManifestId, Error))
+				{
+					Error = "manifest_id: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "manifest_id: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("launch"))
+			{
+				if (!Read(*Value, Result.Launch, Error))
+				{
+					Error = "launch: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "launch: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		/// Writes a DepotBuild as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::DepotBuild& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.SchemaName)
+			{
+				Json.Set("schema_name", Detail::WriteRaw(*Value.SchemaName));
+			}
+			if (Value.SchemaVersion)
+			{
+				Json.Set("schema_version", Detail::WriteRaw(*Value.SchemaVersion));
+			}
+			Json.Set("game_id", Write(Value.GameId));
+			Json.Set("depot", Write(Value.Depot));
+			Json.Set("manifest_id", Write(Value.ManifestId));
+			Json.Set("launch", Write(Value.Launch));
+			return Json;
+		}
+
+		/// Reads a EntitlementsUpdated from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::EntitlementsUpdated& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2507,6 +2981,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a EntitlementsUpdated as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::EntitlementsUpdated& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2514,6 +2989,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ErrorGuidanceMapItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceMapItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2594,6 +3070,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ErrorGuidanceMapItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceMapItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2612,6 +3089,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ErrorGuidanceRecordsItemTombstone from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceRecordsItemTombstone& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2645,6 +3123,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ErrorGuidanceRecordsItemTombstone as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceRecordsItemTombstone& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2656,6 +3135,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ErrorGuidanceRecordsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceRecordsItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2770,6 +3250,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ErrorGuidanceRecordsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceRecordsItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2794,6 +3275,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ErrorGuidanceCategoriesItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidanceCategoriesItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2832,6 +3314,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ErrorGuidanceCategoriesItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidanceCategoriesItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2840,6 +3323,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a ErrorGuidance from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::ErrorGuidance& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2913,6 +3397,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a ErrorGuidance as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::ErrorGuidance& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -2927,6 +3412,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a FriendRelationshipPresenceStatusEmoji from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -2978,6 +3464,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a FriendRelationshipPresenceStatusEmoji as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceStatusEmoji& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3001,6 +3488,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a FriendRelationshipPresenceStatus from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceStatus& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3052,6 +3540,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a FriendRelationshipPresenceStatus as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceStatus& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3061,6 +3550,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a FriendRelationshipPresenceAvailability from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresenceAvailability& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3099,6 +3589,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a FriendRelationshipPresenceAvailability as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresenceAvailability& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3107,6 +3598,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a FriendRelationshipPresence from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationshipPresence& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3158,6 +3650,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a FriendRelationshipPresence as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationshipPresence& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3167,6 +3660,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a FriendRelationship from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRelationship& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3309,6 +3803,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a FriendRelationship as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRelationship& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3325,6 +3820,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a FriendRemoved from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRemoved& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3350,6 +3846,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a FriendRemoved as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRemoved& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3357,6 +3854,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a FriendRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::FriendRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3460,6 +3958,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a FriendRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::FriendRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3473,6 +3972,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a LocalSafetyAssessment from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::LocalSafetyAssessment& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3555,6 +4055,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a LocalSafetyAssessment as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::LocalSafetyAssessment& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3573,6 +4074,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a Motd from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Motd& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3648,6 +4150,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a Motd as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::Motd& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3669,6 +4172,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a NotificationDelete from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationDelete& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3694,6 +4198,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a NotificationDelete as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationDelete& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3701,6 +4206,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a NotificationGetRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationGetRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3726,6 +4232,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a NotificationGetRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationGetRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3733,6 +4240,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a NotificationListItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationListItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3875,6 +4383,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a NotificationListItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationListItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3891,6 +4400,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a NotificationReadRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationReadRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3916,6 +4426,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a NotificationReadRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationReadRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3923,6 +4434,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a NotificationUpdateRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::NotificationUpdateRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -3983,6 +4495,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a NotificationUpdateRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::NotificationUpdateRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -3996,6 +4509,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a Notification from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Notification& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -4138,6 +4652,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a Notification as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::Notification& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -4154,6 +4669,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a OfflineEntitlementsSnapshotEntitlementsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineEntitlementsSnapshotEntitlementsItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -4252,6 +4768,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a OfflineEntitlementsSnapshotEntitlementsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineEntitlementsSnapshotEntitlementsItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -4275,6 +4792,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a OfflineEntitlementsSnapshot from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineEntitlementsSnapshot& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -4321,6 +4839,14 @@ namespace Haiven
 			{
 				Error = "sub: missing";
 				return false;
+			}
+			if (const FJson* Value = Json.Find("appId"))
+			{
+				if (!Read(*Value, Result.AppId.emplace(), Error))
+				{
+					Error = "appId: " + Error;
+					return false;
+				}
 			}
 			if (const FJson* Value = Json.Find("integrationId"))
 			{
@@ -4460,21 +4986,35 @@ namespace Haiven
 					return false;
 				}
 			}
+			else if (Result.AppId)
+			{
+				Detail::WireFields::GameId(Result) = Result.AppId;
+			}
 			else
 			{
 				Error = "gameId: missing";
+				return false;
+			}
+			if (Result.AppId && Result.AppId != Detail::WireFields::GameId(Result))
+			{
+				Error = "appId: must match gameId";
 				return false;
 			}
 			Out = std::move(Result);
 			return true;
 		}
 
+		/// Writes a OfflineEntitlementsSnapshot as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineEntitlementsSnapshot& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("iss", Write(Value.Iss));
 			Json.Set("aud", Write(Value.Aud));
 			Json.Set("sub", Write(Value.Sub));
+			if (Value.AppId)
+			{
+				Json.Set("appId", Write(*Value.AppId));
+			}
 			Json.Set("integrationId", Write(Value.IntegrationId));
 			Json.Set("credentialId", Write(Value.CredentialId));
 			Json.Set("iat", Write(Value.Iat));
@@ -4493,10 +5033,13 @@ namespace Haiven
 				WireGameId.emplace(0);
 				std::from_chars(Prefix.data(), Prefix.data() + Prefix.size(), *WireGameId);
 			}
+			if (Value.AppId && *Value.AppId != *WireGameId)
+				throw std::invalid_argument("haiven: OfflineEntitlementsSnapshot.appId: must match gameId");
 			Json.Set("gameId", Write(*WireGameId));
 			return Json;
 		}
 
+		/// Reads a OfflineInventorySnapshotItemsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineInventorySnapshotItemsItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -4577,6 +5120,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a OfflineInventorySnapshotItemsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineInventorySnapshotItemsItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -4595,6 +5139,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a OfflineInventorySnapshot from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineInventorySnapshot& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -4641,6 +5186,14 @@ namespace Haiven
 			{
 				Error = "sub: missing";
 				return false;
+			}
+			if (const FJson* Value = Json.Find("appId"))
+			{
+				if (!Read(*Value, Result.AppId.emplace(), Error))
+				{
+					Error = "appId: " + Error;
+					return false;
+				}
 			}
 			if (const FJson* Value = Json.Find("integrationId"))
 			{
@@ -4780,21 +5333,35 @@ namespace Haiven
 					return false;
 				}
 			}
+			else if (Result.AppId)
+			{
+				Detail::WireFields::GameId(Result) = Result.AppId;
+			}
 			else
 			{
 				Error = "gameId: missing";
+				return false;
+			}
+			if (Result.AppId && Result.AppId != Detail::WireFields::GameId(Result))
+			{
+				Error = "appId: must match gameId";
 				return false;
 			}
 			Out = std::move(Result);
 			return true;
 		}
 
+		/// Writes a OfflineInventorySnapshot as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineInventorySnapshot& Value)
 		{
 			FJson Json = FJson::MakeObject();
 			Json.Set("iss", Write(Value.Iss));
 			Json.Set("aud", Write(Value.Aud));
 			Json.Set("sub", Write(Value.Sub));
+			if (Value.AppId)
+			{
+				Json.Set("appId", Write(*Value.AppId));
+			}
 			Json.Set("integrationId", Write(Value.IntegrationId));
 			Json.Set("credentialId", Write(Value.CredentialId));
 			Json.Set("iat", Write(Value.Iat));
@@ -4813,10 +5380,13 @@ namespace Haiven
 				WireGameId.emplace(0);
 				std::from_chars(Prefix.data(), Prefix.data() + Prefix.size(), *WireGameId);
 			}
+			if (Value.AppId && *Value.AppId != *WireGameId)
+				throw std::invalid_argument("haiven: OfflineInventorySnapshot.appId: must match gameId");
 			Json.Set("gameId", Write(*WireGameId));
 			return Json;
 		}
 
+		/// Reads a OfflineKeySetKeysItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineKeySetKeysItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -4920,6 +5490,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a OfflineKeySetKeysItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineKeySetKeysItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -4933,6 +5504,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a OfflineKeySet from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::OfflineKeySet& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -4984,6 +5556,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a OfflineKeySet as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::OfflineKeySet& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -4993,6 +5566,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a P2pIceServersReplyIceServersItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pIceServersReplyIceServersItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5034,6 +5608,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a P2pIceServersReplyIceServersItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pIceServersReplyIceServersItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5049,6 +5624,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a P2pIceServersReply from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pIceServersReply& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5114,6 +5690,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a P2pIceServersReply as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pIceServersReply& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5138,6 +5715,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a P2pSignalAckEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalAckEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5202,6 +5780,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a P2pSignalAckEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pSignalAckEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5212,6 +5791,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a P2pSignalAck from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalAck& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5276,6 +5856,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a P2pSignalAck as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pSignalAck& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5286,6 +5867,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a P2pSignalReceived from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignalReceived& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5363,6 +5945,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a P2pSignalReceived as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pSignalReceived& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5374,6 +5957,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a P2pSignal from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::P2pSignal& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5451,6 +6035,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a P2pSignal as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::P2pSignal& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5462,6 +6047,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a PresenceStatusEmoji from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceStatusEmoji& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5513,6 +6099,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a PresenceStatusEmoji as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::PresenceStatusEmoji& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5536,6 +6123,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a PresenceStatus from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceStatus& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5587,6 +6175,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a PresenceStatus as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::PresenceStatus& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5596,6 +6185,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a PresenceAvailability from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::PresenceAvailability& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5634,6 +6224,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a PresenceAvailability as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::PresenceAvailability& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5642,6 +6233,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a Presence from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::Presence& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5693,6 +6285,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a Presence as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::Presence& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5702,6 +6295,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SafetyBundleManifest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SafetyBundleManifest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5858,6 +6452,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SafetyBundleManifest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SafetyBundleManifest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5885,6 +6480,95 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SessionChatDeclared from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionChatDeclared& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SessionChatDeclared Result;
+			if (const FJson* Value = Json.Find("sessionId"))
+			{
+				if (!Read(*Value, Result.SessionId, Error))
+				{
+					Error = "sessionId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "sessionId: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("chatChannelId"))
+			{
+				if (!Read(*Value, Result.ChatChannelId, Error))
+				{
+					Error = "chatChannelId: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "chatChannelId: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("kind"))
+			{
+				if (!Read(*Value, Result.Kind, Error))
+				{
+					Error = "kind: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "kind: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("key"))
+			{
+				if (!Read(*Value, Result.Key, Error))
+				{
+					Error = "key: " + Error;
+					return false;
+				}
+			}
+			if (const FJson* Value = Json.Find("memberUserIds"))
+			{
+				if (!Read(*Value, Result.MemberUserIds, Error))
+				{
+					Error = "memberUserIds: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "memberUserIds: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		/// Writes a SessionChatDeclared as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::SessionChatDeclared& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("sessionId", Write(Value.SessionId));
+			Json.Set("chatChannelId", Write(Value.ChatChannelId));
+			Json.Set("kind", Write(Value.Kind));
+			if (Value.Key)
+			{
+				Json.Set("key", Write(*Value.Key));
+			}
+			Json.Set("memberUserIds", Write(Value.MemberUserIds));
+			return Json;
+		}
+
+		/// Reads a SessionClosed from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionClosed& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5923,6 +6607,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SessionClosed as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionClosed& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5931,6 +6616,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SessionMemberJoined from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionMemberJoined& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -5982,6 +6668,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SessionMemberJoined as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionMemberJoined& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -5991,6 +6678,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SessionMemberLeft from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionMemberLeft& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6055,6 +6743,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SessionMemberLeft as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionMemberLeft& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6065,6 +6754,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SessionPeerConnected from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionPeerConnected& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6103,6 +6793,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SessionPeerConnected as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionPeerConnected& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6111,6 +6802,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SessionResumeReply from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionResumeReply& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6149,6 +6841,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SessionResumeReply as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionResumeReply& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6157,6 +6850,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SessionResumeRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionResumeRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6208,6 +6902,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SessionResumeRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionResumeRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6217,6 +6912,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SessionUpdated from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SessionUpdated& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6304,6 +7000,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SessionUpdated as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SessionUpdated& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6323,6 +7020,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SetupManifestEnginesItemStepsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemStepsItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6424,6 +7122,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SetupManifestEnginesItemStepsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemStepsItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6447,6 +7146,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SetupManifestEnginesItemInstall from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemInstall& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6480,6 +7180,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SetupManifestEnginesItemInstall as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemInstall& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6491,6 +7192,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SetupManifestEnginesItemConfigFile from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItemConfigFile& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6537,6 +7239,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SetupManifestEnginesItemConfigFile as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItemConfigFile& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6549,6 +7252,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SetupManifestEnginesItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnginesItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6648,6 +7352,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SetupManifestEnginesItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnginesItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6664,6 +7369,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SetupManifestConfigKeysItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestConfigKeysItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6715,6 +7421,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SetupManifestConfigKeysItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestConfigKeysItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6724,6 +7431,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SetupManifestEnvironmentsItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestEnvironmentsItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6820,6 +7528,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SetupManifestEnvironmentsItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestEnvironmentsItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6846,6 +7555,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SetupManifestUrlTemplates from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifestUrlTemplates& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -6910,6 +7620,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SetupManifestUrlTemplates as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifestUrlTemplates& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -6920,6 +7631,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SetupManifest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SetupManifest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7006,6 +7718,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a SetupManifest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::SetupManifest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7021,6 +7734,116 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a SignedDepotBuildSignaturesItem from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SignedDepotBuildSignaturesItem& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SignedDepotBuildSignaturesItem Result;
+			if (const FJson* Value = Json.Find("keyid"))
+			{
+				if (!Read(*Value, Result.Keyid, Error))
+				{
+					Error = "keyid: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "keyid: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("sig"))
+			{
+				if (!Read(*Value, Result.Sig, Error))
+				{
+					Error = "sig: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "sig: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		/// Writes a SignedDepotBuildSignaturesItem as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::SignedDepotBuildSignaturesItem& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			Json.Set("keyid", Write(Value.Keyid));
+			Json.Set("sig", Write(Value.Sig));
+			return Json;
+		}
+
+		/// Reads a SignedDepotBuild from JSON.
+		inline bool Read(const FJson& Json, Haiven::Contracts::V0::SignedDepotBuild& Out, std::string& Error)
+		{
+			if (!Json.IsObject())
+			{
+				Error = "expected an object";
+				return false;
+			}
+			Haiven::Contracts::V0::SignedDepotBuild Result;
+			if (const FJson* Value = Json.Find("payloadType"))
+			{
+				Result.PayloadType = Value->Dump();
+			}
+			else
+			{
+				Error = "payloadType: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("payload"))
+			{
+				if (!Read(*Value, Result.Payload, Error))
+				{
+					Error = "payload: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "payload: missing";
+				return false;
+			}
+			if (const FJson* Value = Json.Find("signatures"))
+			{
+				if (!Read(*Value, Result.Signatures, Error))
+				{
+					Error = "signatures: " + Error;
+					return false;
+				}
+			}
+			else
+			{
+				Error = "signatures: missing";
+				return false;
+			}
+			Out = std::move(Result);
+			return true;
+		}
+
+		/// Writes a SignedDepotBuild as JSON.
+		inline FJson Write(const Haiven::Contracts::V0::SignedDepotBuild& Value)
+		{
+			FJson Json = FJson::MakeObject();
+			if (Value.PayloadType)
+			{
+				Json.Set("payloadType", Detail::WriteRaw(*Value.PayloadType));
+			}
+			Json.Set("payload", Write(Value.Payload));
+			Json.Set("signatures", Write(Value.Signatures));
+			return Json;
+		}
+
+		/// Reads a WsAuthExpiredDroppedTypesItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthExpiredDroppedTypesItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7059,6 +7882,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsAuthExpiredDroppedTypesItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsAuthExpiredDroppedTypesItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7067,6 +7891,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsAuthExpiredDropped from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthExpiredDropped& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7131,6 +7956,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsAuthExpiredDropped as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsAuthExpiredDropped& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7141,6 +7967,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsAuthRequestSdk from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthRequestSdk& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7187,6 +8014,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsAuthRequestSdk as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsAuthRequestSdk& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7199,6 +8027,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsAuthRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsAuthRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7237,6 +8066,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsAuthRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsAuthRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7245,6 +8075,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatChannelEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatChannelEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7335,6 +8166,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatChannelEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatChannelEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7368,6 +8200,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatDmEventFriend from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatDmEventFriend& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7406,6 +8239,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatDmEventFriend as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatDmEventFriend& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7421,6 +8255,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatDmEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatDmEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7459,6 +8294,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatDmEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatDmEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7467,6 +8303,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatEditRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatEditRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7505,6 +8342,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatEditRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatEditRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7513,6 +8351,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatMemberEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatMemberEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7564,6 +8403,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatMemberEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatMemberEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7573,6 +8413,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatMessageEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatMessageEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7659,6 +8500,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatMessageEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatMessageEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7691,6 +8533,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatSendRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatSendRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7745,6 +8588,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatSendRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatSendRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7761,6 +8605,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatServerEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatServerEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7812,6 +8657,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatServerEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatServerEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7828,6 +8674,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatTypingEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatTypingEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7879,6 +8726,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatTypingEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatTypingEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7888,6 +8736,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsChatTypingRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsChatTypingRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7926,6 +8775,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsChatTypingRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsChatTypingRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7934,6 +8784,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsClientFrame from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsClientFrame& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -7971,6 +8822,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsClientFrame as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsClientFrame& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -7986,6 +8838,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsDroppedFramesTypesItem from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsDroppedFramesTypesItem& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8024,6 +8877,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsDroppedFramesTypesItem as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsDroppedFramesTypesItem& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8032,6 +8886,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsDroppedFrames from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsDroppedFrames& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8096,6 +8951,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsDroppedFrames as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsDroppedFrames& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8106,6 +8962,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsHandshakeSdk from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshakeSdk& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8152,6 +9009,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsHandshakeSdk as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsHandshakeSdk& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8164,6 +9022,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsHandshakeContract from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshakeContract& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8254,6 +9113,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsHandshakeContract as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsHandshakeContract& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8266,6 +9126,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsHandshake from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsHandshake& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8312,6 +9173,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsHandshake as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsHandshake& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8324,6 +9186,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsNotificationGetRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationGetRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8349,6 +9212,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsNotificationGetRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsNotificationGetRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8356,6 +9220,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsNotificationReadRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationReadRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8381,6 +9246,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsNotificationReadRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsNotificationReadRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8388,6 +9254,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsNotificationUpdateRequest from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotificationUpdateRequest& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8433,6 +9300,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsNotificationUpdateRequest as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsNotificationUpdateRequest& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8452,6 +9320,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsNotification from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsNotification& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8594,6 +9463,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsNotification as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsNotification& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8652,6 +9522,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsPresenceEventStatus from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEventStatus& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8703,6 +9574,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsPresenceEventStatus as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEventStatus& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8719,6 +9591,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsPresenceEventAvailability from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEventAvailability& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8757,6 +9630,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsPresenceEventAvailability as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEventAvailability& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8772,6 +9646,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsPresenceEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsPresenceEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8823,6 +9698,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsPresenceEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsPresenceEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8832,6 +9708,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsServerEvent from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsServerEvent& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8861,6 +9738,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsServerEvent as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsServerEvent& Value)
 		{
 			FJson Json = FJson::MakeObject();
@@ -8872,6 +9750,7 @@ namespace Haiven
 			return Json;
 		}
 
+		/// Reads a WsServerReply from JSON.
 		inline bool Read(const FJson& Json, Haiven::Contracts::V0::WsServerReply& Out, std::string& Error)
 		{
 			if (!Json.IsObject())
@@ -8930,6 +9809,7 @@ namespace Haiven
 			return true;
 		}
 
+		/// Writes a WsServerReply as JSON.
 		inline FJson Write(const Haiven::Contracts::V0::WsServerReply& Value)
 		{
 			FJson Json = FJson::MakeObject();

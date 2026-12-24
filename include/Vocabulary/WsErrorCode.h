@@ -85,11 +85,17 @@ class WsErrorCode {
 	static const WsErrorCode kJurisdictionProhibited;
 	static const WsErrorCode kOwnAgeVerificationRequired;
 	static const WsErrorCode kChildLiteAccessAvailable;
+	/// The player can turn this feature on themselves and has not.
+	static const WsErrorCode kPlayerOptInRequired;
 	static const WsErrorCode kParentalConsentDenied;
 	static const WsErrorCode kClientClosedRequest;
 	static const WsErrorCode kSessionNotFound;
 	static const WsErrorCode kPeerNotInSession;
 	static const WsErrorCode kRelayUnavailable;
+	/// The account is disabled until it is re-enabled.
+	static const WsErrorCode kAccountDisabled;
+	/// The account is banned until the ban ends or is lifted.
+	static const WsErrorCode kAccountBanned;
 
 	const std::string& value() const noexcept { return value_; }
 
@@ -176,11 +182,17 @@ inline const WsErrorCode WsErrorCode::kParentalConsentRequired{"parental_consent
 inline const WsErrorCode WsErrorCode::kJurisdictionProhibited{"jurisdiction_prohibited"};
 inline const WsErrorCode WsErrorCode::kOwnAgeVerificationRequired{"own_age_verification_required"};
 inline const WsErrorCode WsErrorCode::kChildLiteAccessAvailable{"child_lite_access_available"};
+/// The player can turn this feature on themselves and has not.
+inline const WsErrorCode WsErrorCode::kPlayerOptInRequired{"player_opt_in_required"};
 inline const WsErrorCode WsErrorCode::kParentalConsentDenied{"parental_consent_denied"};
 inline const WsErrorCode WsErrorCode::kClientClosedRequest{"client_closed_request"};
 inline const WsErrorCode WsErrorCode::kSessionNotFound{"session_not_found"};
 inline const WsErrorCode WsErrorCode::kPeerNotInSession{"peer_not_in_session"};
 inline const WsErrorCode WsErrorCode::kRelayUnavailable{"relay_unavailable"};
+/// The account is disabled until it is re-enabled.
+inline const WsErrorCode WsErrorCode::kAccountDisabled{"account_disabled"};
+/// The account is banned until the ban ends or is lifted.
+inline const WsErrorCode WsErrorCode::kAccountBanned{"account_banned"};
 
 inline const std::unordered_set<std::string>& WsErrorCode::registered() {
 	static const std::unordered_set<std::string> values = {
@@ -248,11 +260,14 @@ inline const std::unordered_set<std::string>& WsErrorCode::registered() {
 		"jurisdiction_prohibited",
 		"own_age_verification_required",
 		"child_lite_access_available",
+		"player_opt_in_required",
 		"parental_consent_denied",
 		"client_closed_request",
 		"session_not_found",
 		"peer_not_in_session",
 		"relay_unavailable",
+		"account_disabled",
+		"account_banned",
 	};
 	return values;
 }

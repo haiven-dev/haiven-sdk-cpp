@@ -17,23 +17,14 @@ namespace Haiven
 {
 	namespace RestTypes
 	{
-		/// Part of ActorResponse. A string on the wire.
-		using ActorType = std::string;
-
 		/// Part of RewardEligibilityResponse. A string on the wire.
 		using Basis = std::string;
 
 		/// Part of RewardClaimResponse. A string on the wire.
 		using Confirmation = std::string;
 
-		/// Part of InstallRequest, InstalledIntegration, IntegrationResponse, and 2 more. A string on the wire.
-		using Environment = std::string;
-
 		/// A stable snake_case error discriminator. Clients switch on it and never parse the human-readable message beside it. The listed values are the vocabulary registered for the REST surface at generation time; other surfaces publish a different partition. The set is open: the server may register a new code at any time, so a client must accept, preserve and forward a value it does not recognise rather than discard the value or reject the response. The values are published under x-extensible-enum rather than enum for that reason — a generator that does not understand the extension emits a plain string, which stays open, whereas enum yields a sealed type that breaks on a code minted after the client shipped. A string on the wire.
 		using ErrorCode = std::string;
-
-		/// Part of DemoTemplateErrorResponse. A string on the wire.
-		using ErrorReason = std::string;
 
 		/// Part of MessageSubmission. A string on the wire.
 		using ModerationState = std::string;
@@ -90,32 +81,38 @@ namespace Haiven
 			std::optional<::Haiven::RestTypes::VerificationSubject> Subject;
 		};
 
-		/// Part of AccessInsights.
-		struct AccessCounts
+		/// Part of AccountBanResponse.
+		struct AccountBan
 		{
-			std::optional<std::int64_t> Owners;
-			std::optional<std::int64_t> Purchased;
+			std::optional<std::string> AppealDeadline;
+			/// AppealResolution is approved or rejected once an admin has answered the appeal, and null until then.
+			std::optional<std::string> AppealResolution;
+			/// Appealable is true while the ban can still be appealed, until AppealDeadline, which is null otherwise.
+			std::optional<bool> Appealable;
+			std::optional<bool> Appealed;
+			std::optional<std::string> BannedAt;
+			/// BannedUntil is when the ban ended, or when an approved appeal or a newer ban ended it.
+			std::optional<std::string> BannedUntil;
+			/// ID names the ban to appeal it.
+			std::optional<std::string> Id;
+			std::optional<std::string> Reason;
+			/// TosSection is the Terms of Service section the ban named, and Reason the admin's reason, both as emailed.
+			std::optional<std::string> TosSection;
 		};
 
-		/// Part of AccessInsights.
-		struct CountryAccess
+		/// Sent by POST /users/me/ban/appeal.
+		struct AccountBanAppealRequest
 		{
-			std::optional<std::string> Country;
-			std::optional<std::int64_t> Owners;
-			std::optional<std::int64_t> Purchased;
+			/// BanID is the ban as GET /users/me/ban showed it, so a ban that replaced it since doesn't take the appeal in its place.
+			std::string BanId;
+			/// Message is the person's appeal, read by the admin who answers it.
+			std::string Message;
 		};
 
-		/// Part of AppInsights.
-		struct AccessInsights
+		/// Returned by GET /users/me/ban.
+		struct AccountBanResponse
 		{
-			/// ByCountry lists each country with at least 10 Owners, "" when unknown, most owners first, whose buyers and other owners are each none or at least 10; OtherCountries sums the rest.
-			std::optional<std::vector<::Haiven::RestTypes::CountryAccess>> ByCountry;
-			/// Free is whether the game is marked free, in which case nobody needs a grant and Owners is 0.
-			std::optional<bool> Free;
-			std::optional<::Haiven::RestTypes::AccessCounts> OtherCountries;
-			/// Owners is players with an unrevoked grant of one of the game's access items; Purchased how many of those bought it.
-			std::optional<std::int64_t> Owners;
-			std::optional<std::int64_t> Purchased;
+			std::optional<::Haiven::RestTypes::AccountBan> Ban;
 		};
 
 		/// Part of AccountEntitlementsResponse.
@@ -153,14 +150,6 @@ namespace Haiven
 			std::optional<bool> UseDisplayName;
 		};
 
-		/// Part of IssuedServerKeyResponse, ServerKeyResponse.
-		struct ActorResponse
-		{
-			/// ID is the user's id; it is omitted for an operator.
-			std::optional<std::string> Id;
-			std::optional<std::string> Type;
-		};
-
 		/// Sent by POST /users/me/age-gate/verification/age-appeal.
 		struct AgeAppealRequest
 		{
@@ -177,7 +166,7 @@ namespace Haiven
 			std::optional<std::string> Jurisdiction;
 		};
 
-		/// Part of AgeCheckResponse, AgeGateStatus.
+		/// Part of AgeCheckResponse, AgeGateStatus, AgeGateUpgradeResponse.
 		struct AgeGateChallengeInfo
 		{
 			std::optional<bool> ChildLiteAccessEnabled;
@@ -207,6 +196,13 @@ namespace Haiven
 		};
 
 		/// Part of AgeGateStatus.
+		struct LockedFeature
+		{
+			std::string Code;
+			std::string Permission;
+		};
+
+		/// Part of AgeGateStatus.
 		struct SessionInfo
 		{
 			std::optional<std::string> AgeCategory;
@@ -220,7 +216,7 @@ namespace Haiven
 		{
 			std::optional<std::string> AssuranceState;
 			std::optional<std::string> Band;
-			/// ConsentRetryAt is set while a failed parental consent locks the account: when POST /users/me/age-gate/challenge/retry becomes possible.
+			/// ConsentRetryAt is set while a failed parental consent locks the account and no retry is waiting for the parent: when POST /users/me/age-gate/challenge/retry becomes possible.
 			std::optional<std::string> ConsentRetryAt;
 			std::optional<std::string> CountryCode;
 			std::optional<std::string> DateOfBirth;
@@ -229,6 +225,17 @@ namespace Haiven
 			/// Session is populated only when a session_ref is linked and a live GET /session/get succeeded.
 			std::optional<::Haiven::RestTypes::SessionInfo> Session;
 			std::optional<std::string> VerifiedAt;
+			/// LockedFeatures is what the age gate refuses the caller now, so a client can show a lock before a request is refused. An empty list means nothing is locked. It is absent when that could not be worked out.
+			std::optional<std::vector<::Haiven::RestTypes::LockedFeature>> LockedFeatures = std::nullopt;
+			/// PendingUpgrade is the newest check POST /users/me/age-gate/upgrade or /request-access started that has no result yet, while its link can still be valid. Its type CHALLENGE_SESSION_UPGRADE is a parent's.
+			std::optional<::Haiven::RestTypes::AgeGateChallengeInfo> PendingUpgrade = std::nullopt;
+		};
+
+		/// Returned by POST /users/me/age-gate/enable-feature, POST /users/me/age-gate/request-access, POST /users/me/age-gate/upgrade.
+		struct AgeGateUpgradeResponse
+		{
+			std::optional<::Haiven::RestTypes::AgeGateChallengeInfo> Challenge;
+			std::string Status;
 		};
 
 		/// Sent by POST /users/me/age-gate/verification/age-key.
@@ -297,27 +304,6 @@ namespace Haiven
 			std::optional<std::int64_t> Total;
 		};
 
-		/// Returned by POST /studios/{studio_id}/apps, GET /studios/{studio_id}/apps/{app_id}, PUT /studios/{studio_id}/apps/{app_id}/official-community.
-		struct App
-		{
-			std::optional<bool> AutoPublish;
-			std::optional<std::string> CreatedAt;
-			std::optional<std::string> Id;
-			std::optional<bool> IsEarlyAccess;
-			std::optional<std::string> LongDescription;
-			std::optional<std::string> Name;
-			std::optional<std::string> OfficialCommunityId;
-			std::optional<std::int64_t> PublicId;
-			std::optional<std::string> PublishedAt;
-			std::optional<std::vector<std::string>> Publishers;
-			std::optional<std::string> ReleaseDate;
-			std::optional<std::string> ReleaseKind;
-			std::optional<std::string> ShortDescription;
-			std::optional<std::string> Status;
-			std::optional<std::int64_t> SteamId;
-			std::optional<std::string> UpdatedAt;
-		};
-
 		/// Part of AppCommunitiesResponse.
 		struct AppCommunityCard
 		{
@@ -333,164 +319,6 @@ namespace Haiven
 		struct AppCommunitiesResponse
 		{
 			std::optional<std::vector<::Haiven::RestTypes::AppCommunityCard>> Communities;
-		};
-
-		/// Part of AppImport.
-		struct ScreenShot
-		{
-			std::optional<std::int64_t> Id;
-			std::optional<std::string> PathFull;
-			std::optional<std::string> PathThumbnail;
-		};
-
-		/// Part of AppImport.
-		struct Movie
-		{
-			std::optional<std::string> DashAv1;
-			std::optional<std::string> DashH264;
-			std::optional<bool> Highlight;
-			std::optional<std::string> HlsH264;
-			std::optional<std::int64_t> Id;
-			std::optional<std::string> Name;
-			std::optional<std::string> Thumbnail;
-		};
-
-		/// Returned by GET /studios/apps/steam/import.
-		struct AppImport
-		{
-			std::optional<std::string> HeaderImage;
-			std::optional<std::string> LongDescription;
-			std::optional<std::string> Name;
-			std::optional<std::vector<std::string>> Publisher;
-			std::optional<std::string> ReleaseDate;
-			std::optional<std::vector<::Haiven::RestTypes::ScreenShot>> ScreenShots;
-			std::optional<std::string> ShortDescription;
-			std::optional<std::int64_t> SteamId;
-			std::optional<std::vector<::Haiven::RestTypes::Movie>> Videos;
-		};
-
-		/// Part of MarkInsights, WishlistInsights.
-		struct CountryMarks
-		{
-			std::optional<std::int64_t> Count;
-			std::optional<std::string> Country;
-		};
-
-		/// Part of MarkInsights, WishlistInsights.
-		struct DailyCount
-		{
-			std::optional<std::int64_t> Count;
-			/// Day is a UTC calendar date.
-			std::optional<std::string> Day;
-		};
-
-		/// Part of MarkInsights, WishlistInsights.
-		struct MarkCounts
-		{
-			std::optional<std::int64_t> Count;
-		};
-
-		/// Part of AppInsights.
-		struct MarkInsights
-		{
-			/// ByCountry lists each country with at least 10 of Total, "" when unknown, most first; OtherCountries sums the rest.
-			std::optional<std::vector<::Haiven::RestTypes::CountryMarks>> ByCountry;
-			std::optional<std::vector<::Haiven::RestTypes::DailyCount>> Daily;
-			std::optional<::Haiven::RestTypes::MarkCounts> OtherCountries;
-			std::optional<std::int64_t> Total;
-		};
-
-		/// Part of PlayInsights.
-		struct CountryPlay
-		{
-			std::optional<std::string> Country;
-			std::optional<std::int64_t> Players;
-		};
-
-		/// Part of PlayInsights.
-		struct PlayCounts
-		{
-			std::optional<std::int64_t> Players;
-		};
-
-		/// Part of AppInsights.
-		struct PlayInsights
-		{
-			std::optional<std::int64_t> ActivePlayers7d;
-			/// ByCountry lists each country with at least 10 Players, "" when unknown, most players first; OtherCountries sums the rest. Playtime is not split by country.
-			std::optional<std::vector<::Haiven::RestTypes::CountryPlay>> ByCountry;
-			std::optional<std::int64_t> Launches;
-			std::optional<::Haiven::RestTypes::PlayCounts> OtherCountries;
-			/// Players is distinct signed-in players with a launch, session or playtime event in the window; ActivePlayers7d the same over the last seven days, or the window when it is shorter.
-			std::optional<std::int64_t> Players;
-			/// PlaytimeSeconds sums the playtime events, which is telemetry, never authoritative playtime.
-			std::optional<std::int64_t> PlaytimeSeconds;
-			std::optional<std::int64_t> Sessions;
-		};
-
-		/// Part of ViewInsights.
-		struct CountryViews
-		{
-			/// Country is an ISO 3166-1 alpha-2 code, or "" for unknown.
-			std::optional<std::string> Country;
-			std::optional<std::int64_t> SignedIn;
-			std::optional<std::int64_t> Views;
-		};
-
-		/// Part of ViewInsights.
-		struct DailyViews
-		{
-			std::optional<std::string> Day;
-			std::optional<std::int64_t> SignedIn;
-			/// UniqueViewers is the distinct signed-in players that day.
-			std::optional<std::int64_t> UniqueViewers;
-			std::optional<std::int64_t> Views;
-		};
-
-		/// Part of ViewInsights.
-		struct ViewCounts
-		{
-			std::optional<std::int64_t> SignedIn;
-			std::optional<std::int64_t> Views;
-		};
-
-		/// Part of AppInsights.
-		struct ViewInsights
-		{
-			/// ByCountry is the window's views by the viewer's country, most viewed first, for each country with at least 10 distinct signed-in viewers; OtherCountries sums the rest. A signed-in viewer's country is their jurisdiction; an anonymous viewer's is their IP address's, or "" when unknown.
-			std::optional<std::vector<::Haiven::RestTypes::CountryViews>> ByCountry;
-			std::optional<std::vector<::Haiven::RestTypes::DailyViews>> Daily;
-			std::optional<::Haiven::RestTypes::ViewCounts> OtherCountries;
-			/// SignedIn is the views by a signed-in player.
-			std::optional<std::int64_t> SignedIn;
-			std::optional<std::int64_t> Total;
-			/// UniqueViewers is how many distinct signed-in players viewed the page in the window. It is not the sum of the days'.
-			std::optional<std::int64_t> UniqueViewers;
-		};
-
-		/// Part of AppInsights.
-		struct WishlistInsights
-		{
-			/// ByCountry lists each country with at least 10 of Total, "" when unknown, most first; OtherCountries sums the rest.
-			std::optional<std::vector<::Haiven::RestTypes::CountryMarks>> ByCountry;
-			std::optional<std::vector<::Haiven::RestTypes::DailyCount>> Daily;
-			std::optional<::Haiven::RestTypes::MarkCounts> OtherCountries;
-			std::optional<std::int64_t> Purchased;
-			std::optional<std::int64_t> Total;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/insights.
-		struct AppInsights
-		{
-			/// Access is who holds the game today, whatever the window.
-			std::optional<::Haiven::RestTypes::AccessInsights> Access;
-			/// Days is the window the daily series and the view and play counts cover, ending today.
-			std::optional<std::int64_t> Days;
-			std::optional<::Haiven::RestTypes::MarkInsights> Follows;
-			/// Play is what the game's SDK reported from production builds in the window, across every integration registered to the app.
-			std::optional<::Haiven::RestTypes::PlayInsights> Play;
-			std::optional<::Haiven::RestTypes::ViewInsights> Views;
-			std::optional<::Haiven::RestTypes::WishlistInsights> Wishlist;
 		};
 
 		/// Part of AppMedia.
@@ -521,7 +349,7 @@ namespace Haiven
 			std::optional<std::string> VideoTitle;
 		};
 
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/media. Part of StoreApp.
+		/// Part of StoreApp.
 		struct AppMedia
 		{
 			std::optional<::Haiven::RestTypes::StoreArtItem> HeroImage;
@@ -532,7 +360,7 @@ namespace Haiven
 			std::optional<std::vector<::Haiven::RestTypes::VideoItem>> Videos;
 		};
 
-		/// Returned by GET /apps/tags, GET /studios/{studio_id}/apps/{app_id}/tags. Part of FeaturedApp, StoreApp, StoreCard.
+		/// Returned by GET /apps/tags. Part of FeaturedApp, StoreApp, StoreCard.
 		struct Tag
 		{
 			std::optional<std::string> Id;
@@ -573,26 +401,6 @@ namespace Haiven
 			std::optional<std::string> Reason;
 		};
 
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/review-key.
-		struct AppReviewKeyStatus
-		{
-			std::optional<bool> HasKey;
-			std::optional<std::string> RedemptionUrl;
-			std::optional<std::string> UpdatedAt;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/review.
-		struct AppReviewStatus
-		{
-			std::optional<std::string> DecidedAt;
-			std::optional<bool> HasReviewer;
-			std::optional<std::string> KeyRequestNote;
-			std::optional<std::string> KeyRequestedAt;
-			std::optional<std::string> RejectionReason;
-			std::optional<std::string> StartedAt;
-			std::optional<std::string> Status;
-		};
-
 		/// Part of UserSettingsData.
 		struct AppearanceSettings
 		{
@@ -629,6 +437,15 @@ namespace Haiven
 			std::optional<std::vector<::Haiven::RestTypes::AvatarFrame>> Frames;
 		};
 
+		/// Sent by POST /auth/ban-appeal.
+		struct BanAppealRequest
+		{
+			/// Message is the person's appeal, read by the admin who answers it.
+			std::string Message;
+			/// Ticket is the appealTicket a refused sign-in answered with.
+			std::string Ticket;
+		};
+
 		/// Returned by GET /users/me/block.
 		struct BlockedUser
 		{
@@ -639,30 +456,6 @@ namespace Haiven
 			std::optional<std::string> DisplayName;
 			std::optional<std::string> ProfileImageUrl;
 			std::optional<std::string> Username;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/builds. Part of GetBuildPlatformsByIDResponse.
-		struct Build
-		{
-			std::optional<std::string> AppId;
-			std::optional<std::string> Branch;
-			std::optional<std::string> Changelog;
-			std::optional<std::string> CreatedAt;
-			std::optional<std::int64_t> Id;
-			std::optional<std::string> ReleaseType;
-			std::optional<std::string> Status;
-			std::optional<std::string> UpdatedAt;
-			std::optional<std::string> Version;
-		};
-
-		/// Part of GetBuildPlatformsByIDResponse.
-		struct BuildPlatformResponse
-		{
-			std::optional<std::string> CreatedAt;
-			std::optional<std::string> Id;
-			std::optional<bool> IsDisabled;
-			std::optional<std::string> PlatformCode;
-			std::optional<std::string> UpdatedAt;
 		};
 
 		/// Part of CatalogPage.
@@ -872,7 +665,7 @@ namespace Haiven
 			std::optional<std::string> Reason;
 		};
 
-		/// Returned by POST /chat/communities, PATCH /chat/communities/{community_id}, POST /studios/{studio_id}/apps/{app_id}/community, and 1 more.
+		/// Returned by POST /chat/communities, PATCH /chat/communities/{community_id}, PUT /chat/communities/{community_id}/owner.
 		struct CommunityResponse
 		{
 			/// AppID is the game the community is about, or null.
@@ -897,38 +690,8 @@ namespace Haiven
 			std::optional<std::int64_t> ReportsCount;
 		};
 
-		/// Part of CompletedUpload.
-		struct UploadedPart
-		{
-			std::optional<std::string> Etag;
-			std::optional<std::int64_t> PartNumber;
-		};
-
-		/// Part of CompleteAppMediaRequest.
-		struct CompletedUpload
-		{
-			std::optional<std::string> MediaId;
-			std::optional<std::vector<::Haiven::RestTypes::UploadedPart>> Parts;
-			std::optional<std::string> UploadId;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/media/complete.
-		struct CompleteAppMediaRequest
-		{
-			std::optional<std::vector<std::string>> MediaIDs;
-			/// Uploads lists the videos sent in parts. Each is assembled and then promoted with MediaIDs, whether or not its id is listed there too.
-			std::optional<std::vector<::Haiven::RestTypes::CompletedUpload>> Uploads;
-			std::optional<std::vector<std::string>> VideoThumbnails;
-		};
-
 		/// Sent by POST /chat/communities/{community_id}/images/complete.
 		struct CompleteCommunityImageRequest
-		{
-			std::optional<std::string> ImageId;
-		};
-
-		/// Sent by POST /studios/{studio_id}/images/complete.
-		struct CompleteStudioImageRequest
 		{
 			std::optional<std::string> ImageId;
 		};
@@ -946,6 +709,15 @@ namespace Haiven
 			std::optional<std::string> NewPassword;
 			/// Username allows the username or email
 			std::optional<std::string> Username;
+		};
+
+		/// Sent by POST /auth/reenable/confirm.
+		struct ConfirmReenableRequest
+		{
+			/// Code is the one POST /auth/reenable emailed.
+			std::string Code;
+			/// Ticket is the reenableTicket a refused sign-in answered with.
+			std::string Ticket;
 		};
 
 		/// Sent by POST /auth/signup/confirm.
@@ -973,141 +745,6 @@ namespace Haiven
 			std::optional<std::int64_t> Remaining;
 			/// Revision is the revision of the game's inventory after the consumption, the value the inventory read answers for the same records.
 			std::optional<std::string> Revision;
-		};
-
-		/// Part of CreateAppMediaResponse.
-		struct StoreArtItemResponse
-		{
-			std::optional<std::string> ContentDisposition;
-			std::optional<std::string> ContentType;
-			std::optional<std::string> FileName;
-			std::optional<std::string> Id;
-			std::optional<std::string> PresignedUrl;
-		};
-
-		/// Part of CreateAppMediaResponse.
-		struct ScreenshotItemResponse
-		{
-			std::optional<std::string> ContentDisposition;
-			std::optional<std::string> ContentType;
-			std::optional<std::int64_t> DisplayOrder;
-			std::optional<std::string> FileName;
-			std::optional<std::string> Id;
-			std::optional<std::string> PresignedUrl;
-		};
-
-		/// Part of CreateAppMediaResponse.
-		struct VideoItemResponse
-		{
-			std::optional<std::string> ContentDisposition;
-			std::optional<std::string> ContentType;
-			std::optional<std::int64_t> DisplayOrder;
-			std::optional<std::string> FileName;
-			std::optional<std::string> Id;
-			std::optional<std::int64_t> PartSize;
-			std::optional<std::vector<std::string>> PartUrls;
-			std::optional<std::string> PresignedUrl;
-			std::optional<std::string> ThumbnailContentDisposition;
-			std::optional<std::string> ThumbnailContentType;
-			std::optional<std::string> ThumbnailID;
-			std::optional<std::string> ThumbnailPresignedUrl;
-			std::optional<std::string> UploadId;
-		};
-
-		/// Part of CreateAppMedia.
-		struct CreateAppMediaResponse
-		{
-			std::optional<::Haiven::RestTypes::StoreArtItemResponse> HeroImage;
-			std::optional<::Haiven::RestTypes::StoreArtItemResponse> Landscape;
-			std::optional<::Haiven::RestTypes::StoreArtItemResponse> Portrait;
-			std::optional<std::vector<::Haiven::RestTypes::ScreenshotItemResponse>> Screenshots;
-			std::optional<::Haiven::RestTypes::StoreArtItemResponse> Square;
-			std::optional<std::vector<::Haiven::RestTypes::VideoItemResponse>> Videos;
-		};
-
-		/// Returned by POST /studios/{studio_id}/apps/{app_id}/media.
-		struct CreateAppMedia
-		{
-			std::optional<std::string> Error;
-			std::optional<::Haiven::RestTypes::CreateAppMediaResponse> Media;
-		};
-
-		/// Part of CreateAppMediaRequest.
-		struct CreateStoreArtMedia
-		{
-			std::optional<std::string> ContentType;
-			std::optional<std::string> FileExt;
-			std::optional<std::string> Id;
-		};
-
-		/// Part of CreateAppMediaRequest.
-		struct CreateScreenshotMedia
-		{
-			std::optional<std::string> ContentType;
-			std::optional<std::int64_t> DisplayOrder;
-			std::optional<std::string> FileExt;
-			std::optional<std::string> Id;
-		};
-
-		/// Part of CreateAppMediaRequest.
-		struct CreateVideoMedia
-		{
-			std::optional<std::string> ContentType;
-			std::optional<std::int64_t> DisplayOrder;
-			std::optional<std::string> FileExt;
-			/// FileSize in bytes asks for a multipart upload. Without it the video gets one presigned PUT, as before.
-			std::optional<std::int64_t> FileSize;
-			std::optional<std::string> Id;
-			std::optional<std::string> ThumbnailContentType;
-			std::optional<std::string> ThumbnailFileExt;
-			std::optional<std::string> VideoTitle;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/media.
-		struct CreateAppMediaRequest
-		{
-			std::optional<::Haiven::RestTypes::CreateStoreArtMedia> HeroImage;
-			std::optional<::Haiven::RestTypes::CreateStoreArtMedia> Landscape;
-			std::optional<::Haiven::RestTypes::CreateStoreArtMedia> Portrait;
-			std::optional<std::vector<::Haiven::RestTypes::CreateScreenshotMedia>> Screenshots;
-			std::optional<::Haiven::RestTypes::CreateStoreArtMedia> Square;
-			std::optional<std::vector<::Haiven::RestTypes::CreateVideoMedia>> Videos;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps.
-		struct CreateAppRequest
-		{
-			std::optional<std::string> Name;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/builds/{build_id}/platforms.
-		struct CreateBuildPlatformRequest
-		{
-			std::optional<std::vector<std::string>> FileNames;
-			std::optional<std::string> PlatformCode;
-		};
-
-		/// Part of CreateBuildPlatformResponse.
-		struct PresignedUpload
-		{
-			std::optional<std::string> FileName;
-			std::optional<std::string> PresignedUploadUrl;
-		};
-
-		/// Returned by POST /studios/{studio_id}/apps/{app_id}/builds/{build_id}/platforms.
-		struct CreateBuildPlatformResponse
-		{
-			std::optional<std::vector<::Haiven::RestTypes::PresignedUpload>> FileUrls;
-			std::optional<std::string> Id;
-			std::optional<std::string> PlatformCode;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/builds.
-		struct CreateBuildRequest
-		{
-			std::optional<std::string> Changelog;
-			std::optional<std::string> ReleaseType;
-			std::optional<std::string> Version;
 		};
 
 		/// Sent by POST /chat/communities/{community_id}/channels.
@@ -1157,23 +794,6 @@ namespace Haiven
 			std::string Visibility;
 		};
 
-		/// Returned by POST /studios/{studio_id}/apps/{app_id}/external-links, POST /studios/{studio_id}/external-links.
-		struct CreateExternalLinkRow
-		{
-			std::optional<std::string> Id;
-			std::optional<std::string> Label;
-			std::optional<std::string> Link;
-			std::optional<std::string> LinkType;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/external-links, POST /studios/{studio_id}/external-links.
-		struct CreateExternalLinks
-		{
-			std::optional<std::string> Label;
-			std::optional<std::string> Link;
-			std::optional<std::string> Type;
-		};
-
 		/// Sent by POST /chat/communities/{community_id}/groups, PATCH /chat/communities/{community_id}/groups/{group_id}.
 		struct CreateGroupRequest
 		{
@@ -1187,7 +807,11 @@ namespace Haiven
 		struct CreateHandoffRequest
 		{
 			std::optional<std::string> CodeChallenge;
+			/// CodeChallengeMethod must be S256.
 			std::optional<std::string> CodeChallengeMethod;
+			/// EnvironmentID is the public Environment ID. Send this or integrationId.
+			std::optional<std::string> EnvironmentId;
+			/// IntegrationID is the deprecated name for environmentId. If both are sent, the values must match.
 			std::optional<std::string> IntegrationId;
 			std::optional<std::string> RedirectUri;
 			std::optional<std::string> State;
@@ -1202,7 +826,7 @@ namespace Haiven
 			std::optional<std::string> State;
 		};
 
-		/// Returned by POST /chat/communities/{community_id}/images, POST /studios/{studio_id}/images, POST /users/me/images.
+		/// Returned by POST /chat/communities/{community_id}/images, POST /users/me/images.
 		struct CreateImageItemResponse
 		{
 			std::optional<std::string> ContentDisposition;
@@ -1210,23 +834,6 @@ namespace Haiven
 			std::optional<std::string> FileName;
 			std::optional<std::string> Id;
 			std::optional<std::string> PresignedUrl;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/items.
-		struct CreateItemRequest
-		{
-			/// AssetRef is the item's image, at most 256 characters. It may be left empty.
-			std::optional<std::string> AssetRef;
-			/// Consumable defaults to false. It cannot be changed later.
-			std::optional<bool> Consumable;
-			/// ConsumeAccess defaults to server. client needs a consumable item.
-			std::optional<std::string> ConsumeAccess;
-			/// DisplayName is the item's name, 1 to 128 characters.
-			std::string DisplayName;
-			/// GrantAccess defaults to server.
-			std::optional<std::string> GrantAccess;
-			/// Ref is game_item/ followed by lowercase letters, digits and underscores, at most 128 characters. Refs are unique across all games and cannot change.
-			std::string Ref;
 		};
 
 		/// Sent by POST /games/{game_id}/sessions.
@@ -1250,23 +857,13 @@ namespace Haiven
 		/// Returned by POST /games/{game_id}/sessions.
 		struct CreateResponse
 		{
+			/// ChatChannelID identifies the automatic global chat every participant joins. The game defines its global chats; this one remains so a session still has the chat every member is in.
 			std::optional<std::string> ChatChannelId;
 			std::optional<std::string> JoinCode;
 			std::optional<std::string> ParticipationId;
 			std::optional<std::string> RelayPolicy;
 			std::optional<std::string> SessionId;
 			std::optional<std::string> State;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/rewards.
-		struct CreateRewardRequest
-		{
-			/// Active defaults to true.
-			std::optional<bool> Active;
-			/// DisplayName is what the Studio Dashboard shows, 1 to 128 characters.
-			std::optional<std::string> DisplayName;
-			/// RewardRef is the identifier the game claims the reward with, 1 to 128 characters. It cannot be changed later.
-			std::optional<std::string> RewardRef;
 		};
 
 		/// Sent by POST /permissions/{resource_id}/roles.
@@ -1277,56 +874,6 @@ namespace Haiven
 			std::optional<std::string> Icon;
 			std::optional<std::string> Name;
 			std::optional<std::vector<std::string>> Permissions;
-		};
-
-		/// Sent by POST /studios/{studio_id}/images.
-		struct CreateStudioImageRequest
-		{
-			std::optional<std::string> ContentType;
-			std::optional<std::string> FileExt;
-			std::optional<std::string> ImageType;
-		};
-
-		/// Sent by POST /studios/{studio_id}/invites.
-		struct CreateStudioInviteRequest
-		{
-			std::optional<std::vector<std::string>> AssignedRoles;
-			std::optional<std::string> ExpiresAt;
-			std::optional<std::string> TargetUserId;
-			std::optional<std::int64_t> UsesAllowed;
-		};
-
-		/// Sent by POST /studios.
-		struct CreateStudioRequest
-		{
-			std::optional<std::string> About;
-			std::optional<std::string> Email;
-			std::optional<std::string> Name;
-			std::optional<std::string> WebsiteUrl;
-		};
-
-		/// Returned by POST /studios.
-		struct CreateStudioRow
-		{
-			std::optional<std::string> About;
-			std::optional<std::string> Email;
-			std::optional<std::string> Id;
-			std::optional<std::string> Name;
-			std::optional<std::string> OwnerUserId;
-			std::optional<std::string> Slug;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/requirements.
-		struct CreateSystemRequirementsRequest
-		{
-			std::optional<std::string> Graphics;
-			std::optional<std::string> Memory;
-			std::optional<std::string> Notes;
-			std::optional<std::string> OsCode;
-			std::optional<std::string> OsDescription;
-			std::optional<std::string> Processor;
-			std::optional<std::string> ReqType;
-			std::optional<std::string> Storage;
 		};
 
 		/// Sent by POST /users/me/images.
@@ -1365,7 +912,7 @@ namespace Haiven
 		/// Returned by GET /users/me, PATCH /users/me.
 		struct CurrentUserSessionResponse
 		{
-			/// ConsentRetryAt is set while a failed parental consent locks the account: when POST /users/me/age-gate/challenge/retry becomes possible. Absent otherwise.
+			/// ConsentRetryAt is set while a failed parental consent locks the account and no retry is waiting for the parent: when POST /users/me/age-gate/challenge/retry becomes possible. Absent otherwise.
 			std::optional<std::string> ConsentRetryAt;
 			std::optional<std::string> DisplayName;
 			std::optional<std::string> Email;
@@ -1423,6 +970,71 @@ namespace Haiven
 			std::optional<bool> ReadOnly;
 		};
 
+		/// Returned by GET /users/me/data-export/download.
+		struct DataExportDownloadResponse
+		{
+			std::optional<std::string> ExpiresAt;
+			std::optional<std::string> Url;
+		};
+
+		/// Part of DataExportStatusResponse.
+		struct DataExportResponse
+		{
+			/// ExpiresAt is when a ready archive is deleted.
+			std::optional<std::string> ExpiresAt;
+			std::optional<std::string> Id;
+			std::optional<std::string> ReadyAt;
+			std::optional<std::string> RequestedAt;
+			std::optional<std::int64_t> SizeBytes;
+			std::optional<std::string> Status;
+		};
+
+		/// Returned by GET /users/me/data-export, POST /users/me/data-export.
+		struct DataExportStatusResponse
+		{
+			/// Downloadable is the newest archive that can still be downloaded, the one /download links, or null when there is none. It can be older than export while a newer request is queued, building or failed.
+			std::optional<::Haiven::RestTypes::DataExportResponse> Downloadable;
+			std::optional<::Haiven::RestTypes::DataExportResponse> Export;
+			std::optional<std::string> NextAllowedAt;
+		};
+
+		/// Error body of POST /users/me/data-export.
+		struct DataExportTooSoonErrorResponse
+		{
+			std::optional<std::string> Code;
+			std::optional<std::string> Message;
+			std::optional<std::string> NextAllowedAt;
+			/// Permission names the feature an age refusal is about. On player_opt_in_required, the client sends it to POST /users/me/age-gate/enable-feature. Absent on other errors.
+			std::optional<std::string> Permission;
+			/// Reason says which of the code's causes this response had. Only invalid_handoff_request sets it, and it is absent otherwise. Branch on code; use reason to name the fix, and accept a value you do not know.
+			std::optional<std::string> Reason;
+			std::optional<std::string> RequestId;
+			std::optional<std::int64_t> Status;
+		};
+
+		/// Sent by POST /games/{game_id}/sessions/{session_id}/chats.
+		struct DeclareChatRequest
+		{
+			/// Key names a global chat the game defines. Required when kind is global, and only then.
+			std::optional<std::string> Key;
+			/// Kind is "member" when omitted, or "global" when the host defines a global chat.
+			std::optional<std::string> Kind;
+			/// MemberUserIDs are a member chat's members: 2 to 16 current participants of the session, each once, the caller among them. A global chat sends none.
+			std::optional<std::vector<std::string>> MemberUserIds;
+		};
+
+		/// Returned by POST /games/{game_id}/sessions/{session_id}/chats.
+		struct DeclareChatResponse
+		{
+			/// ChatChannelID is the chat's channel: send, read and report on it as on the session's global chat.
+			std::optional<std::string> ChatChannelId;
+			/// Key is set only on a game-defined global chat.
+			std::optional<std::string> Key;
+			std::string Kind;
+			/// MemberUserIDs lists the players the chat was declared with, in user ID order.
+			std::optional<std::vector<std::string>> MemberUserIds;
+		};
+
 		/// Returned by GET /permissions/definitions.
 		struct Definition
 		{
@@ -1431,23 +1043,35 @@ namespace Haiven
 			std::optional<std::string> Scope;
 		};
 
-		struct DemoTemplateErrorResponse
+		/// Returned by PUT /users/me/disable.
+		struct DisableAccountResponse
 		{
-			std::optional<std::string> Code;
-			std::optional<std::string> Message;
-			std::optional<std::string> Reason;
-			std::optional<std::string> RequestId;
-			std::optional<std::int64_t> Status;
+			/// DeleteAfter is when the account is deleted, unless it is re-enabled first.
+			std::optional<std::string> DeleteAfter;
 		};
 
-		/// Returned by GET /studios.
-		struct DeveloperStudioResponse
+		/// Part of StudioOutcome.
+		struct StudioSuccessor
+		{
+			std::optional<std::string> DisplayName;
+			std::optional<std::string> Id;
+			std::optional<std::string> Username;
+		};
+
+		/// Part of DisablePreviewResponse.
+		struct StudioOutcome
 		{
 			std::optional<std::string> Id;
 			std::optional<std::string> Name;
-			std::optional<std::string> OwnerUserId;
-			std::optional<std::string> ProfileImageUrl;
+			/// NewOwner takes the studio over. Null means the studio is frozen, and deleted with the account.
+			std::optional<::Haiven::RestTypes::StudioSuccessor> NewOwner;
 			std::optional<std::string> Slug;
+		};
+
+		/// Returned by GET /users/me/disable/preview.
+		struct DisablePreviewResponse
+		{
+			std::optional<std::vector<::Haiven::RestTypes::StudioOutcome>> Studios;
 		};
 
 		/// Returned by GET /legal/{type}.
@@ -1472,6 +1096,12 @@ namespace Haiven
 			std::optional<bool> MarketingOptIn;
 			std::optional<bool> SecurityAlerts;
 			std::optional<bool> WeeklyActiveSummary;
+		};
+
+		/// Sent by POST /users/me/age-gate/enable-feature.
+		struct EnableFeatureRequest
+		{
+			std::string Permission;
 		};
 
 		/// Part of RunResult.
@@ -1503,6 +1133,7 @@ namespace Haiven
 			std::optional<std::string> ProfileImageUrl;
 		};
 
+		/// Error body of GET /age-gate/requirements, GET /announcements, GET /announcements/unread, and 204 more.
 		struct ErrorResponse
 		{
 			std::optional<std::string> Code;
@@ -1511,32 +1142,8 @@ namespace Haiven
 			std::optional<std::string> Reason;
 			std::optional<std::string> RequestId;
 			std::optional<std::int64_t> Status;
-		};
-
-		/// Part of EventsResponse.
-		struct EventResponse
-		{
-			std::optional<std::string> AnalyticsSessionId;
-			std::optional<std::string> Environment;
-			std::optional<std::string> EventId;
-			std::optional<std::string> OccurredAt;
-			std::optional<std::string> Platform;
-			/// Properties are the event's own properties, as the game sent them.
-			std::optional<std::string> Properties;
-			std::optional<std::string> ReceivedAt;
-			std::optional<std::string> SdkName;
-			std::optional<std::string> SdkVersion;
-			/// SignedIn is whether a signed-in player sent the event.
-			std::optional<bool> SignedIn;
-			std::optional<std::string> Type;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/events.
-		struct EventsResponse
-		{
-			std::optional<std::vector<::Haiven::RestTypes::EventResponse>> Events;
-			/// NextAfterEventID is the afterEventId of the next page, null on the last page.
-			std::optional<std::string> NextAfterEventId;
+			/// Permission names the feature an age refusal is about. On player_opt_in_required, the client sends it to POST /users/me/age-gate/enable-feature. Absent on other errors.
+			std::optional<std::string> Permission = std::nullopt;
 		};
 
 		/// Part of GameChatBootstrap.
@@ -1758,6 +1365,8 @@ namespace Haiven
 			std::optional<std::string> RevokedAt;
 			/// SignedOutAt is when the account logged out of its games, for a credential issued before then: the game is signed out, not live.
 			std::optional<std::string> SignedOutAt;
+			/// AppID is the game's public App ID.
+			std::optional<std::int64_t> AppId = std::nullopt;
 		};
 
 		/// Returned by GET /users/me/game-credentials.
@@ -1773,20 +1382,12 @@ namespace Haiven
 			std::optional<std::string> Otp;
 		};
 
-		/// Part of InstallResponse, InstalledTemplateResponse, SyncResponse.
-		struct GeneratedSettings
+		/// Part of Roster.
+		struct GlobalChat
 		{
-			std::optional<std::vector<std::string>> Missing;
-			std::optional<std::string> Path;
-			std::optional<std::int64_t> SchemaVersion;
-			std::optional<std::string> Values;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/builds/{build_id}.
-		struct GetBuildPlatformsByIDResponse
-		{
-			std::optional<::Haiven::RestTypes::Build> Build;
-			std::optional<std::vector<::Haiven::RestTypes::BuildPlatformResponse>> Platforms;
+			std::optional<std::string> ChatChannelId;
+			/// Key is the name the game gave this chat.
+			std::optional<std::string> Key;
 		};
 
 		struct GrantItemResponse
@@ -1828,19 +1429,13 @@ namespace Haiven
 		{
 			std::optional<std::string> Completion;
 			std::optional<std::string> DisplayName;
+			/// EnvironmentID is the public Environment ID for this handoff.
+			std::optional<std::string> EnvironmentId;
 			std::optional<std::string> Instructions;
 			std::optional<std::string> InstructionsId;
+			/// IntegrationID is the deprecated name for environmentId and carries the same value.
 			std::optional<std::string> IntegrationId;
 			std::optional<std::string> RedirectUri;
-		};
-
-		/// Part of SDKHealthResponse.
-		struct HealthReportResponse
-		{
-			std::optional<std::string> EventId;
-			std::optional<std::string> OccurredAt;
-			std::optional<std::string> Properties;
-			std::optional<std::string> ReceivedAt;
 		};
 
 		/// Sent by POST /users/me/age-gate/verification/id.
@@ -1861,175 +1456,11 @@ namespace Haiven
 		/// Returned by POST /sdk/analytics/events.
 		struct IngestAnalyticsResponse
 		{
-			/// Accepted counts events stored for the first time plus legacy player-action events accepted only to discard during the compatibility window.
+			/// Accepted counts events stored for the first time, plus events accepted only to discard. Those are legacy player-action types, and any non-Essential event from an account the minor floor applies to. A discarded event counts again on every retry. It was not stored, so it is not a duplicate.
 			std::optional<std::int64_t> Accepted;
 			/// Duplicate counts events already stored by an earlier attempt.
 			std::optional<std::int64_t> Duplicate;
 			std::optional<std::vector<::Haiven::RestTypes::AnalyticsRejection>> Rejected;
-		};
-
-		struct InstallRequest
-		{
-			std::optional<std::string> AppName;
-			std::optional<std::string> Environment;
-			std::optional<std::string> ManifestDigest;
-			std::optional<std::string> SdkRelease;
-		};
-
-		/// Part of InstallResponse, InstalledTemplateResponse.
-		struct InstalledApp
-		{
-			std::optional<std::string> Id;
-			std::optional<std::string> Name;
-			std::optional<std::string> Status;
-		};
-
-		/// Part of InstallResponse, InstalledTemplateResponse.
-		struct InstalledCommunity
-		{
-			std::optional<std::string> ChannelId;
-			std::optional<std::string> Id;
-		};
-
-		/// Part of InstallResponse, InstalledTemplateResponse.
-		struct InstalledIntegration
-		{
-			std::optional<std::string> DisplayName;
-			std::optional<std::string> Environment;
-			std::optional<std::string> Id;
-			std::optional<bool> LoginConfigured;
-			std::optional<std::vector<std::string>> RedirectUris;
-		};
-
-		/// Part of InstallResponse, InstalledTemplateResponse.
-		struct InstalledReward
-		{
-			std::optional<bool> Active;
-			std::optional<std::string> DisplayName;
-			std::optional<std::string> Id;
-			std::optional<std::string> RewardRef;
-		};
-
-		/// Part of InstallResponse, InstalledTemplateResponse, SyncResponse.
-		struct InstalledTemplate
-		{
-			std::optional<std::string> Id;
-			std::optional<std::string> ManifestDigest;
-			std::optional<std::string> SdkRelease;
-		};
-
-		struct InstallResponse
-		{
-			std::optional<::Haiven::RestTypes::InstalledApp> App;
-			std::optional<::Haiven::RestTypes::InstalledCommunity> Community;
-			std::optional<::Haiven::RestTypes::InstalledIntegration> Integration;
-			std::optional<std::vector<::Haiven::RestTypes::InstalledReward>> Rewards;
-			std::optional<::Haiven::RestTypes::GeneratedSettings> Settings;
-			std::optional<::Haiven::RestTypes::InstalledTemplate> Template;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/demo-template.
-		struct InstalledTemplateResponse
-		{
-			std::optional<::Haiven::RestTypes::InstalledApp> App;
-			std::optional<::Haiven::RestTypes::InstalledCommunity> Community;
-			std::optional<std::string> InstalledAt;
-			std::optional<::Haiven::RestTypes::InstalledIntegration> Integration;
-			std::optional<std::string> PinnedRelease;
-			std::optional<std::vector<::Haiven::RestTypes::InstalledReward>> Rewards;
-			std::optional<::Haiven::RestTypes::GeneratedSettings> Settings;
-			std::optional<std::string> SyncedAt;
-			std::optional<::Haiven::RestTypes::InstalledTemplate> Template;
-		};
-
-		/// Part of IntegrationHealthResponse.
-		struct SDKHealthResponse
-		{
-			/// Events24h and Sessions24h count what Haiven received in the last 24 hours.
-			std::optional<std::int64_t> Events24h;
-			/// LastConnectedAt is when a game session last authenticated over the realtime socket with this build, accurate to the minute; null when none did within the retention.
-			std::optional<std::string> LastConnectedAt;
-			/// LastSeenAt is when Haiven last received an event from this build, or last recorded one of its game sessions authenticating over the realtime socket.
-			std::optional<std::string> LastSeenAt;
-			/// LatestHealth is null when this build sent no sdk.health event.
-			std::optional<::Haiven::RestTypes::HealthReportResponse> LatestHealth;
-			/// Platform, SDKName and SDKVersion are empty for a game connection whose auth frame did not declare them. Platform is also empty when the frame declared a value outside the analytics platforms, and SDKName and SDKVersion both are when it declared either over 64 characters. A bare token declares none.
-			std::optional<std::string> Platform;
-			std::optional<std::string> SdkName;
-			std::optional<std::string> SdkVersion;
-			std::optional<std::int64_t> Sessions24h;
-		};
-
-		/// Part of IntegrationHealthResponse.
-		struct ServerKeyUseResponse
-		{
-			std::optional<std::string> Id;
-			std::optional<std::string> Label;
-			/// LastUsedAt is accurate to the minute; null if the key never authenticated.
-			std::optional<std::string> LastUsedAt;
-			std::optional<std::string> Prefix;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/health.
-		struct IntegrationHealthResponse
-		{
-			/// SDKs is one entry per platform, SDK and SDK version seen in the retained events or game connections, most recently seen first.
-			std::optional<std::vector<::Haiven::RestTypes::SDKHealthResponse>> Sdks;
-			std::optional<std::vector<::Haiven::RestTypes::ServerKeyUseResponse>> ServerKeys;
-		};
-
-		/// Returned by POST /studios/{studio_id}/apps/{app_id}/integrations, PUT /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/redirect-uris, PUT /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/web-origins. Part of IntegrationsResponse.
-		struct IntegrationResponse
-		{
-			std::optional<std::string> AppId;
-			std::optional<std::string> CreatedAt;
-			std::optional<std::string> DisplayName;
-			std::optional<std::string> Environment;
-			std::optional<std::string> Id;
-			/// LoginConfigured is true when players can sign in through this integration: the operator configured the login handoff for the id, or the studio set redirect URIs for an integration of this deployment's environment.
-			std::optional<bool> LoginConfigured;
-			/// OperatorManaged is true when GAME_AUTH_INTEGRATIONS names the id. A studio cannot replace that id's redirect URIs or web origins.
-			std::optional<bool> OperatorManaged;
-			/// RedirectURIs are the redirect URIs the studio lets the login handoff complete to. Operator config for the id, when there is any, is not listed.
-			std::optional<std::vector<std::string>> RedirectUris;
-			/// WebOrigins are the browser origins that may open this integration's WebSocket. Operator config for the id, when there is any, is not listed. Empty, never null.
-			std::optional<std::vector<std::string>> WebOrigins;
-		};
-
-		/// Part of IntegrationSetupResponse.
-		struct LoginSetupResponse
-		{
-			/// AllowedRedirectURIs are the redirect URIs a login may complete to.
-			std::optional<std::vector<std::string>> AllowedRedirectUris;
-			/// AllowedWebOrigins are the web origins a browser login may start from.
-			std::optional<std::vector<std::string>> AllowedWebOrigins;
-			/// Configured is false until players can sign in through the integration: the operator configures the login handoff for it, or the studio sets its redirect URIs. The other fields are then empty.
-			std::optional<bool> Configured;
-			/// DefaultInstructionsID is the login instructions shown when a game names none.
-			std::optional<std::string> DefaultInstructionsId;
-			/// InstructionsIDs are the login instructions a game may name, sorted.
-			std::optional<std::vector<std::string>> InstructionsIds;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/setup.
-		struct IntegrationSetupResponse
-		{
-			/// APIBaseURL is the Haiven API base URL for the integration's environment, null when Haiven has not configured one.
-			std::optional<std::string> ApiBaseUrl;
-			std::optional<std::string> AppId;
-			std::optional<std::string> DisplayName;
-			std::optional<std::string> Environment;
-			/// IntegrationID is the launch integration id the game build carries.
-			std::optional<std::string> IntegrationId;
-			std::optional<::Haiven::RestTypes::LoginSetupResponse> Login;
-			/// ServerKeyHeader is the header a game server sends its key in.
-			std::optional<std::string> ServerKeyHeader;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/integrations.
-		struct IntegrationsResponse
-		{
-			std::optional<std::vector<::Haiven::RestTypes::IntegrationResponse>> Integrations;
 		};
 
 		/// Returned by GET /users/me/interests, PATCH /users/me/interests. Sent by PATCH /users/me/interests.
@@ -2054,6 +1485,8 @@ namespace Haiven
 			std::optional<std::string> Ref;
 			/// Source is haiven for what Haiven gave the player, and game for an item a game defined or lists for access. A game may grant and spend only its own game items, by the rights its studio set.
 			std::optional<std::string> Source;
+			/// AppID is the public App ID of the game an item of source game belongs to. Only a web bearer gets it.
+			std::optional<std::int64_t> AppId = std::nullopt;
 		};
 
 		/// Returned by GET /users/me/inventory.
@@ -2082,7 +1515,7 @@ namespace Haiven
 			std::optional<std::string> Username;
 		};
 
-		/// Returned by GET /chat/communities/{community_id}/invites, POST /chat/communities/{community_id}/invites, GET /invites/{code}, and 3 more.
+		/// Returned by GET /chat/communities/{community_id}/invites, POST /chat/communities/{community_id}/invites, GET /invites/{code}, and 1 more.
 		struct InviteResponse
 		{
 			std::optional<std::vector<std::string>> AssignedRoles;
@@ -2098,62 +1531,10 @@ namespace Haiven
 			std::optional<std::int64_t> UsesAllowed;
 		};
 
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/server-keys.
-		struct IssueServerKeyRequest
-		{
-			/// Label says which server or environment holds the key, 1 to 128 characters.
-			std::optional<std::string> Label;
-		};
-
-		/// Returned by POST /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/server-keys.
-		struct IssuedServerKeyResponse
-		{
-			std::optional<std::string> CreatedAt;
-			std::optional<::Haiven::RestTypes::ActorResponse> CreatedBy;
-			std::optional<std::string> Id;
-			std::optional<std::string> IntegrationId;
-			/// Key is the secret the game server sends as X-Haiven-Integration-Key.
-			std::optional<std::string> Key;
-			std::optional<std::string> Label;
-			/// LastUsedAt is when the key last authenticated, to the minute; null if never.
-			std::optional<std::string> LastUsedAt;
-			/// Prefix is the key's first eight characters, to tell keys apart.
-			std::optional<std::string> Prefix;
-			std::optional<std::string> RevokedAt;
-			std::optional<::Haiven::RestTypes::ActorResponse> RevokedBy;
-		};
-
 		struct ItemQuantityRequest
 		{
 			/// Quantity is how many to grant or spend, 1 to 1000000. A grant of a durable item takes 1.
 			std::int64_t Quantity;
-		};
-
-		/// Returned by POST /studios/{studio_id}/apps/{app_id}/items, PATCH /studios/{studio_id}/apps/{app_id}/items/{item_id}. Part of ItemsResponse.
-		struct ItemResponse
-		{
-			/// AssetRef is the item's image; empty when none was set.
-			std::optional<std::string> AssetRef;
-			/// Consumable is whether the item has a balance the game spends. It never changes.
-			std::optional<bool> Consumable;
-			/// ConsumeAccess is who may spend the item: the game client, or only the game server. Only a consumable item can be client.
-			std::optional<std::string> ConsumeAccess;
-			std::optional<std::string> CreatedAt;
-			std::optional<std::string> DisplayName;
-			/// GrantAccess is who may grant the item: the game client, or only the game server.
-			std::optional<std::string> GrantAccess;
-			std::optional<std::string> Id;
-			/// Kind is game_item for every item a studio defines.
-			std::optional<std::string> Kind;
-			/// Ref is the identifier the game grants and spends the item by. It never changes.
-			std::optional<std::string> Ref;
-			std::optional<std::string> UpdatedAt;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/items.
-		struct ItemsResponse
-		{
-			std::optional<std::vector<::Haiven::RestTypes::ItemResponse>> Items;
 		};
 
 		/// Sent by POST /games/{game_id}/sessions/{session_id}/members.
@@ -2169,6 +1550,7 @@ namespace Haiven
 		/// Returned by POST /games/{game_id}/sessions/{session_id}/members.
 		struct JoinResponse
 		{
+			/// ChatChannelID identifies the automatic global chat every participant joins.
 			std::optional<std::string> ChatChannelId;
 			std::optional<std::string> HostUserId;
 			std::optional<std::string> JoinPayload;
@@ -2192,7 +1574,7 @@ namespace Haiven
 			std::optional<std::string> KeySet;
 		};
 
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/external-links, GET /studios/{studio_id}/external-links. Part of StudioProfileResponse.
+		/// Part of StudioProfileResponse.
 		struct ListExternalLinks
 		{
 			std::optional<std::string> Id;
@@ -2234,27 +1616,6 @@ namespace Haiven
 			std::optional<std::vector<::Haiven::RestTypes::SessionResponse>> Sessions;
 		};
 
-		/// Part of ListStudioMemberResponse.
-		struct StudioRoleSummary
-		{
-			std::optional<std::string> Color;
-			std::optional<std::string> Id;
-			std::optional<std::string> Name;
-		};
-
-		/// Returned by GET /studios/{studio_id}/members.
-		struct ListStudioMemberResponse
-		{
-			std::optional<std::string> AvatarFrame;
-			std::optional<std::string> DisplayName;
-			std::optional<bool> IsOwner;
-			std::optional<std::string> JoinedAt;
-			std::optional<std::string> ProfileImageUrl;
-			std::optional<std::vector<::Haiven::RestTypes::StudioRoleSummary>> Roles;
-			std::optional<std::string> UserId;
-			std::optional<std::string> Username;
-		};
-
 		/// Part of SessionList.
 		struct ListedSession
 		{
@@ -2287,11 +1648,13 @@ namespace Haiven
 			std::optional<std::string> RefreshToken;
 		};
 
-		/// Sent by PATCH /studios/{studio_id}/apps/{app_id}/media/order.
-		struct MediaOrderUpdate
+		/// Part of Roster.
+		struct MemberChat
 		{
-			std::optional<std::int64_t> DisplayOrder;
-			std::optional<std::string> Id;
+			/// ChatChannelID is the chat's channel: send, read and report on it as on the session's global chat.
+			std::optional<std::string> ChatChannelId;
+			/// MemberUserIDs lists the players the chat was declared with, in user ID order.
+			std::optional<std::vector<std::string>> MemberUserIds;
 		};
 
 		/// Returned by DELETE /chat/messages/{message_id}. Part of MessageSubmission.
@@ -2370,17 +1733,32 @@ namespace Haiven
 			std::optional<::Haiven::RestTypes::PushNotifications> PushNotifications;
 		};
 
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/community.
-		struct OfficialCommunityRequest
-		{
-			std::optional<std::string> Name;
-		};
-
 		/// Returned by GET /notifications.
 		struct OnLoadResponse
 		{
 			std::optional<std::vector<::Haiven::RestTypes::Notification>> Notifications;
 			std::optional<std::vector<::Haiven::RestTypes::Notification>> Unread;
+		};
+
+		/// Part of OwnedCommunitiesErrorResponse.
+		struct OwnedCommunity
+		{
+			std::optional<std::string> Id;
+			std::optional<std::string> Name;
+		};
+
+		/// Error body of PUT /users/me/disable.
+		struct OwnedCommunitiesErrorResponse
+		{
+			std::optional<std::string> Code;
+			std::optional<std::vector<::Haiven::RestTypes::OwnedCommunity>> Communities;
+			std::optional<std::string> Message;
+			/// Permission names the feature an age refusal is about. On player_opt_in_required, the client sends it to POST /users/me/age-gate/enable-feature. Absent on other errors.
+			std::optional<std::string> Permission;
+			/// Reason says which of the code's causes this response had. Only invalid_handoff_request sets it, and it is absent otherwise. Branch on code; use reason to name the fix, and accept a value you do not know.
+			std::optional<std::string> Reason;
+			std::optional<std::string> RequestId;
+			std::optional<std::int64_t> Status;
 		};
 
 		/// Returned by POST /users/me/age-gate/parent-link/cancel.
@@ -2407,23 +1785,6 @@ namespace Haiven
 		struct ParentLinkStatus
 		{
 			std::optional<std::string> Status;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/requirements, POST /studios/{studio_id}/apps/{app_id}/requirements, PATCH /studios/{studio_id}/apps/{app_id}/requirements.
-		struct PlatformRequirement
-		{
-			std::optional<std::string> AppId;
-			std::optional<std::string> CreatedAt;
-			std::optional<std::string> Graphics;
-			std::optional<std::string> Id;
-			std::optional<std::string> Memory;
-			std::optional<std::string> Notes;
-			std::optional<std::string> OsCode;
-			std::optional<std::string> OsDescription;
-			std::optional<std::string> Processor;
-			std::optional<std::string> ReqType;
-			std::optional<std::string> Storage;
-			std::optional<std::string> UpdatedAt;
 		};
 
 		/// Part of RewardEligibilityResponse.
@@ -2546,7 +1907,14 @@ namespace Haiven
 			std::optional<std::string> State;
 		};
 
-		/// Returned by GET /studios/{studio_id}/referrals, GET /users/me/referrals.
+		/// Sent by POST /auth/reenable.
+		struct ReenableRequest
+		{
+			/// Ticket is the reenableTicket a refused sign-in answered with.
+			std::string Ticket;
+		};
+
+		/// Returned by GET /users/me/referrals.
 		struct ReferralResponse
 		{
 			std::optional<std::string> Code;
@@ -2558,33 +1926,10 @@ namespace Haiven
 			std::optional<std::string> RefreshToken;
 		};
 
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/integrations.
-		struct RegisterAppIntegrationRequest
-		{
-			std::optional<std::string> DisplayName;
-			std::optional<std::string> Environment;
-			std::optional<std::string> Id;
-		};
-
 		/// Returned by DELETE /users/me/friends/{relationship_id}.
 		struct RemovedFriend
 		{
 			std::optional<std::string> FriendId;
-		};
-
-		/// Sent by POST /studios/{studio_id}/apps/{app_id}/media/parts.
-		struct RenewAppMediaPartsRequest
-		{
-			std::optional<std::string> MediaId;
-			std::optional<std::vector<std::int64_t>> PartNumbers;
-			std::optional<std::string> UploadId;
-		};
-
-		/// Returned by POST /studios/{studio_id}/apps/{app_id}/media/parts.
-		struct RenewAppMediaPartsResponse
-		{
-			/// PartURLs has one URL per requested part number, in the same order.
-			std::optional<std::vector<std::string>> PartUrls;
 		};
 
 		/// Sent by POST /users/me/report.
@@ -2625,8 +1970,17 @@ namespace Haiven
 		/// Returned by POST /sdk/telemetry/errors.
 		struct ReportTelemetryErrorResponse
 		{
+			/// Accepted is true when this attempt stored the report, or when the minor floor discarded it.
 			std::optional<bool> Accepted;
+			/// Duplicate is true when an earlier attempt already stored this eventId.
 			std::optional<bool> Duplicate;
+		};
+
+		/// Sent by POST /users/me/age-gate/request-access.
+		struct RequestAccessRequest
+		{
+			std::optional<std::string> Locale;
+			std::string ParentEmail;
 		};
 
 		/// Part of SystemRequirements.
@@ -2670,7 +2024,7 @@ namespace Haiven
 			std::optional<std::string> Username;
 		};
 
-		/// Returned by POST /integrations/rewards/claims, POST /integrations/rewards/claims/{claim_id}/confirm, POST /users/me/rewards/claims.
+		/// Returned by POST /environments/rewards/claims, POST /environments/rewards/claims/{claim_id}/confirm, POST /integrations/rewards/claims, and 2 more.
 		struct RewardClaimResponse
 		{
 			std::optional<std::string> ClaimId;
@@ -2681,6 +2035,8 @@ namespace Haiven
 			std::optional<std::string> ConfirmedAt;
 			std::optional<std::string> IntegrationId;
 			std::optional<std::string> RewardRef;
+			/// Sandbox is true for a test claim kept apart from live rewards.
+			std::optional<bool> Sandbox;
 			/// Status is null for a subscriber claim and the open status code otherwise.
 			std::optional<std::string> Status;
 		};
@@ -2695,32 +2051,12 @@ namespace Haiven
 			std::optional<bool> Eligible;
 			/// ProjectionVersion is the entitlement projection version this answer was read at, the same counter GET /users/me/entitlements returns. A game credential does not get it: it counts the whole account, so a game would learn of a purchase in another game.
 			std::optional<std::int64_t> ProjectionVersion;
+			/// Sandbox is true for eligibility in a registered sandbox environment.
+			std::optional<bool> Sandbox;
 			/// Statuses are the recognitions the player holds that games may see, such as founder. Empty, never null, when there are none. A status does not make an account eligible.
 			std::optional<std::vector<::Haiven::RestTypes::PlayerStatus>> Statuses;
 			/// SubscriptionValidTo is when the qualifying subscription ends; null when it has no end or there is none.
 			std::optional<std::string> SubscriptionValidTo;
-		};
-
-		/// Returned by POST /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/rewards, PATCH /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/rewards/{reward_id}. Part of RewardsResponse.
-		struct RewardResponse
-		{
-			/// Active is whether players can claim the reward now.
-			std::optional<bool> Active;
-			std::optional<std::string> CreatedAt;
-			std::optional<std::string> CreatedBy;
-			std::optional<std::string> DisplayName;
-			std::optional<std::string> Id;
-			std::optional<std::string> IntegrationId;
-			/// RewardRef is the identifier the game claims the reward with. It never changes.
-			std::optional<std::string> RewardRef;
-			std::optional<std::string> UpdatedAt;
-			std::optional<std::string> UpdatedBy;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/rewards.
-		struct RewardsResponse
-		{
-			std::optional<std::vector<::Haiven::RestTypes::RewardResponse>> Rewards;
 		};
 
 		/// Returned by GET /permissions/{resource_id}/roles, POST /permissions/{resource_id}/roles, PATCH /permissions/{resource_id}/roles/{role_id}.
@@ -2751,6 +2087,7 @@ namespace Haiven
 		/// Returned by GET /games/{game_id}/sessions/{session_id}, PATCH /games/{game_id}/sessions/{session_id}.
 		struct Roster
 		{
+			/// ChatChannelID is the session's automatic global chat, which every member is in.
 			std::optional<std::string> ChatChannelId;
 			std::optional<std::string> HostUserId;
 			std::optional<std::string> JoinCode;
@@ -2762,6 +2099,10 @@ namespace Haiven
 			std::optional<std::string> SessionId;
 			std::optional<std::string> State;
 			std::optional<std::string> Visibility;
+			/// GlobalChats are the global chats the game defined. Empty until it defines one. The automatic chat above is not in this list.
+			std::optional<std::vector<::Haiven::RestTypes::GlobalChat>> GlobalChats = std::nullopt;
+			/// MemberChats lists the caller's active member chats, excluding chats declared by a player they blocked.
+			std::optional<std::vector<::Haiven::RestTypes::MemberChat>> MemberChats = std::nullopt;
 		};
 
 		struct RunResult
@@ -2781,7 +2122,7 @@ namespace Haiven
 			std::optional<std::string> Status;
 		};
 
-		/// Returned by POST /chat/communities/{community_id}/images/complete, POST /studios/{studio_id}/images/complete, POST /users/me/images/complete.
+		/// Returned by POST /chat/communities/{community_id}/images/complete, POST /users/me/images/complete.
 		struct Scanning
 		{
 			std::optional<std::string> Status;
@@ -2812,7 +2153,7 @@ namespace Haiven
 			std::optional<std::string> ParentMessageId;
 		};
 
-		/// Sent by POST /integrations/rewards/claims.
+		/// Sent by POST /environments/rewards/claims, POST /integrations/rewards/claims.
 		struct ServerClaimRewardRequest
 		{
 			std::optional<std::string> ClaimId;
@@ -2821,54 +2162,12 @@ namespace Haiven
 			std::optional<std::string> UserId;
 		};
 
-		/// Part of ServerKeysResponse.
-		struct ServerKeyResponse
-		{
-			std::optional<std::string> CreatedAt;
-			std::optional<::Haiven::RestTypes::ActorResponse> CreatedBy;
-			std::optional<std::string> Id;
-			std::optional<std::string> IntegrationId;
-			std::optional<std::string> Label;
-			/// LastUsedAt is when the key last authenticated, to the minute; null if never.
-			std::optional<std::string> LastUsedAt;
-			/// Prefix is the key's first eight characters, to tell keys apart.
-			std::optional<std::string> Prefix;
-			std::optional<std::string> RevokedAt;
-			std::optional<::Haiven::RestTypes::ActorResponse> RevokedBy;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/server-keys.
-		struct ServerKeysResponse
-		{
-			std::optional<std::vector<::Haiven::RestTypes::ServerKeyResponse>> Keys;
-		};
-
 		/// Returned by GET /games/{game_id}/sessions.
 		struct SessionList
 		{
 			/// Cursor fetches the next page; null on the last one.
 			std::optional<std::string> Cursor;
 			std::optional<std::vector<::Haiven::RestTypes::ListedSession>> Items;
-		};
-
-		/// Sent by PUT /studios/{studio_id}/apps/{app_id}/official-community.
-		struct SetAppOfficialCommunityRequest
-		{
-			std::optional<std::string> CommunityId;
-		};
-
-		/// Sent by PUT /studios/{studio_id}/apps/{app_id}/review-key.
-		struct SetAppReviewKeyRequest
-		{
-			std::optional<std::string> RedemptionKey;
-			std::optional<std::string> RedemptionUrl;
-		};
-
-		/// Sent by PUT /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/redirect-uris.
-		struct SetRedirectURIsRequest
-		{
-			/// RedirectURIs are exact URIs, at most 10: HTTPS, or HTTP to localhost or 127.0.0.1 for a game's loopback callback. An empty list removes them all.
-			std::optional<std::vector<std::string>> RedirectUris;
 		};
 
 		/// Sent by POST /users/me/presence/status.
@@ -2886,13 +2185,6 @@ namespace Haiven
 			/// Email is the account's own address, or a different one verified with validate-email and confirm first. It becomes the account's address.
 			std::optional<std::string> Email;
 			std::optional<std::string> Password;
-		};
-
-		/// Sent by PUT /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/web-origins.
-		struct SetWebOriginsRequest
-		{
-			/// WebOrigins are exact origins, at most 10: HTTPS with a host, or HTTP to localhost or 127.0.0.1 with an optional port. No userinfo, path, query, fragment, or wildcard. An empty list removes them all.
-			std::optional<std::vector<std::string>> WebOrigins;
 		};
 
 		/// Part of StoreFront.
@@ -2921,6 +2213,31 @@ namespace Haiven
 			std::optional<bool> HasPassword;
 			/// Identities are the Google and Apple identities linked to the account, oldest first.
 			std::optional<std::vector<::Haiven::RestTypes::SignInIdentity>> Identities;
+		};
+
+		/// Error body of POST /auth/challenge, POST /auth/login, POST /auth/refresh, and 1 more.
+		struct SignInRefusedErrorResponse
+		{
+			/// AppealTicket goes to POST /auth/ban-appeal. It comes with a sign-in's account_banned while the ban can still be appealed: before it is appealed, before a temporary ban ends, and before the account's deletion date. It lasts 30 minutes, and is missing when it couldn't be issued: signing in again issues another.
+			std::optional<std::string> AppealTicket;
+			/// Appealed says whether the ban has been appealed: a ban is appealed once. It comes with a sign-in's account_banned, not with a refresh's.
+			std::optional<bool> Appealed;
+			/// BannedUntil is when an account_banned refusal's ban ends. It is missing for a permanent ban, and when the ban's end isn't given.
+			std::optional<std::string> BannedUntil;
+			std::optional<std::string> Code;
+			std::optional<std::string> Message;
+			/// Permanent is true for a permanent ban. With neither it nor bannedUntil, the refusal doesn't say when the ban ends: an SSO sign-in that matched the account's email only, without a verified email, isn't told.
+			std::optional<bool> Permanent;
+			/// Permission names the feature an age refusal is about. On player_opt_in_required, the client sends it to POST /users/me/age-gate/enable-feature. Absent on other errors.
+			std::optional<std::string> Permission;
+			/// Reason says which of the code's causes this response had. Only invalid_handoff_request sets it, and it is absent otherwise. Branch on code; use reason to name the fix, and accept a value you do not know.
+			std::optional<std::string> Reason;
+			/// ReenableTicket goes to POST /auth/reenable and POST /auth/reenable/confirm. It lasts 30 minutes from the sign-in and takes five confirm attempts. It is missing when the account can no longer be re-enabled, and when it couldn't be issued: signing in again issues another.
+			std::optional<std::string> ReenableTicket;
+			std::optional<std::string> RequestId;
+			/// SignInURL replaces the ticket when an SSO sign-in's email matched an account that signs in only with a password. Signing in with the password issues the ticket.
+			std::optional<std::string> SignInUrl;
+			std::optional<std::int64_t> Status;
 		};
 
 		/// Part of SignupResponse.
@@ -2960,6 +2277,9 @@ namespace Haiven
 			/// PendingChallenge is set only when k-ID answered signup with a challenge instead of a session -- most often CHALLENGE_PARENTAL_CONSENT, a minor whose account needs a parent's consent before it unlocks. Type says which, since each needs a different screen: a parental-consent challenge is the parent's to complete, any other kind (e.g. CHALLENGE_AGE_GATE_AGE_ASSURANCE) the player's own. Surfacing it here lets the client drive the challenge immediately instead of waiting for GET /users/me/age-gate.
 			std::optional<::Haiven::RestTypes::SignupChallengeInfo> PendingChallenge;
 			std::optional<std::string> Username;
+			/// AccessToken and RefreshToken are what POST /auth/login returns for the new account. They are null for a federated signup and when the sign-in fails. The account exists either way.
+			std::optional<std::string> AccessToken = std::nullopt;
+			std::optional<std::string> RefreshToken = std::nullopt;
 		};
 
 		/// Returned by POST /users/me/sign-in-methods/sso/{provider}.
@@ -3027,52 +2347,6 @@ namespace Haiven
 			std::optional<std::vector<::Haiven::RestTypes::Shelf>> Shelves;
 		};
 
-		/// Returned by GET /studios/{studio_id}/apps/{app_id}/header.
-		struct StudioAppHeader
-		{
-			std::optional<std::string> HeroImageUrl;
-			std::optional<std::string> Name;
-			/// PublicID is the game's App ID, the number players and games use for it.
-			std::optional<std::int64_t> PublicId;
-			std::optional<double> Rating;
-			std::optional<std::string> Status;
-			std::optional<std::int64_t> TotalPlayers;
-			std::optional<std::int64_t> TotalReviews;
-			std::optional<std::string> UpdatedAt;
-			std::optional<std::string> Version;
-		};
-
-		/// Returned by GET /studios/{studio_id}/apps.
-		struct StudioAppResponse
-		{
-			std::optional<bool> AutoPublish;
-			std::optional<std::string> CreatedAt;
-			std::optional<std::string> Id;
-			std::optional<bool> IsEarlyAccess;
-			std::optional<std::string> LongDescription;
-			std::optional<std::string> Name;
-			std::optional<std::int64_t> PublicId;
-			std::optional<std::string> PublishedAt;
-			std::optional<std::vector<std::string>> Publishers;
-			std::optional<std::string> ReleaseDate;
-			std::optional<std::string> ReleaseKind;
-			std::optional<bool> SdkEnabled;
-			std::optional<std::string> ShortDescription;
-			std::optional<std::string> Status;
-			std::optional<std::int64_t> SteamId;
-			std::optional<std::string> TemplateId;
-			std::optional<std::string> UpdatedAt;
-		};
-
-		/// Sent by POST /studios/{studio_id}/community.
-		struct StudioCommunityRequest
-		{
-			std::optional<std::string> JoinPolicy;
-			std::optional<std::string> Name;
-			/// Visibility is required. JoinPolicy defaults to open for public and invite_only for private.
-			std::string Visibility;
-		};
-
 		/// Part of StudioProfileResponse.
 		struct StudioMemberResponse
 		{
@@ -3096,22 +2370,6 @@ namespace Haiven
 			std::optional<std::string> ProfileImageUrl;
 		};
 
-		/// Returned by GET /studios/{studio_id}.
-		struct StudioResponse
-		{
-			std::optional<std::string> About;
-			std::optional<std::string> BackgroundImageUrl;
-			std::optional<std::string> CreatedAt;
-			std::optional<std::string> Email;
-			std::optional<std::string> Id;
-			std::optional<std::string> Name;
-			std::optional<std::string> OwnerUserId;
-			std::optional<std::string> ProfileImageUrl;
-			std::optional<std::string> Slug;
-			std::optional<std::string> UpdatedAt;
-			std::optional<std::string> WebsiteUrl;
-		};
-
 		struct SubmitRequest
 		{
 			std::optional<std::string> Id;
@@ -3127,61 +2385,10 @@ namespace Haiven
 			std::optional<std::string> Status;
 		};
 
-		/// Part of SyncReport.
-		struct SyncItem
+		/// Sent by PUT /chat/communities/{community_id}/owner.
+		struct TransferCommunityRequest
 		{
-			std::optional<std::string> Kind;
-			std::optional<std::string> Reason;
-			std::optional<std::string> Ref;
-		};
-
-		/// Part of SyncResponse.
-		struct SyncReport
-		{
-			std::optional<std::vector<::Haiven::RestTypes::SyncItem>> Created;
-			std::optional<std::vector<::Haiven::RestTypes::SyncItem>> Dropped;
-			std::optional<std::vector<::Haiven::RestTypes::SyncItem>> Kept;
-			std::optional<std::vector<::Haiven::RestTypes::SyncItem>> Skipped;
-		};
-
-		struct SyncRequest
-		{
-			std::optional<std::string> ManifestDigest;
-			std::optional<std::string> SdkRelease;
-		};
-
-		struct SyncResponse
-		{
-			std::optional<::Haiven::RestTypes::SyncReport> Report;
-			std::optional<::Haiven::RestTypes::GeneratedSettings> Settings;
-			std::optional<::Haiven::RestTypes::InstalledTemplate> Template;
-		};
-
-		struct TemplateAppReviewErrorResponse
-		{
-			std::optional<std::string> Code;
-			std::optional<std::string> Message;
-			std::optional<std::string> Reason;
-			std::optional<std::string> RequestId;
-			std::optional<std::int64_t> Status;
-		};
-
-		/// Part of TemplateList.
-		struct TemplateSummary
-		{
-			std::optional<std::string> AppDefaultName;
-			std::optional<std::string> DisplayName;
-			std::optional<std::string> Engine;
-			std::optional<std::string> Id;
-			std::optional<std::string> InstalledAppId;
-			std::optional<std::string> ManifestDigest;
-		};
-
-		/// Returned by GET /studios/{studio_id}/demo-templates.
-		struct TemplateList
-		{
-			std::optional<std::string> SdkRelease;
-			std::optional<std::vector<::Haiven::RestTypes::TemplateSummary>> Templates;
+			std::string UserId;
 		};
 
 		/// Sent by POST /users/me/age-gate/verification/trusted-adult.
@@ -3195,38 +2402,6 @@ namespace Haiven
 		struct UnreadCount
 		{
 			std::optional<std::int64_t> Count;
-		};
-
-		/// Sent by PATCH /studios/{studio_id}/apps/{app_id}.
-		struct UpdateAppRequest
-		{
-			/// AutoPublish takes the app live on its release day once it is approved. It needs a day release; leaving the day kind clears it.
-			std::optional<bool> AutoPublish;
-			std::optional<bool> IsEarlyAccess;
-			std::optional<std::string> LongDescription;
-			std::optional<std::string> Name;
-			std::optional<std::vector<std::string>> Publishers;
-			std::optional<std::string> ReleaseDate;
-			/// ReleaseKind and ReleaseDate change together. tba and coming_soon carry no date; year and month are estimates and keep the first of their period, in UTC; day is the launch date. A date sent on its own is a day.
-			std::optional<std::string> ReleaseKind;
-			std::optional<std::string> ShortDescription;
-			std::optional<std::int64_t> SteamId;
-		};
-
-		/// Returned by PATCH /studios/{studio_id}/apps/{app_id}.
-		struct UpdateAppRow
-		{
-			std::optional<bool> AutoPublish;
-			std::optional<bool> IsEarlyAccess;
-			std::optional<std::string> LongDescription;
-			std::optional<std::string> Name;
-			std::optional<std::int64_t> PublicId;
-			std::optional<std::vector<std::string>> Publishers;
-			std::optional<std::string> ReleaseDate;
-			std::optional<std::string> ReleaseKind;
-			std::optional<std::string> ShortDescription;
-			std::optional<std::string> Status;
-			std::optional<std::int64_t> SteamId;
 		};
 
 		/// Sent by PATCH /chat/communities/{community_id}/channels/{channel_id}.
@@ -3259,46 +2434,12 @@ namespace Haiven
 			std::optional<std::string> Visibility;
 		};
 
-		/// Returned by PATCH /studios/{studio_id}/apps/{app_id}/external-links, PATCH /studios/{studio_id}/external-links.
-		struct UpdateExternalLinkRow
-		{
-			std::optional<std::string> Id;
-			std::optional<std::string> Label;
-			std::optional<std::string> Link;
-			std::optional<std::string> LinkType;
-		};
-
-		/// Sent by PATCH /studios/{studio_id}/apps/{app_id}/external-links, PATCH /studios/{studio_id}/external-links.
-		struct UpdateExternalLinks
-		{
-			std::optional<std::string> Id;
-			std::optional<std::string> Label;
-			std::optional<std::string> Link;
-			std::optional<std::string> Type;
-		};
-
-		/// Sent by PATCH /studios/{studio_id}/apps/{app_id}/items/{item_id}.
-		struct UpdateItemRequest
-		{
-			std::optional<std::string> AssetRef;
-			std::optional<std::string> ConsumeAccess;
-			std::optional<std::string> DisplayName;
-			std::optional<std::string> GrantAccess;
-		};
-
 		/// Sent by PATCH /games/{game_id}/sessions/{session_id}.
 		struct UpdateRequest
 		{
 			std::optional<bool> Locked;
 			std::optional<std::map<std::string, std::string>> Metadata;
 			std::optional<std::string> Visibility;
-		};
-
-		/// Sent by PATCH /studios/{studio_id}/apps/{app_id}/integrations/{integration_id}/rewards/{reward_id}.
-		struct UpdateRewardRequest
-		{
-			std::optional<bool> Active;
-			std::optional<std::string> DisplayName;
 		};
 
 		/// Sent by PATCH /permissions/{resource_id}/roles/{role_id}.
@@ -3309,34 +2450,6 @@ namespace Haiven
 			std::optional<std::string> Icon;
 			std::optional<std::string> Name;
 			std::optional<std::vector<std::string>> Permissions;
-		};
-
-		/// Sent by PATCH /studios/{studio_id}.
-		struct UpdateStudioRequest
-		{
-			std::optional<std::string> About;
-			std::optional<std::string> Email;
-			std::optional<std::string> WebsiteUrl;
-		};
-
-		/// Returned by PATCH /studios/{studio_id}.
-		struct UpdateStudioRow
-		{
-			std::optional<std::string> About;
-			std::optional<std::string> Email;
-			std::optional<std::string> Name;
-		};
-
-		/// Sent by PATCH /studios/{studio_id}/apps/{app_id}/requirements.
-		struct UpdateSystemRequirementsRequest
-		{
-			std::optional<std::string> Graphics;
-			std::optional<std::string> Id;
-			std::optional<std::string> Memory;
-			std::optional<std::string> Notes;
-			std::optional<std::string> OsDescription;
-			std::optional<std::string> Processor;
-			std::optional<std::string> Storage;
 		};
 
 		/// Sent by PATCH /users/me/profile.

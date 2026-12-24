@@ -35,7 +35,7 @@ namespace Haiven::Contracts::V0
 		/// The Studio anchor id where the step happens, when it happens in Studio.
 		std::optional<std::string> Studio;
 
-		/// The docs path, relative to the environment's docs origin, that explains the step.
+		/// The docs path, relative to the Haiven deployment's docs origin, that explains the step.
 		std::string Docs;
 	};
 
@@ -100,19 +100,19 @@ namespace Haiven::Contracts::V0
 		std::string Description;
 	};
 
-	/// One item in environments. Every environment a game can be configured for, including ones that are not available yet.
+	/// One item in environments. Every Haiven deployment preset a game can be configured for, including ones that are not available yet.
 	struct SetupManifestEnvironmentsItem
 	{
-		/// The environment name a game config uses.
+		/// The Haiven deployment preset name a game config uses.
 		std::string Id;
 
 		/// A display name.
 		std::string Title;
 
-		/// The environment value the server records on an integration.
+		/// The Haiven deployment code for this preset: sbx, stg, or prd.
 		std::string IntegrationEnvironment;
 
-		/// Whether games can use this environment now. An SDK refuses an unavailable one at construction with environment_not_available.
+		/// Whether games can use this Haiven deployment now. An SDK refuses an unavailable one at construction with environment_not_available.
 		bool Available;
 
 		/// The https origin serving the REST API, sign-in and exchange.
@@ -121,14 +121,14 @@ namespace Haiven::Contracts::V0
 		/// The host serving the realtime socket.
 		std::optional<std::string> Host;
 
-		/// The https origin of the docs for this environment; guidance docs paths are appended to it.
+		/// The https origin of the docs for this Haiven deployment; guidance docs paths are appended to it.
 		std::optional<std::string> DocsOrigin;
 
-		/// Why the environment is limited or unavailable.
+		/// Why the Haiven deployment is limited or unavailable.
 		std::optional<std::string> Note;
 	};
 
-	/// How an SDK derives each URL from an available environment's origin and host.
+	/// How an SDK derives each URL from an available Haiven deployment's origin and host.
 	struct SetupManifestUrlTemplates
 	{
 		/// A URL template using the placeholders origin and host.
@@ -144,19 +144,19 @@ namespace Haiven::Contracts::V0
 		std::string Exchange;
 	};
 
-	/// The ordered setup a game developer follows per engine, and the environment presets an SDK derives its URLs from, so the SDKs, the CLI, the docs and Studio show the same steps.
+	/// The ordered setup a game developer follows per engine, and the Haiven deployment presets an SDK derives its URLs from, so the SDKs, the CLI, the docs and Studio show the same steps.
 	struct SetupManifest
 	{
 		/// The guidance line this manifest belongs to.
 		std::optional<std::string> GuidanceVersion;
 
-		/// The environment a config without an environment uses. An integration belongs to the environment of the Studio it is created in.
+		/// The Haiven deployment preset used when a config has no environment value.
 		std::string DefaultEnvironment;
 
-		/// How an SDK derives each URL from an available environment's origin and host.
+		/// How an SDK derives each URL from an available Haiven deployment's origin and host.
 		SetupManifestUrlTemplates UrlTemplates;
 
-		/// Every environment a game can be configured for, including ones that are not available yet.
+		/// Every Haiven deployment preset a game can be configured for, including ones that are not available yet.
 		std::vector<SetupManifestEnvironmentsItem> Environments;
 
 		/// The canonical game configuration keys. Engine-native config files spell them in their own style.

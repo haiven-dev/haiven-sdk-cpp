@@ -10,6 +10,8 @@
 
 #include <iostream>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace
@@ -187,6 +189,8 @@ namespace
 
 		Config.IntegrationId = "integration";
 		Check("the default environment resolves", Haiven::ResolveConfig(Config, Resolved, Error));
+		Check("the resolved id keeps both property names",
+			Resolved.EnvironmentId() == "integration" && Resolved.IntegrationId == "integration");
 		Check("the default environment is sandbox", Resolved.Environment == "sandbox");
 		Check("sandbox derives realtime", Resolved.RealtimeUrl == "wss://sbx.haiven.gg/v0/ws");
 		const Haiven::FClientOptions Options = Haiven::FClientOptions::From(Resolved);
@@ -219,6 +223,15 @@ namespace
 		Check("a blank integration id is refused",
 			!Haiven::ResolveConfig(Config, Resolved, Error) && Error.Code == "config_missing_integration_id");
 		Check("the refusal carries its guidance", Error.Guidance.id == "config.integration-id-missing");
+		Config.IntegrationId.clear();
+		Config.EnvironmentId() = "integration";
+		Check("environmentId alone resolves",
+			Haiven::ResolveConfig(Config, Resolved, Error) && Resolved.EnvironmentId() == "integration" && Resolved.IntegrationId == "integration");
+		Config.IntegrationId = "other";
+		Check("both names access the most recent write", Config.EnvironmentId() == "other"
+			&& Haiven::ResolveConfig(Config, Resolved, Error) && Resolved.EnvironmentId() == "other");
+		Config.EnvironmentId().clear();
+		Check("clearing either name clears the id", Config.IntegrationId.empty());
 		Config.IntegrationId = "integration";
 
 		Config.Environment = "production";
@@ -228,6 +241,47 @@ namespace
 		Check("an unknown environment is refused",
 			!Haiven::ResolveConfig(Config, Resolved, Error) && Error.Code == "config_environment_unknown");
 
+		static_assert(std::is_aggregate_v<Haiven::FConfig>);
+		static_assert(std::is_aggregate_v<Haiven::FResolvedConfig>);
+		static_assert(std::is_same_v<decltype(&Haiven::FConfig::IntegrationId), std::string Haiven::FConfig::*>);
+		static_assert(std::is_same_v<decltype(&Haiven::FResolvedConfig::IntegrationId), std::string Haiven::FResolvedConfig::*>);
+		static_assert(std::is_same_v<decltype(std::declval<Haiven::FConfig&>().EnvironmentId()), std::string&>);
+		static_assert(std::is_same_v<decltype(std::declval<Haiven::FResolvedConfig&>().EnvironmentId()), std::string&>);
+		static_assert(std::is_same_v<decltype(std::declval<const Haiven::FConfig&>().EnvironmentId()), const std::string&>);
+		static_assert(std::is_same_v<decltype(std::declval<const Haiven::FResolvedConfig&>().EnvironmentId()), const std::string&>);
+		Haiven::FConfig Legacy{"sandbox", "legacy-id", "http://127.0.0.1:28823/haiven/callback", "", ""};
+		const auto& [Deployment, Id, Redirect, App, Base] = Legacy;
+		Check("legacy config structured binding retains field order", Deployment == "sandbox" && Id == "legacy-id"
+			&& Redirect == Legacy.RedirectUri && App.empty() && Base.empty());
+		Haiven::FResolvedConfig LegacyResolved{"sandbox", "legacy-id", "redirect", "app", "rest", "realtime", "sign-in", "exchange"};
+		const auto& [ResolvedDeployment, ResolvedId, ResolvedRedirect, ResolvedApp, Rest, Realtime, SignIn, Exchange] = LegacyResolved;
+		Check("legacy resolved positional and structured binding retain field order", ResolvedDeployment == "sandbox"
+			&& ResolvedId == "legacy-id" && ResolvedRedirect == "redirect" && ResolvedApp == "app"
+			&& Rest == "rest" && Realtime == "realtime" && SignIn == "sign-in" && Exchange == "exchange");
+#if defined(__cpp_designated_initializers) && __cpp_designated_initializers >= 201707L
+		Haiven::FConfig Designated{.Environment = "sandbox", .IntegrationId = "designated-id", .RedirectUri = {}, .AppId = {}, .ApiBaseUrl = {}};
+		Haiven::FResolvedConfig DesignatedResolved{.Environment = "sandbox", .IntegrationId = "designated-id", .RedirectUri = {},
+			.AppId = {}, .RestUrl = {}, .RealtimeUrl = {}, .SignInUrl = {}, .ExchangeUrl = {}};
+		Check("legacy designated initializers retain the id", Designated.EnvironmentId() == "designated-id"
+			&& DesignatedResolved.EnvironmentId() == "designated-id");
+#endif
+		Check("legacy positional config resolves", Haiven::ResolveConfig(Legacy, Resolved, Error)
+			&& Resolved.EnvironmentId() == "legacy-id" && Resolved.RedirectUri == Legacy.RedirectUri);
+		Resolved.IntegrationId = "override";
+		Check("legacy resolved config id override remains visible", Resolved.EnvironmentId() == "override"
+			&& Haiven::FClientOptions::From(Resolved).EnvironmentId == "override");
+		Check("re-resolving restores a common id", Haiven::ResolveConfig(Legacy, Resolved, Error));
+		Resolved.EnvironmentId() = "new-override";
+		Check("resolved environment id override remains visible", Resolved.IntegrationId == "new-override"
+			&& Haiven::FClientOptions::From(Resolved).EnvironmentId == "new-override");
+		Haiven::FResolvedConfig ResolvedCopy = Resolved;
+		ResolvedCopy.IntegrationId = "copy-override";
+		Haiven::FResolvedConfig ResolvedAssigned;
+		ResolvedAssigned = ResolvedCopy;
+		ResolvedAssigned.EnvironmentId() = "assigned-override";
+		Check("resolved copies and assignments own their id", ResolvedCopy.EnvironmentId() == "copy-override"
+			&& ResolvedAssigned.IntegrationId == "assigned-override" && Resolved.EnvironmentId() == "new-override");
+
 		Haiven::FConfig Read;
 		std::string ReadError;
 		Check("haiven.json reads",
@@ -235,6 +289,38 @@ namespace
 		Check("haiven.json keys land", Read.Environment == "staging" && Read.IntegrationId == "i" && Read.RedirectUri == "r");
 		Check("a non-string value is refused", !Haiven::ReadConfigJson(R"({"integration_id":7})", Read, ReadError));
 		Check("a non-object is refused", !Haiven::ReadConfigJson("[]", Read, ReadError));
+		Check("environment_id supplies the integration id",
+			Haiven::ReadConfigJson(R"({"environment_id":"env-1"})", Read, ReadError)
+			&& Read.IntegrationId == "env-1" && Read.EnvironmentId() == "env-1");
+		Read.IntegrationId = "updated";
+		Check("legacy parsed config id can be changed", Read.EnvironmentId() == "updated"
+			&& Haiven::ResolveConfig(Read, Resolved, Error) && Resolved.EnvironmentId() == "updated");
+		Check("matching id keys load",
+			Haiven::ReadConfigJson(R"({"integration_id":"env-1","environment_id":"env-1"})", Read, ReadError)
+			&& Read.IntegrationId == "env-1" && Read.EnvironmentId() == "env-1");
+		Read.EnvironmentId() = "new-name";
+		Check("parsed environment id can be changed", Read.IntegrationId == "new-name"
+			&& Haiven::ResolveConfig(Read, Resolved, Error) && Resolved.IntegrationId == "new-name");
+		Haiven::FConfig ParsedCopy = Read;
+		ParsedCopy.IntegrationId = "copy-override";
+		Haiven::FConfig ParsedAssigned;
+		ParsedAssigned = ParsedCopy;
+		ParsedAssigned.EnvironmentId() = "assigned-override";
+		Check("parsed copies and assignments own their id", ParsedCopy.EnvironmentId() == "copy-override"
+			&& ParsedAssigned.IntegrationId == "assigned-override" && Read.EnvironmentId() == "new-name");
+		Check("legacy id alone populates both names",
+			Haiven::ReadConfigJson(R"({"integration_id":"legacy"})", Read, ReadError)
+			&& Read.EnvironmentId() == "legacy" && Read.IntegrationId == "legacy");
+		Read.IntegrationId.clear();
+		Check("clearing the parsed legacy id is refused", !Haiven::ResolveConfig(Read, Resolved, Error)
+			&& Error.Code == "config_missing_integration_id");
+		Check("disagreeing id keys are refused",
+			!Haiven::ReadConfigJson(R"({"integration_id":"a","environment_id":"b"})", Read, ReadError)
+			&& ReadError.find("must match") != std::string::npos);
+		Check("matching id keys use exact text",
+			!Haiven::ReadConfigJson(R"({"integration_id":"env-id","environment_id":"ENV-ID"})", Read, ReadError));
+		Check("id keys containing whitespace are still distinct inputs",
+			!Haiven::ReadConfigJson(R"({"integration_id":" ","environment_id":"env-id"})", Read, ReadError));
 	}
 
 	void Handoff()

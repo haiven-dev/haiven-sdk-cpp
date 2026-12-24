@@ -18,6 +18,7 @@
 #include "HaivenRestApi.h"
 #include "HaivenSessionCore.h"
 #include "HaivenWsApi.h"
+#include "Vocabulary/SdkErrorCode.h"
 
 #include <cstdint>
 #include <functional>
@@ -147,7 +148,7 @@ namespace Haiven
 			Options.BaseUrl = Config.RestUrl;
 			Options.RealtimeUrl = Config.RealtimeUrl;
 			Options.AppId = Config.AppId;
-			Options.EnvironmentId = Config.IntegrationId;
+			Options.EnvironmentId = Config.EnvironmentId();
 			return Options;
 		}
 	};
@@ -189,10 +190,10 @@ namespace Haiven
 		/// `Send`, with its own refusals delivered to `OnRefused` instead of
 		/// `OnComplete`, so every status 0 that reaches `OnComplete` came from the
 		/// transport. An insecure or empty base URL is `config_invalid_base_url`.
-		/// No environment id, no unexpired bearer, a path that could select another
-		/// authority, and a browser navigation keep an empty code, which no SDK code names yet,
-		/// and get the `unknown-code` guidance, as an uncoded refusal does on
-		/// Unreal. An empty `OnRefused` leaves refusals on `OnComplete`.
+		/// A missing or invalid environment id is `config_invalid_environment_id`.
+		/// No unexpired bearer, a path that could select another authority, and a
+		/// browser navigation get the `unknown-code` guidance. An empty
+		/// `OnRefused` leaves refusals on `OnComplete`.
 		void Send(Rest::FRestRequest Request, FHttpComplete OnComplete, FRestRefused OnRefused)
 		{
 			const std::string Token = Tokens ? Tokens() : std::string();
@@ -207,6 +208,7 @@ namespace Haiven
 			else if (!Rest::BindEnvironmentId(Request, Options.EnvironmentId))
 			{
 				Error = "This request needs the environment id from Studio, such as 100427-k3f9x2m7q4wd. Configure the client with it.";
+				Code = haiven::wire::SdkErrorCode::kConfigInvalidEnvironmentId.value();
 			}
 			else if (!IsRelativePath(Request.Path)) Error = "A request path must be relative to the base URL.";
 			else if (Token.empty()) Error = "No unexpired Haiven access token is available.";
@@ -229,7 +231,7 @@ namespace Haiven
 			Http.Headers = {
 				{"Accept", "application/json"},
 				{"Authorization", "Bearer " + Token},
-				{"X-Haiven-SDK", "cpp/0.1.0-preview.2"},  // x-release-please-version
+				{"X-Haiven-SDK", "cpp/0.1.0-preview.3"},  // x-release-please-version
 			};
 			if (!Options.AppId.empty()) Http.Headers.emplace_back("X-Haiven-App-ID", Options.AppId);
 			if (!Request.ContentType.empty()) Http.Headers.emplace_back("Content-Type", Request.ContentType);

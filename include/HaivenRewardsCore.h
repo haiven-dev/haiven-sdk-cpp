@@ -166,7 +166,7 @@ namespace Haiven
 	 *
 	 * Like the chat core it performs no I/O: build a request here, send it with
 	 * the host's HTTP stack, and pass the status and body back. A game server
-	 * holding an integration key builds its grant and confirm requests here too,
+	 * holding an environment key builds its grant and confirm requests here too,
 	 * and classifies their replies the same way.
 	 */
 	class FRewardClaims
@@ -344,7 +344,7 @@ namespace Haiven
 
 		/**
 		 * A game server's grant of one reward to a player, sent with its
-		 * integration key, under a claim id it keeps across its own retries.
+		 * environment key, under a claim id it keeps across its own retries.
 		 */
 		static Rest::FRestRequest GrantRequest(const std::string& UserId, const std::string& RewardRef, const std::string& ClaimId)
 		{
@@ -353,14 +353,14 @@ namespace Haiven
 			Body.ClaimId = ClaimId;
 			Body.RewardRef = RewardRef;
 			Body.UserId = UserId;
-			return Rest::PostIntegrationsRewardsClaims(ContractsJson::ToJson(Body));
+			return Rest::PostEnvironmentsRewardsClaims(ContractsJson::ToJson(Body));
 		}
 
 		/** A game server's confirmation of a claim the player's client made. */
 		static Rest::FRestRequest ConfirmRequest(const std::string& ClaimId)
 		{
 			if (ClaimId.empty()) throw std::invalid_argument("haiven: claimId is required");
-			return Rest::PostIntegrationsRewardsClaimsClaimIdConfirm(ClaimId);
+			return Rest::PostEnvironmentsRewardsClaimsClaimIdConfirm(ClaimId);
 		}
 
 		/**

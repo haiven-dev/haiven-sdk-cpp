@@ -104,6 +104,8 @@ namespace Haiven
 			inline constexpr const char* Pong = "pong";
 			/// `presence.updated`: a server event.
 			inline constexpr const char* PresenceUpdated = "presence.updated";
+			/// `session.chat.declared`: a server event.
+			inline constexpr const char* SessionChatDeclared = "session.chat.declared";
 			/// `session.closed`: a server event.
 			inline constexpr const char* SessionClosed = "session.closed";
 			/// `session.member.joined`: a server event.
@@ -141,7 +143,7 @@ namespace Haiven
 
 		/// Sends `chat.channel.active`. Answered only when refused, with an error code.
 		/// Schema: chat-active-channel/v0
-		/// Error codes (open: an unlisted code is still possible): forbidden, internal_error, invalid_payload, not_channel_member.
+		/// Error codes (open: an unlisted code is still possible): age_assurance_unavailable, age_verification_required, child_lite_access_available, forbidden, internal_error, invalid_payload, jurisdiction_prohibited, not_channel_member, own_age_verification_required, parental_consent_required, player_opt_in_required.
 		inline FWsRequest ChatChannelActive(std::string PayloadJson)
 		{
 			return FWsRequest{"chat.channel.active", std::move(PayloadJson), "V0.ChatActiveChannel", "", ""};
@@ -149,7 +151,7 @@ namespace Haiven
 
 		/// Sends `chat.edit`. Answered by `chat.edit` (V0.ChatMessageSubmission), or refused with an error code. Fans out `chat.message.updated`.
 		/// Schema: chat-edit-request/v0
-		/// Error codes (open: an unlisted code is still possible): emoji_not_owned, forbidden, internal_error, invalid_emoji, invalid_payload, message_not_found.
+		/// Error codes (open: an unlisted code is still possible): age_assurance_unavailable, age_verification_required, child_lite_access_available, emoji_not_owned, forbidden, internal_error, invalid_emoji, invalid_payload, jurisdiction_prohibited, message_not_found, own_age_verification_required, parental_consent_required, player_opt_in_required.
 		inline FWsRequest ChatEdit(std::string PayloadJson)
 		{
 			return FWsRequest{"chat.edit", std::move(PayloadJson), "V0.ChatEditRequest", "chat.edit", "V0.ChatMessageSubmission"};
@@ -157,7 +159,7 @@ namespace Haiven
 
 		/// Sends `chat.send`. Answered by `chat.send` (V0.ChatMessageSubmission), or refused with an error code. Fans out `chat.message`.
 		/// Schema: chat-send-request/v0
-		/// Error codes (open: an unlisted code is still possible): client_message_id_conflict, client_message_id_invalid, content_required, content_too_long, emoji_not_owned, forbidden, internal_error, invalid_channel_id, invalid_emoji, invalid_parent_message_id, invalid_payload, not_channel_member.
+		/// Error codes (open: an unlisted code is still possible): age_assurance_unavailable, age_verification_required, child_lite_access_available, client_message_id_conflict, client_message_id_invalid, content_required, content_too_long, emoji_not_owned, forbidden, internal_error, invalid_channel_id, invalid_emoji, invalid_parent_message_id, invalid_payload, jurisdiction_prohibited, not_channel_member, own_age_verification_required, parental_consent_required, player_opt_in_required.
 		inline FWsRequest ChatSend(std::string PayloadJson)
 		{
 			return FWsRequest{"chat.send", std::move(PayloadJson), "V0.ChatSendRequest", "chat.send", "V0.ChatMessageSubmission"};
@@ -165,7 +167,7 @@ namespace Haiven
 
 		/// Sends `chat.typing`. Answered only when refused, with an error code. Fans out `chat.typing`.
 		/// Schema: chat-typing/v0
-		/// Error codes (open: an unlisted code is still possible): forbidden, internal_error, invalid_payload, not_channel_member.
+		/// Error codes (open: an unlisted code is still possible): age_assurance_unavailable, age_verification_required, child_lite_access_available, forbidden, internal_error, invalid_payload, jurisdiction_prohibited, not_channel_member, own_age_verification_required, parental_consent_required, player_opt_in_required.
 		inline FWsRequest ChatTyping(std::string PayloadJson)
 		{
 			return FWsRequest{"chat.typing", std::move(PayloadJson), "V0.ChatTyping", "", ""};
@@ -285,6 +287,7 @@ namespace Haiven
 			{"p2p.signal.ack", "V0.P2pSignalAckEvent"},
 			{"p2p.signal.received", "V0.P2pSignalReceived"},
 			{"presence.updated", "V0.Presence"},
+			{"session.chat.declared", "V0.SessionChatDeclared"},
 			{"session.closed", "V0.SessionClosed"},
 			{"session.member.joined", "V0.SessionMemberJoined"},
 			{"session.member.left", "V0.SessionMemberLeft"},

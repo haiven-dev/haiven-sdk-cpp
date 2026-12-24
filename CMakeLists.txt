@@ -9,7 +9,7 @@
 # verify.sh runs. `make check-cpp-cmake` drives configure, build, ctest, install
 # and a consumer build (scripts/check-cpp-cmake.py).
 cmake_minimum_required(VERSION 3.16)
-set(HAIVEN_SDK_VERSION "0.1.0-preview.2")  # x-release-please-version
+set(HAIVEN_SDK_VERSION "0.1.0-preview.3")  # x-release-please-version
 # CMake package compatibility uses the numeric core of the SemVer version.
 string(REGEX MATCH "^[0-9]+[.][0-9]+[.][0-9]+" HAIVEN_CMAKE_VERSION "${HAIVEN_SDK_VERSION}")
 project(haiven VERSION "${HAIVEN_CMAKE_VERSION}" LANGUAGES CXX)

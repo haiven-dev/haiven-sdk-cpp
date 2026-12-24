@@ -54,6 +54,33 @@ int main()
 		Check("written exactly", ToJson(App).find("9007199254740993") != std::string::npos);
 	}
 
+	// Initializers written against the published members still build when a
+	// struct gains one: verify.sh compiles this with -Wall -Wextra -Werror.
+	{
+		const Haiven::RestTypes::SignupResponse Signup{std::nullopt, std::string("player")};
+		Check("the signup username keeps its place", Signup.Username == std::optional<std::string>("player"));
+		Check("the added signup tokens are empty", !Signup.AccessToken && !Signup.RefreshToken);
+		const Haiven::RestTypes::InventoryItemResponse Item{true, std::nullopt, std::nullopt, 2, std::nullopt, std::string("grant")};
+		Check("the inventory source keeps its place", Item.Source == std::optional<std::string>("grant"));
+		Check("the added inventory app id is empty", !Item.AppId);
+		const Haiven::RestTypes::GameCredentialResponse Credential{
+			std::string("c-1"), std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::string("2026-01-01")};
+		Check("the credential sign-out keeps its place", Credential.SignedOutAt == std::optional<std::string>("2026-01-01"));
+		Check("the added credential app id is empty", !Credential.AppId);
+		const Haiven::RestTypes::Roster Roster{
+			std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+			std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::string("public")};
+		Check("the roster visibility keeps its place", Roster.Visibility == std::optional<std::string>("public"));
+		Check("the added roster chats are empty", !Roster.GlobalChats && !Roster.MemberChats);
+		const Haiven::RestTypes::AgeGateStatus AgeGate{
+			std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::string("2026-01-01")};
+		Check("the age gate verification time keeps its place", AgeGate.VerifiedAt == std::optional<std::string>("2026-01-01"));
+		Check("the added age gate members are empty", !AgeGate.LockedFeatures && !AgeGate.PendingUpgrade);
+		const Haiven::RestTypes::ErrorResponse Refusal{std::string("forbidden"), std::nullopt, std::nullopt, std::nullopt, 403};
+		Check("the error status keeps its place", Refusal.Status == std::optional<std::int64_t>(403));
+		Check("the added error permission is empty", !Refusal.Permission);
+	}
+
 	// A map of strings, and a wrong type inside it names the key.
 	{
 		Haiven::RestTypes::ChallengeInfo Challenge;

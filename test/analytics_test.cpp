@@ -46,6 +46,7 @@ int main()
 	Options.MaxRetries = 2;
 	Options.InitialRetryDelayMilliseconds = 10;
 	Options.MaxRetryDelayMilliseconds = 15;
+	Options.Consent = ETelemetryConsent::Extended;
 	int Id = 0;
 	FAnalyticsBatcherCore Batcher(
 		Context(),
@@ -179,4 +180,121 @@ int main()
 	CHECK(Batcher.Dispose().empty());
 	CHECK(!Batcher.TryEnqueue(Event("sdk.health"), Rejected));
 	CHECK(Rejected && Rejected->Reason.find("disposed") != std::string::npos);
+
+	// Consent. The default is Disabled: nothing is queued.
+	{
+		CHECK(FAnalyticsBatcherOptions().Consent == ETelemetryConsent::Disabled);
+		FAnalyticsBatcherOptions DefaultOptions;
+		FAnalyticsBatcherCore Disabled(
+			Context(), DefaultOptions, "session-disabled", [] { return "event"; }, [] { return "now"; });
+		std::optional<FAnalyticsDiagnostic> Withheld;
+		CHECK(Disabled.GetConsent() == ETelemetryConsent::Disabled);
+		CHECK(!Disabled.TryEnqueue(Event("game.launch"), Withheld));
+		CHECK(!Withheld);
+		CHECK(Disabled.IsIdle() && Disabled.DroppedEventCount() == 0 && !Disabled.BeginBatch());
+		CHECK(Disabled.SetConsent(ETelemetryConsent::Extended).empty());
+		CHECK(Disabled.SetConsent(static_cast<ETelemetryConsent>(42)).empty());
+		CHECK(Disabled.GetConsent() == ETelemetryConsent::Disabled);
+	}
+
+	// Essential allows only anonymous game.launch and sdk.health.
+	{
+		FAnalyticsBatcherOptions EssentialOptions;
+		EssentialOptions.Consent = ETelemetryConsent::Essential;
+		int EssentialId = 0;
+		FAnalyticsBatcherCore Essential(
+			Context(), EssentialOptions, "session-essential",
+			[&EssentialId] { return "essential-" + std::to_string(++EssentialId); },
+			[] { return "2026-10-14T12:00:00.000Z"; });
+		auto Health = Event("sdk.health", R"({"status":"ok"})");
+		Health.AnalyticsSessionId = "caller-session";
+		CHECK(Essential.TryEnqueue(Event("game.launch")));
+		CHECK(Essential.TryEnqueue(Health));
+		std::optional<FAnalyticsDiagnostic> Withheld;
+		CHECK(!Essential.TryEnqueue(Event("session.start"), Withheld) && !Withheld);
+		CHECK(!Essential.TryEnqueue(Event("playtime", R"({"seconds":30})")));
+		CHECK(!Essential.TryEnqueue(Event("sdk.error", R"({"errorType":"timeout","operation":"chat.send"})")));
+		CHECK(Essential.BufferedEventCount() == 2 && Essential.DroppedEventCount() == 0);
+		const auto Batch = Essential.BeginBatch();
+		CHECK(Batch);
+		CHECK(Essential.IsCurrentBatchAnonymous());
+		CHECK(Batch->Body.find("analyticsSessionId") == std::string::npos);
+		CHECK(Batch->Body.find("session-") == std::string::npos);
+		CHECK(Batch->Body.find(R"("type":"game.launch")") != std::string::npos);
+		CHECK(Batch->Body.find(R"("type":"sdk.health")") != std::string::npos);
+		CHECK(Essential.HandleReply(202, R"({"accepted":2,"duplicate":0})").Action
+			== FAnalyticsDispatchResult::EAction::Delivered);
+		CHECK(!Essential.IsCurrentBatchAnonymous());
+	}
+
+	// An event accepted under Essential stays anonymous if consent is raised before the batch is taken.
+	{
+		FAnalyticsBatcherOptions RaisedOptions;
+		RaisedOptions.Consent = ETelemetryConsent::Essential;
+		int RaisedId = 0;
+		FAnalyticsBatcherCore Raised(
+			Context(), RaisedOptions, "session-raised",
+			[&RaisedId] { return "raised-" + std::to_string(++RaisedId); },
+			[] { return "2026-10-14T12:00:00.000Z"; });
+		CHECK(Raised.TryEnqueue(Event("game.launch")));
+		CHECK(Raised.TryEnqueue(Event("sdk.health", R"({"status":"ok"})")));
+		CHECK(Raised.SetConsent(ETelemetryConsent::Extended).empty());
+		CHECK(Raised.TryEnqueue(Event("session.start")));
+		const auto Launch = Raised.BeginBatch();
+		CHECK(Launch);
+		CHECK(Raised.IsCurrentBatchAnonymous());
+		CHECK(Launch->Body.find(R"("type":"game.launch")") != std::string::npos);
+		CHECK(Launch->Body.find(R"("type":"sdk.health")") != std::string::npos);
+		CHECK(Launch->Body.find(R"("type":"session.start")") == std::string::npos);
+		CHECK(Launch->Body.find("analyticsSessionId") == std::string::npos);
+		CHECK(Raised.HandleReply(202, R"({"accepted":2,"duplicate":0})").Action
+			== FAnalyticsDispatchResult::EAction::Delivered);
+		const auto Session = Raised.BeginBatch();
+		CHECK(Session);
+		CHECK(!Raised.IsCurrentBatchAnonymous());
+		CHECK(Session->Body.find(R"("type":"session.start")") != std::string::npos);
+		CHECK(Session->Body.find("analyticsSessionId") != std::string::npos);
+		CHECK(Raised.QueuedEventCount() == 0);
+	}
+
+	// Lowering consent applies to unsent events at once and never resurrects them.
+	{
+		int LowerId = 0;
+		FAnalyticsBatcherOptions LowerOptions;
+		LowerOptions.BatchSize = 1;
+		LowerOptions.Consent = ETelemetryConsent::Extended;
+		FAnalyticsBatcherCore Lower(
+			Context(), LowerOptions, "session-lower",
+			[&LowerId] { return "lower-" + std::to_string(++LowerId); },
+			[] { return "2026-10-14T12:00:00.000Z"; });
+		CHECK(Lower.TryEnqueue(Event("session.start")));
+		CHECK(Lower.TryEnqueue(Event("game.launch")));
+		CHECK(Lower.TryEnqueue(Event("playtime", R"({"seconds":30})")));
+		CHECK(Lower.TryEnqueue(Event("sdk.health", R"({"status":"ok"})")));
+		const auto Taken = Lower.BeginBatch();
+		CHECK(Taken && !Lower.IsCurrentBatchAnonymous());
+		CHECK(Lower.HandleReply(503, "").Action == FAnalyticsDispatchResult::EAction::Retry);
+
+		const auto Lowered = Lower.SetConsent(ETelemetryConsent::Essential);
+		CHECK(Lowered.size() == 1 && Lowered[0].Kind == EAnalyticsDiagnosticKind::BatchDropped);
+		CHECK(Lowered[0].EventIds == std::vector<std::string>({"lower-1", "lower-3"}));
+		CHECK(Lowered[0].Reason == "telemetry consent withdrawn");
+		CHECK(Lower.InFlightEventCount() == 0 && Lower.QueuedEventCount() == 2);
+		CHECK(Lower.DroppedEventCount() == 2);
+		const auto Late = Lower.HandleReply(202, R"({"accepted":1,"duplicate":0})");
+		CHECK(Late.Action == FAnalyticsDispatchResult::EAction::Dropped);
+
+		CHECK(Lower.SetConsent(ETelemetryConsent::Extended).empty());
+		const auto Launch = Lower.BeginBatch();
+		CHECK(Launch && Launch->Body.find(R"("type":"game.launch")") != std::string::npos);
+		CHECK(Launch->Body.find("analyticsSessionId") == std::string::npos);
+		CHECK(!Lower.IsCurrentBatchAnonymous());
+		CHECK(Lower.HandleReply(202, R"({"accepted":1,"duplicate":0})").Action
+			== FAnalyticsDispatchResult::EAction::Delivered);
+
+		const auto Revoked = Lower.SetConsent(ETelemetryConsent::Disabled);
+		CHECK(Revoked.size() == 1 && Revoked[0].EventIds == std::vector<std::string>({"lower-4"}));
+		CHECK(Lower.IsIdle() && Lower.DroppedEventCount() == 3);
+		CHECK(!Lower.TryEnqueue(Event("sdk.health", R"({"status":"ok"})")));
+	}
 }

@@ -25,6 +25,9 @@ namespace Haiven::Contracts::V0
 
 		/// The URL of the chat community cover image, or null when it has no cover.
 		std::string CoverUrl;
+
+		/// The player who owns the chat community, or null when a studio owns it.
+		std::optional<std::string> OwnerUserId;
 	};
 
 }

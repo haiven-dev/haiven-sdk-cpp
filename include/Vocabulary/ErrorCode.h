@@ -182,6 +182,8 @@ class ErrorCode {
 	static const ErrorCode kJurisdictionProhibited;
 	static const ErrorCode kOwnAgeVerificationRequired;
 	static const ErrorCode kChildLiteAccessAvailable;
+	/// The player can turn this feature on themselves and has not.
+	static const ErrorCode kPlayerOptInRequired;
 	static const ErrorCode kAgeGateNoPendingChallenge;
 	static const ErrorCode kAgeGateNoActiveSession;
 	static const ErrorCode kAgeGateVendorRejected;
@@ -227,6 +229,55 @@ class ErrorCode {
 	static const ErrorCode kInsufficientGameItems;
 	static const ErrorCode kIdempotencyConflict;
 	static const ErrorCode kItemNotConsumable;
+	static const ErrorCode kQuestSetChanged;
+	static const ErrorCode kBuildManifestInvalid;
+	static const ErrorCode kBuildUploadConflict;
+	static const ErrorCode kBuildChunkReservationConflict;
+	static const ErrorCode kBuildStorageRecoveryInProgress;
+	/// The new chunks would take the game past its lifetime build storage limit.
+	static const ErrorCode kBuildStorageQuotaExceeded;
+	/// The account is disabled until it is re-enabled.
+	static const ErrorCode kAccountDisabled;
+	/// The feature is switched off on this Haiven deployment.
+	static const ErrorCode kFeatureDisabled;
+	/// The account still owns communities. Delete or transfer each one before disabling it.
+	static const ErrorCode kAccountOwnsCommunities;
+	/// A studio owns the community, so it cannot be transferred.
+	static const ErrorCode kCommunityOwnedByStudio;
+	/// The community cannot be transferred to its current owner.
+	static const ErrorCode kCommunityTransferSelfForbidden;
+	/// The studio cannot be transferred to its current owner.
+	static const ErrorCode kStudioTransferSelfForbidden;
+	/// The studio is frozen while its owner's account winds down.
+	static const ErrorCode kStudioFrozen;
+	/// A legal hold keeps the account, so it cannot be deleted.
+	static const ErrorCode kLegalHoldActive;
+	/// The legal hold has already been released.
+	static const ErrorCode kLegalHoldReleased;
+	/// The account is banned until the ban ends or is lifted.
+	static const ErrorCode kAccountBanned;
+	/// The ban to lift is not the one in force on the account.
+	static const ErrorCode kAccountNotBanned;
+	/// The account's deletion has started, so it can no longer be banned, unbanned or disabled.
+	static const ErrorCode kAccountDeletionStarted;
+	/// This ban has already been appealed.
+	static const ErrorCode kBanAlreadyAppealed;
+	/// The ban can no longer be appealed, or its appeal answered.
+	static const ErrorCode kBanAppealClosed;
+	/// The ban has no appeal waiting for an answer.
+	static const ErrorCode kBanAppealNotPending;
+	/// The ban is no longer the latest on the account. Read the ban again before appealing.
+	static const ErrorCode kBanChanged;
+	/// The account's last data export is still being built.
+	static const ErrorCode kDataExportPending;
+	/// The account requested a data export less than a day ago.
+	static const ErrorCode kDataExportTooSoon;
+	/// The data export is still being built, failed or has expired.
+	static const ErrorCode kDataExportNotReady;
+	/// Data exports are not available on this Haiven deployment.
+	static const ErrorCode kDataExportUnavailable;
+	/// The request waited too long for other work to finish. Nothing was changed, so retry shortly.
+	static const ErrorCode kTemporarilyUnavailable;
 
 	const std::string& value() const noexcept { return value_; }
 
@@ -410,6 +461,8 @@ inline const ErrorCode ErrorCode::kParentalConsentRequired{"parental_consent_req
 inline const ErrorCode ErrorCode::kJurisdictionProhibited{"jurisdiction_prohibited"};
 inline const ErrorCode ErrorCode::kOwnAgeVerificationRequired{"own_age_verification_required"};
 inline const ErrorCode ErrorCode::kChildLiteAccessAvailable{"child_lite_access_available"};
+/// The player can turn this feature on themselves and has not.
+inline const ErrorCode ErrorCode::kPlayerOptInRequired{"player_opt_in_required"};
 inline const ErrorCode ErrorCode::kAgeGateNoPendingChallenge{"age_gate_no_pending_challenge"};
 inline const ErrorCode ErrorCode::kAgeGateNoActiveSession{"age_gate_no_active_session"};
 inline const ErrorCode ErrorCode::kAgeGateVendorRejected{"age_gate_vendor_rejected"};
@@ -455,6 +508,55 @@ inline const ErrorCode ErrorCode::kUploadContentTypeMismatch{"upload_content_typ
 inline const ErrorCode ErrorCode::kInsufficientGameItems{"insufficient_game_items"};
 inline const ErrorCode ErrorCode::kIdempotencyConflict{"idempotency_conflict"};
 inline const ErrorCode ErrorCode::kItemNotConsumable{"item_not_consumable"};
+inline const ErrorCode ErrorCode::kQuestSetChanged{"quest_set_changed"};
+inline const ErrorCode ErrorCode::kBuildManifestInvalid{"build_manifest_invalid"};
+inline const ErrorCode ErrorCode::kBuildUploadConflict{"build_upload_conflict"};
+inline const ErrorCode ErrorCode::kBuildChunkReservationConflict{"build_chunk_reservation_conflict"};
+inline const ErrorCode ErrorCode::kBuildStorageRecoveryInProgress{"build_storage_recovery_in_progress"};
+/// The new chunks would take the game past its lifetime build storage limit.
+inline const ErrorCode ErrorCode::kBuildStorageQuotaExceeded{"build_storage_quota_exceeded"};
+/// The account is disabled until it is re-enabled.
+inline const ErrorCode ErrorCode::kAccountDisabled{"account_disabled"};
+/// The feature is switched off on this Haiven deployment.
+inline const ErrorCode ErrorCode::kFeatureDisabled{"feature_disabled"};
+/// The account still owns communities. Delete or transfer each one before disabling it.
+inline const ErrorCode ErrorCode::kAccountOwnsCommunities{"account_owns_communities"};
+/// A studio owns the community, so it cannot be transferred.
+inline const ErrorCode ErrorCode::kCommunityOwnedByStudio{"community_owned_by_studio"};
+/// The community cannot be transferred to its current owner.
+inline const ErrorCode ErrorCode::kCommunityTransferSelfForbidden{"community_transfer_self_forbidden"};
+/// The studio cannot be transferred to its current owner.
+inline const ErrorCode ErrorCode::kStudioTransferSelfForbidden{"studio_transfer_self_forbidden"};
+/// The studio is frozen while its owner's account winds down.
+inline const ErrorCode ErrorCode::kStudioFrozen{"studio_frozen"};
+/// A legal hold keeps the account, so it cannot be deleted.
+inline const ErrorCode ErrorCode::kLegalHoldActive{"legal_hold_active"};
+/// The legal hold has already been released.
+inline const ErrorCode ErrorCode::kLegalHoldReleased{"legal_hold_released"};
+/// The account is banned until the ban ends or is lifted.
+inline const ErrorCode ErrorCode::kAccountBanned{"account_banned"};
+/// The ban to lift is not the one in force on the account.
+inline const ErrorCode ErrorCode::kAccountNotBanned{"account_not_banned"};
+/// The account's deletion has started, so it can no longer be banned, unbanned or disabled.
+inline const ErrorCode ErrorCode::kAccountDeletionStarted{"account_deletion_started"};
+/// This ban has already been appealed.
+inline const ErrorCode ErrorCode::kBanAlreadyAppealed{"ban_already_appealed"};
+/// The ban can no longer be appealed, or its appeal answered.
+inline const ErrorCode ErrorCode::kBanAppealClosed{"ban_appeal_closed"};
+/// The ban has no appeal waiting for an answer.
+inline const ErrorCode ErrorCode::kBanAppealNotPending{"ban_appeal_not_pending"};
+/// The ban is no longer the latest on the account. Read the ban again before appealing.
+inline const ErrorCode ErrorCode::kBanChanged{"ban_changed"};
+/// The account's last data export is still being built.
+inline const ErrorCode ErrorCode::kDataExportPending{"data_export_pending"};
+/// The account requested a data export less than a day ago.
+inline const ErrorCode ErrorCode::kDataExportTooSoon{"data_export_too_soon"};
+/// The data export is still being built, failed or has expired.
+inline const ErrorCode ErrorCode::kDataExportNotReady{"data_export_not_ready"};
+/// Data exports are not available on this Haiven deployment.
+inline const ErrorCode ErrorCode::kDataExportUnavailable{"data_export_unavailable"};
+/// The request waited too long for other work to finish. Nothing was changed, so retry shortly.
+inline const ErrorCode ErrorCode::kTemporarilyUnavailable{"temporarily_unavailable"};
 
 inline const std::unordered_set<std::string>& ErrorCode::registered() {
 	static const std::unordered_set<std::string> values = {
@@ -619,6 +721,7 @@ inline const std::unordered_set<std::string>& ErrorCode::registered() {
 		"jurisdiction_prohibited",
 		"own_age_verification_required",
 		"child_lite_access_available",
+		"player_opt_in_required",
 		"age_gate_no_pending_challenge",
 		"age_gate_no_active_session",
 		"age_gate_vendor_rejected",
@@ -664,6 +767,33 @@ inline const std::unordered_set<std::string>& ErrorCode::registered() {
 		"insufficient_game_items",
 		"idempotency_conflict",
 		"item_not_consumable",
+		"quest_set_changed",
+		"build_manifest_invalid",
+		"build_upload_conflict",
+		"build_chunk_reservation_conflict",
+		"build_storage_recovery_in_progress",
+		"build_storage_quota_exceeded",
+		"account_disabled",
+		"feature_disabled",
+		"account_owns_communities",
+		"community_owned_by_studio",
+		"community_transfer_self_forbidden",
+		"studio_transfer_self_forbidden",
+		"studio_frozen",
+		"legal_hold_active",
+		"legal_hold_released",
+		"account_banned",
+		"account_not_banned",
+		"account_deletion_started",
+		"ban_already_appealed",
+		"ban_appeal_closed",
+		"ban_appeal_not_pending",
+		"ban_changed",
+		"data_export_pending",
+		"data_export_too_soon",
+		"data_export_not_ready",
+		"data_export_unavailable",
+		"temporarily_unavailable",
 	};
 	return values;
 }

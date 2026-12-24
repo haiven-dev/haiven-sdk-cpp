@@ -15,10 +15,17 @@ namespace Haiven
 	 * A session-scoped view of FChatCore: the C++ counterpart of the .NET core's
 	 * SessionChatChannelFilter, with the same rules.
 	 *
-	 * A P2P session owns one moderated chat channel. The game service returns its
-	 * id as `chatChannelId` in the create and join replies (RestTypes::CreateResponse,
-	 * RestTypes::JoinResponse), and host and guests get the same id. The filter
-	 * sends on that channel and hands the game only that channel's chat.message,
+	 * A P2P session has an automatic global chat by default. The game service
+	 * returns its id as `chatChannelId` in the create
+	 * and join replies (RestTypes::CreateResponse, RestTypes::JoinResponse), and
+	 * host and guests get the same id. The host defines further global chats
+	 * with DeclareChatRequest Kind "global" and Key. The 201 body and
+	 * RestTypes::Roster::GlobalChats carry the key. session.chat.declared carries
+	 * kind and the current members, and key when the chat is global. Players can also declare
+	 * member chats that only the listed members read (RestTypes::MemberChat,
+	 * session.chat.declared, RestTypes::Roster::MemberChats). A filter takes the
+	 * `chatChannelId` of any of these. The filter
+	 * sends on its channel and hands the game only that channel's chat.message,
 	 * chat.message.updated, chat.message.deleted and chat.typing events. It marks
 	 * the channel open with chat.channel.active, because the server delivers
 	 * chat.typing only to the users who have the channel open.
@@ -32,8 +39,9 @@ namespace Haiven
 	{
 	public:
 		/**
-		 * Filters Chat to ChannelId, the chatChannelId of the session's create or
-		 * join reply, and marks that channel open.
+		 * Filters Chat to ChannelId, the chatChannelId of the session's automatic
+		 * chat, a game-defined global chat, or a member chat, and marks that
+		 * channel open.
 		 *
 		 * @throws std::invalid_argument when ChannelId is empty, which is what a
 		 * reply from a game service without session chat gives.

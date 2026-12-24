@@ -24,9 +24,9 @@ namespace Haiven
 	/// A game's configuration, in the canonical keys Studio's config download carries.
 	struct FConfig
 	{
-		/// Copied from the config you download in Studio at https://haiven.gg. It selects every URL. Do not change it.
+		/// Copied from the config you download in Studio at https://haiven.gg. It selects the default REST, realtime, sign-in, and exchange URLs. Do not change it.
 		std::string Environment;
-		/// The public integration id from Studio > SDK.
+		/// The public environment id. EnvironmentId() aliases this field.
 		std::string IntegrationId;
 		/// The sign-in redirect registered on the integration; empty when this host does not sign in.
 		std::string RedirectUri;
@@ -35,12 +35,16 @@ namespace Haiven
 		std::string AppId;
 		/// An absolute https REST root ending in `/v0`, overriding the URLs from the Studio config.
 		std::string ApiBaseUrl;
+		/// The public environment id from Studio, using the existing member's storage.
+		std::string& EnvironmentId() noexcept { return IntegrationId; }
+		const std::string& EnvironmentId() const noexcept { return IntegrationId; }
 	};
 
 	/// A validated configuration with every URL derived.
 	struct FResolvedConfig
 	{
 		std::string Environment;
+		/// The public environment id. EnvironmentId() aliases this field.
 		std::string IntegrationId;
 		std::string RedirectUri;
 		std::string AppId;
@@ -49,6 +53,9 @@ namespace Haiven
 		std::string RealtimeUrl;
 		std::string SignInUrl;
 		std::string ExchangeUrl;
+		/// The validated environment id, using the existing member's storage.
+		std::string& EnvironmentId() noexcept { return IntegrationId; }
+		const std::string& EnvironmentId() const noexcept { return IntegrationId; }
 	};
 
 	namespace ConfigDetail
@@ -87,12 +94,13 @@ namespace Haiven
 		{
 			return MakeError(haiven::wire::Surface::Sdk, std::string(Code), std::move(Message));
 		}
-
 	}
 
 	/// Reads `haiven.json`, the config file Studio downloads for a C++ host: an
 	/// object with `environment`, `integration_id`, `redirect_uri`, `app_id` and
-	/// `api_base_url`, each a string and each optional. False, with `OutError`,
+	/// `api_base_url`, each a string and each optional. `environment_id` is the
+	/// same value as `integration_id`: either key supplies it, and both must
+	/// match when set. `integration_id` is not removed. False, with `OutError`,
 	/// when the text is not such an object; `ResolveConfig` then validates the values.
 	inline bool ReadConfigJson(const std::string& Text, FConfig& OutConfig, std::string& OutError)
 	{
@@ -104,6 +112,7 @@ namespace Haiven
 			return false;
 		}
 		FConfig Config;
+		bool SawIntegrationId = false;
 		const std::pair<const char*, std::string*> Keys[] = {
 			{"environment", &Config.Environment},
 			{"integration_id", &Config.IntegrationId},
@@ -120,7 +129,23 @@ namespace Haiven
 				OutError = std::string("haiven.json: ") + Key.first + " must be a string.";
 				return false;
 			}
+			if (std::string_view(Key.first) == "integration_id") SawIntegrationId = true;
 			*Key.second = Value->String;
+		}
+		const FJson* EnvironmentId = Object.Find("environment_id");
+		if (EnvironmentId != nullptr && EnvironmentId->Kind != FJson::EKind::Null)
+		{
+			if (!EnvironmentId->IsString())
+			{
+				OutError = "haiven.json: environment_id must be a string.";
+				return false;
+			}
+			if (SawIntegrationId && Config.IntegrationId != EnvironmentId->String)
+			{
+				OutError = "haiven.json: environment_id and integration_id must match.";
+				return false;
+			}
+			if (!SawIntegrationId) Config.IntegrationId = EnvironmentId->String;
 		}
 		OutConfig = std::move(Config);
 		return true;
@@ -148,9 +173,9 @@ namespace Haiven
 				"This Haiven site is not available to games yet. Use the config from Studio at https://haiven.gg.");
 			return false;
 		}
-		if (Config.IntegrationId.find_first_not_of(" \t\r\n") == std::string::npos)
+		if (Config.EnvironmentId().find_first_not_of(" \t\r\n") == std::string::npos)
 		{
-			OutError = Refuse("config_missing_integration_id", "IntegrationId is required.");
+			OutError = Refuse("config_missing_integration_id", "EnvironmentId or IntegrationId is required.");
 			return false;
 		}
 		// The handoff checks the rest of the redirect's shape when it begins.
@@ -163,7 +188,7 @@ namespace Haiven
 
 		FResolvedConfig Resolved;
 		Resolved.Environment = Environment;
-		Resolved.IntegrationId = Config.IntegrationId;
+		Resolved.EnvironmentId() = Config.EnvironmentId();
 		Resolved.RedirectUri = Config.RedirectUri;
 		Resolved.AppId = Config.AppId;
 		if (Config.ApiBaseUrl.empty())

@@ -33,6 +33,8 @@ class SdkErrorCode {
 	static const SdkErrorCode kRealtimeOpenedBeforeConnect;
 	static const SdkErrorCode kMainThreadRequired;
 	static const SdkErrorCode kTransportUnreachable;
+	/// The SDK cannot identify the game because its environment ID is missing or invalid.
+	static const SdkErrorCode kConfigInvalidEnvironmentId;
 
 	const std::string& value() const noexcept { return value_; }
 
@@ -67,6 +69,8 @@ inline const SdkErrorCode SdkErrorCode::kInvalidCredential{"invalid_credential"}
 inline const SdkErrorCode SdkErrorCode::kRealtimeOpenedBeforeConnect{"realtime_opened_before_connect"};
 inline const SdkErrorCode SdkErrorCode::kMainThreadRequired{"main_thread_required"};
 inline const SdkErrorCode SdkErrorCode::kTransportUnreachable{"transport_unreachable"};
+/// The SDK cannot identify the game because its environment ID is missing or invalid.
+inline const SdkErrorCode SdkErrorCode::kConfigInvalidEnvironmentId{"config_invalid_environment_id"};
 
 inline const std::unordered_set<std::string>& SdkErrorCode::registered() {
 	static const std::unordered_set<std::string> values = {
@@ -84,6 +88,7 @@ inline const std::unordered_set<std::string>& SdkErrorCode::registered() {
 		"realtime_opened_before_connect",
 		"main_thread_required",
 		"transport_unreachable",
+		"config_invalid_environment_id",
 	};
 	return values;
 }
